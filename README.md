@@ -1,0 +1,231 @@
+<div align="center">
+
+<img src="./nova-max-icon.png" width="120" alt="NOVA MAX AI 앱 아이콘" />
+
+# NOVA MAX AI
+
+**책상 위의 작은 Physical AI 파트너**
+
+검은 화면 위 파란 두 눈으로 대화하고, 감정을 표현하고, 주변을 살피는 개인용 데스크톱 로봇.<br />
+인터넷이 끊겨도 기기 안의 AI가 이어받는 하이브리드 구조로, 혼자서 만들고 함께 자라나는 프로젝트입니다.
+
+<a href="https://fingko0102.github.io/NOVA-MAX-Web/">
+  <img src="https://img.shields.io/badge/LIVE_DEMO-데모_바로_보기-398BFF?style=for-the-badge&logo=githubpages&logoColor=white" alt="라이브 데모 바로 보기" />
+</a>
+<img src="https://img.shields.io/badge/Android-10%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android 10+" />
+<img src="https://img.shields.io/badge/Kotlin-2.0-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white" alt="Kotlin 2.0" />
+<img src="https://img.shields.io/badge/ESP32-DevKit_V1-E7352C?style=for-the-badge&logo=espressif&logoColor=white" alt="ESP32 DevKit V1" />
+<img src="https://img.shields.io/badge/PHASE_05-NOVA_ROBOT-398BFF?style=for-the-badge" alt="Phase 05 — NOVA ROBOT" />
+
+[라이브 데모](https://fingko0102.github.io/NOVA-MAX-Web/) ·
+[미리보기](#-미리보기) ·
+[주요 기능](#-주요-기능) ·
+[하드웨어](#-하드웨어-아키텍처) ·
+[로드맵](#-프로젝트-로드맵) ·
+[English](#english-summary)
+
+</div>
+
+---
+
+## 📌 이 저장소는
+
+**NOVA MAX AI의 공식 홈페이지**입니다.
+빌드 도구도, 프레임워크도 없이 `index.html` 한 장(+ `privacy.html`)으로 동작하는 정적 사이트이고, GitHub Pages로 배포됩니다.
+
+- 🖥️ **웹 데모**: 실제 앱 화면을 웹으로 옮겨 표정·대화·브리핑 카드를 직접 만져 볼 수 있습니다. (실제 AI 모델·로봇과 연결되지 않는 시뮬레이션이며, 브리핑 내용은 예시 데이터입니다.)
+- 📱 **앱 본체**: 얼굴·AI·음성·로봇 제어를 담당하는 Android 앱(Kotlin · Jetpack Compose)은 이 저장소와 별도로 개발 중입니다.
+- 🌐 **주소**: <https://fingko0102.github.io/NOVA-MAX-Web/>
+
+## 🖼 미리보기
+
+<table>
+  <tr>
+    <td width="62%"><img src="docs/preview-desktop.png" alt="NOVA MAX AI 홈페이지 데스크톱 화면" /></td>
+    <td width="38%"><img src="docs/preview-mobile.png" alt="NOVA MAX AI 홈페이지 모바일 화면" /></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>데스크톱</sub></td>
+    <td align="center"><sub>모바일</sub></td>
+  </tr>
+</table>
+
+<img src="docs/preview-demo.png" alt="웹 데모 — 표정 바꾸기와 대화, NOVA BRIEF 카드" />
+
+> 🖱️ **설치 없이 바로 체험해 보세요** — [라이브 데모](https://fingko0102.github.io/NOVA-MAX-Web/)에서 표정 5종을 바꾸고, 말을 걸고, 브리핑 카드까지 눌러 볼 수 있습니다.
+
+## ✨ 주요 기능
+
+### 👀 NOVA FACE — 화면이 곧 얼굴
+
+6.5인치 갤럭시 A53 화면을 그대로 얼굴로 씁니다. 검은 화면 위 파란 두 눈이 대화 상태·감정·수면 상태를 표현하고, 눈 깜빡임과 시선 움직임이 살아 있는 느낌을 만듭니다.
+
+- **표정 5종** — 기본 · 호기심 · 생각 중 · 신남 · 절전
+- 눈 깜빡임 · 시선 이동 · 수면(zzz) 모드
+- 대화 말풍선과 상태 신호(NOVA ONLINE / 대기 중 / 연결됨)
+
+<img src="docs/expressions.png" alt="표정 5종 — 기본, 호기심, 생각 중, 신남, 절전" />
+
+### 🧠 하이브리드 AI — 두 개의 두뇌
+
+평소에는 **Gemini 3.5 Flash Lite**가 넓은 지식으로 답하고, 네트워크가 끊기거나 느려지면 기기 안의 **Qwen2.5 1.5B**(가벼운 **0.5B** 모델도 함께)로 자동 전환합니다.
+전환이 빠르기 때문에 기다리거나 같은 말을 다시 할 필요가 없습니다. 답변마다 어느 엔진이 답했는지 화면에 표시됩니다.
+
+### 🎙️ '헤이 노바' & NOVA VOICE — 인터넷 없이 부르는 이름
+
+Vosk 기반 한국어 음성 인식으로 **인터넷 없이 기기 안에서** 호출어를 듣습니다. 한 번 부르면 **연속 음성 대화**가 이어지고, 답변은 TTS 음성으로 돌아옵니다. 인식이 끝나면 확인 화면 없이 바로 전송되는 '바로 말하기' 방식입니다.
+
+### ☀️ NOVA BRIEF — 아침에 한 번, 오늘 하루 정리
+
+현재 위치 기반 **날씨·미세먼지**, **캘린더 일정**, **주요 뉴스**를 한 화면 카드로 모읍니다. 요약은 AI가 하고, 목소리로도 들려줍니다.
+
+### 🤖 NOVA ROBOT — 얼굴이 두뇌, ESP32가 몸
+
+Galaxy A53 ↔ **Bluetooth SPP** ↔ ESP32로 이어져 실제로 움직입니다.
+
+- 전진 · 후진 · 좌회전 · 우회전 · 정지, 속도 **PWM 0~255**
+- SG90 서보 **0°~180°** (고개·표정 기구)
+- 상태 요청(`ping`) → 배터리 · 펌웨어 · 모터 상태 수신
+- HC-SR04 전방 거리 실시간 표시 (20cm 이하 경고 배지)
+- 송수신 로그 최근 60건
+
+## 🔧 하드웨어 아키텍처
+
+무거운 AI와 얼굴은 스마트폰이, 빠른 움직임은 ESP32가 맡습니다. 값비싼 전용 보드 대신 이미 있는 스마트폰을 얼굴과 두뇌로 쓰고, 둘이 블루투스로 대화하며 하나의 로봇처럼 움직이는 구조입니다.
+
+| 계층 | 구성 요소 | 역할 |
+| --- | --- | --- |
+| **상위 두뇌 · 얼굴** | Samsung Galaxy A53 5G (6.5") | 앱 실행, 파란 두 눈 UI, AI 대화, 음성 입출력 |
+| **연결** | Bluetooth Classic **SPP** (`00001101-…`) | 앱 ↔ ESP32 양방향 무선 시리얼 (개행 구분 JSON) |
+| **하위 제어** | ESP32 DevKit V1 | 명령 해석, 모터·센서·서보 실시간 제어 |
+| **구동** | TB6612FNG + DC 모터 ×2 | 좌우 차동 주행 (전진·후진·제자리 회전) |
+| **감지** | HC-SR04 초음파 센서 | 전방 장애물 거리 측정 |
+| **표정** | SG90 서보 모터 | 고개 끄덕임 · 표정 기구 |
+| **전원** | 18650 리튬이온 셀 + 보호회로 | 구동부 전원 (스마트폰은 자체 배터리, 공통 GND) |
+| **차체** | Creality Ender-3 V3 SE | 마운트·프레임 직접 모델링 후 3D 프린팅 |
+
+### 📍 고정 ESP32 핀맵
+
+앱의 `NovaHardware.PIN_MAP`과 펌웨어가 **반드시 같은 값**을 씁니다. 기존 테스트로 검증된 연결이라 임의로 바꾸지 않습니다.
+
+| 신호 | GPIO | 연결 대상 |
+| --- | --- | --- |
+| `STBY` | **25** | TB6612FNG STBY |
+| `AIN1` | **26** | TB6612FNG AIN1 (모터 A) |
+| `AIN2` | **27** | TB6612FNG AIN2 (모터 A) |
+| `PWMA` | **14** | TB6612FNG PWMA (모터 A 속도) |
+| `BIN1` | **32** | TB6612FNG BIN1 (모터 B) |
+| `BIN2` | **33** | TB6612FNG BIN2 (모터 B) |
+| `PWMB` | **13** | TB6612FNG PWMB (모터 B 속도) |
+| `TRIG` | 5 | HC-SR04 Trig |
+| `ECHO` | 18 | HC-SR04 Echo — 5V 신호, **1kΩ + 2kΩ 분압** 후 연결 |
+| `SERVO` | 4 | SG90 신호선 (50Hz PWM) |
+
+> 로직 전원은 ESP32 **3.3V → TB6612FNG VCC**, GND는 모두 공통으로 묶습니다.
+
+### 🔌 통신 프로토콜
+
+개행(`\n`)으로 구분하는 JSON 한 줄. 앱과 ESP32가 주고받는 규격입니다.
+
+```jsonc
+// 이동 (forward · backward · left · right · stop)
+{"type":"command","action":"forward","speed":180}
+
+// 서보 각도
+{"type":"servo","angle":90}
+
+// 상태 요청
+{"type":"ping"}
+```
+
+```jsonc
+// ESP32 → 앱
+{"type":"status","device":"NOVA","state":"ready","battery":85,"firmware":"1.0.0"}
+{"type":"sensor","distance":25}
+{"type":"motor","state":"forward"}
+```
+
+## 🗺 프로젝트 로드맵
+
+PHASE 01부터 하나씩 쌓아 왔습니다. 지금은 PHASE 05까지 구현을 마치고 실기기에서 다듬는 중입니다.
+
+| PHASE | 이름 | 내용 | 상태 |
+| :---: | --- | --- | :---: |
+| **01** | 👀 NOVA FACE | 앱 뼈대 · 파란 두 눈 얼굴 UI · 표정·수면 모드 | ✅ 완료 |
+| **02** | 💬 NOVA CHAT | Gemini 대화 연결 · 클라우드 ↔ 로컬 AI 자동 전환 | ✅ 완료 |
+| **03** | 🎙️ NOVA VOICE | '헤이 노바' 오프라인 호출어 · 음성 대화 · TTS | ✅ 완료 |
+| **04** | ☀️ NOVA BRIEF | 위치 기반 날씨·일정·뉴스 · AI 브리핑 카드 | ✅ 완료 |
+| **05** | 🤖 NOVA ROBOT | ESP32 Bluetooth SPP 연결 · 주행·서보 제어 · 상태 수신 | 🔧 구현 완료 · 검증 중 |
+
+**다음 단계** — 모터 제어 안정화(방향·속도 명령을 부드럽고 정확하게), 3D 프린팅 하우징 설계, 서보 모션과 표정 동기화, 책상 위 하루를 함께하는 통합 경험.
+
+## 🧱 기술 스택
+
+| 구분 | 사용 기술 |
+| --- | --- |
+| **웹 (이 저장소)** | HTML · CSS · Vanilla JS 단일 페이지 · GitHub Pages (빌드 없음) |
+| **앱** | Kotlin 2.0 · Jetpack Compose · Material 3 · MVVM · Room · DataStore · minSdk 29 / targetSdk 36 |
+| **클라우드 AI** | Google Gemini `gemini-3.5-flash-lite` (REST + SSE 스트리밍) |
+| **온디바이스 AI** | MediaPipe LLM Inference · Qwen2.5 1.5B / 0.5B (CPU 추론, 모델은 최초 실행 시 다운로드) |
+| **음성** | Android `SpeechRecognizer` · `TextToSpeech` · Vosk `vosk-model-small-ko` |
+| **데이터** | Open-Meteo(날씨·대기질) · 기기 캘린더 · Google News RSS |
+| **펌웨어** | Arduino (ESP32) · `BluetoothSerial` SPP · LEDC PWM · HC-SR04 · SG90 |
+
+## 📂 저장소 구조
+
+```text
+NOVA-MAX-Web/
+├── index.html              # 홈페이지 (히어로 · 데모 · 기능 · 하드웨어 · 로드맵)
+├── privacy.html            # 개인정보처리방침
+├── nova-max-icon.png       # 앱 아이콘 (512×512)
+├── favicon.ico
+├── sitemap.xml · robots.txt
+└── docs/                   # README 미리보기 이미지
+    ├── preview-desktop.png
+    ├── preview-demo.png
+    ├── preview-mobile.png
+    └── expressions.png
+```
+
+## 🚀 로컬에서 실행
+
+빌드 과정이 없습니다. 저장소를 받아 HTML을 열면 끝입니다.
+
+```bash
+git clone https://github.com/fingko0102/NOVA-MAX-Web.git
+cd NOVA-MAX-Web
+python3 -m http.server 8000   # → http://localhost:8000
+```
+
+`index.html`을 브라우저로 바로 열어도 동작합니다.
+
+## 🧭 설계 원칙
+
+- **작게 시작하기** — 이미 가진 부품을 먼저 쓰고, 필요한 것만 더합니다.
+- **끊겨도 계속** — 네트워크가 없어도 기본 대화와 호출어는 기기 안에서 동작합니다.
+- **직접 만드는 재미** — 설계도와 코드를 고치며 자기 로봇으로 키워 갑니다.
+- **검증된 것은 바꾸지 않기** — 고정 핀맵과 통신 규격은 근거 없이 바꾸지 않습니다.
+- **안전 먼저** — 배터리 보호회로를 우회하지 않고, 초음파 측정 실패를 안전 거리로 착각하지 않습니다.
+
+## 📄 문서
+
+- 🌐 **공식 홈페이지 · 라이브 데모** — <https://fingko0102.github.io/NOVA-MAX-Web/>
+- 🔒 **개인정보처리방침** — [privacy.html](https://fingko0102.github.io/NOVA-MAX-Web/privacy.html)
+
+---
+
+## English Summary
+
+**NOVA MAX AI** is a personal desktop robot built by one person: a smartphone becomes the face and brain, an ESP32 becomes the body.
+
+The 6.5" Galaxy A53 screen shows a pair of glowing blue eyes that blink, look around, and express five moods (calm · curious · thinking · excited · sleepy). A hybrid AI keeps the conversation alive — **Gemini 3.5 Flash Lite** in the cloud, automatically falling back to an **on-device Qwen2.5 1.5B** model when the network drops. An offline **"Hey NOVA"** wake word (Vosk) starts a hands-free voice conversation, and **NOVA BRIEF** collects weather, calendar events, and news into one spoken morning card.
+
+The robot layer talks to an **ESP32 DevKit V1** over **Bluetooth SPP**: differential drive through a TB6612FNG, an HC-SR04 for obstacle distance, and an SG90 servo for head motion — with the chassis 3D-printed on an Ender-3 V3 SE.
+
+This repository is the **official website** (a single static page, no build step, deployed with GitHub Pages) including an interactive web demo of the app's face and chat UI.
+
+> **Live demo** — <https://fingko0102.github.io/NOVA-MAX-Web/>
+
+<div align="center">
+<sub>NOVA MAX AI · Built by <a href="https://github.com/fingko0102">@fingko0102</a> · © NOVA MAX AI</sub>
+</div>

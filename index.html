@@ -357,6 +357,14 @@
     border-radius:999px;padding:3px 7px;white-space:nowrap;
   }
   .mini-chip .dot{width:4px;height:4px;border-radius:50%;background:#398BFF;box-shadow:0 0 7px #398BFF;animation:pulse 2.2s ease-in-out infinite}
+  .chip-group{display:inline-flex;align-items:center;gap:5px;flex:0 0 auto}
+  .chat-clear{
+    font-family:inherit;font-size:9px;font-weight:700;letter-spacing:.02em;white-space:nowrap;
+    color:#7E97B8;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.09);
+    border-radius:999px;padding:3px 8px;cursor:pointer;transition:.2s;
+  }
+  .chat-clear:hover{color:#BFDCFF;background:rgba(57,139,255,.12);border-color:rgba(57,139,255,.45)}
+  .chat-clear:active{transform:scale(.96)}
   .phone-face{display:flex;flex-direction:column;align-items:center;justify-content:center;height:156px;padding:6px 0 8px;position:relative;flex:0 0 auto}
   .phone-face .nova-face{--u:1.3px}
   .face-state{font-size:9.5px;font-weight:700;letter-spacing:.06em;color:#6E88A8;margin-top:2px;text-align:center}
@@ -370,6 +378,10 @@
   }
   .chat-log::-webkit-scrollbar{width:4px}
   .chat-log::-webkit-scrollbar-thumb{background:rgba(57,139,255,.35);border-radius:999px}
+  .chat-empty{
+    margin:auto;padding:0 14px;text-align:center;font-size:10.5px;line-height:1.7;
+    color:#5E7391;letter-spacing:-.01em;animation:chatIn .45s ease both;
+  }
   .msg{
     max-width:88%;font-size:11.5px;line-height:1.52;padding:7px 11px;
     border-radius:13px;word-break:keep-all;overflow-wrap:anywhere;
@@ -635,6 +647,7 @@
   @keyframes gaze{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}55%{transform:translateX(4px)}80%{transform:translateX(-2px)}}
   @keyframes robotMove{0%,100%{transform:translateX(0) rotate(0)}25%{transform:translateX(-5px) rotate(-1.4deg)}55%{transform:translateX(5px) rotate(1.4deg)}80%{transform:translateX(-3px) rotate(-.8deg)}}
   @keyframes tdot{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:1;transform:translateY(-2px)}}
+  @keyframes chatIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 
   @media (max-width:900px){
     .hero-grid{grid-template-columns:1fr;gap:36px}
@@ -751,7 +764,10 @@
 
             <div class="app-chips">
               <span class="mini-chip"><span class="dot" aria-hidden="true"></span>Bluetooth · ESP32 연결됨</span>
-              <span class="mini-chip">v0.5.3</span>
+              <span class="chip-group">
+                <span class="mini-chip">v0.5.3</span>
+                <button class="chat-clear" type="button" title="대화 지우기">대화 지우기</button>
+              </span>
             </div>
 
             <div class="phone-face">
@@ -766,7 +782,7 @@
             </div>
 
             <div class="chat-log" role="log" aria-live="polite" aria-label="노바와의 대화">
-              <div class="msg bot">안녕! 나는 노바야. 오른쪽 버튼으로 표정을 바꾸거나, 하고 싶은 말을 눌러 봐.</div>
+              <p class="chat-empty">아래 추천 질문을 누르거나<br>직접 말을 걸어 보세요</p>
             </div>
 
             <div class="brief-wrap" hidden>
@@ -1116,6 +1132,8 @@
   var faceBtns = demo.querySelectorAll('.face-btn');
   var modeBtns = demo.querySelectorAll('.mode-tab');
   var chips = demo.querySelectorAll('.quick-chip');
+  var chatEmpty = demo.querySelector('.chat-empty');
+  var clearBtn = demo.querySelector('.chat-clear');
 
   if (!face || !log || !badge) return;
 
@@ -1158,8 +1176,29 @@
     el.className = 'msg ' + kind;
     el.textContent = text;
     log.appendChild(el);
+    syncEmpty();
     scrollLog();
     return el;
+  }
+
+  /* 대화가 하나도 없을 때만 빈 상태 안내를 보여 준다 */
+  function syncEmpty() {
+    if (!chatEmpty) return;
+    chatEmpty.hidden = !!log.querySelector('.msg');
+  }
+
+  /* 대화·대기 중인 답변을 모두 비우고 빈 상태로 되돌린다 */
+  function clearChat() {
+    timers.forEach(function (t) { clearTimeout(t); });
+    timers.length = 0;
+    if (phone) phone.classList.remove('is-move');
+    Array.prototype.slice.call(log.querySelectorAll('.msg')).forEach(function (m) {
+      if (m.parentNode) m.parentNode.removeChild(m);
+    });
+    if (input) input.value = '';
+    if (mode === 'brief') setMode('chat', { silent: true });
+    log.scrollTop = 0;
+    syncEmpty();
   }
 
   function addSys(text) {
@@ -1349,6 +1388,13 @@
     });
   });
 
+  if (clearBtn) {
+    clearBtn.addEventListener('click', function () {
+      clearChat();
+      if (input) input.focus({ preventScroll: true });
+    });
+  }
+
   if (form) {
     form.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -1358,6 +1404,7 @@
 
   setFace('smile', true);
   setMode('chat', { silent: true });
+  syncEmpty();
 })();
 </script>
 </body>
