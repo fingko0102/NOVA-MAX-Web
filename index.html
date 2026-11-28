@@ -1309,7 +1309,7 @@
 
   Array.prototype.forEach.call(faceBtns, function (btn) {
     btn.addEventListener('click', function () {
-      setFace(btn.getAttribute('data-face'));
+      setFace(btn.getAttribute('data-face'), true);
     });
   });
 
