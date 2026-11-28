@@ -123,6 +123,21 @@
     table{font-size:12.5px}
     th,td{padding:9px 10px}
   }
+
+  /* ── 좁은 화면: 표를 세로 카드로 ── */
+  @media (max-width:620px){
+    .tbl-scroll{overflow-x:visible}
+    table{display:block;border:0;border-radius:0;overflow:visible;margin-top:10px}
+    thead{display:none}
+    tbody{display:block}
+    tr{display:block;margin-top:10px;padding:13px 15px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.025)}
+    td{display:block;border:0;padding:3px 0;font-size:13px}
+    td+td{margin-top:9px}
+    td::before{
+      content:attr(data-label);display:block;margin-bottom:3px;
+      font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#7A8AA1;
+    }
+  }
 </style>
 </head>
 <body>
@@ -179,34 +194,34 @@
           </thead>
           <tbody>
             <tr>
-              <td>음성 입력(마이크 소리)</td>
-              <td>음성 대화, ‘헤이 노바’ 호출어 인식</td>
-              <td>기기 내부에서 처리. 개발자 서버로 보내거나 저장하지 않음</td>
+              <td data-label="정보">음성 입력(마이크 소리)</td>
+              <td data-label="처리 목적">음성 대화, ‘헤이 노바’ 호출어 인식</td>
+              <td data-label="처리 위치">기기 내부에서 처리. 개발자 서버로 보내거나 저장하지 않음</td>
             </tr>
             <tr>
-              <td>대화 내용, 대화 기록</td>
-              <td>대화 이어가기, 화면 표시</td>
-              <td>기기 내부 저장소(Room 데이터베이스). 대화를 삭제하거나 앱을 지우면 함께 삭제</td>
+              <td data-label="정보">대화 내용, 대화 기록</td>
+              <td data-label="처리 목적">대화 이어가기, 화면 표시</td>
+              <td data-label="처리 위치">기기 내부 저장소(Room 데이터베이스). 대화를 삭제하거나 앱을 지우면 함께 삭제</td>
             </tr>
             <tr>
-              <td>일정</td>
-              <td>NOVA BRIEF 일정 표시·알림, 기기 캘린더 기록</td>
-              <td>기기 내부 저장소. 캘린더 권한을 허용한 경우에만 기기의 캘린더 앱에도 기록</td>
+              <td data-label="정보">일정</td>
+              <td data-label="처리 목적">NOVA BRIEF 일정 표시·알림, 기기 캘린더 기록</td>
+              <td data-label="처리 위치">기기 내부 저장소. 캘린더 권한을 허용한 경우에만 기기의 캘린더 앱에도 기록</td>
             </tr>
             <tr>
-              <td>앱 설정값</td>
-              <td>음성, 화면, AI 동작 설정 유지</td>
-              <td>기기 내부 저장소(DataStore)</td>
+              <td data-label="정보">앱 설정값</td>
+              <td data-label="처리 목적">음성, 화면, AI 동작 설정 유지</td>
+              <td data-label="처리 위치">기기 내부 저장소(DataStore)</td>
             </tr>
             <tr>
-              <td>Gemini API 키</td>
-              <td>AI 대화 요청의 인증</td>
-              <td>기본은 앱이 켜져 있는 동안 메모리에만 보관. 사용자가 ‘기기에 암호화 저장’을 고르면 Android Keystore로 암호화해 기기에 보관</td>
+              <td data-label="정보">Gemini API 키</td>
+              <td data-label="처리 목적">AI 대화 요청의 인증</td>
+              <td data-label="처리 위치">기본은 앱이 켜져 있는 동안 메모리에만 보관. 사용자가 ‘기기에 암호화 저장’을 고르면 Android Keystore로 암호화해 기기에 보관</td>
             </tr>
             <tr>
-              <td>위치 정보(대략적 좌표)</td>
-              <td>현재 지역의 날씨·대기질 조회</td>
-              <td>날씨를 요청할 때만 Open-Meteo로 전송(아래 2항). 앱은 좌표를 저장하지 않음</td>
+              <td data-label="정보">위치 정보(대략적 좌표)</td>
+              <td data-label="처리 목적">현재 지역의 날씨·대기질 조회</td>
+              <td data-label="처리 위치">날씨를 요청할 때만 Open-Meteo로 전송(아래 2항). 앱은 좌표를 저장하지 않음</td>
             </tr>
           </tbody>
         </table>
@@ -235,12 +250,12 @@
             <tr><th>외부 서비스</th><th>이용 기능</th><th>전송되는 정보</th></tr>
           </thead>
           <tbody>
-            <tr><td>Google Gemini API<br><span style="font-size:12.5px;color:#8C9DB4">generativelanguage.googleapis.com</span></td><td>AI 대화, AI 브리핑 요약</td><td>대화 텍스트, 브리핑을 켠 경우 도시 이름·날씨·일정 제목과 시간·뉴스 제목</td></tr>
-            <tr><td>사용자 지정 Backend Endpoint (선택)</td><td>AI 대화</td><td>대화 텍스트(사용자가 주소를 넣은 경우에만)</td></tr>
-            <tr><td>Open-Meteo<br><span style="font-size:12.5px;color:#8C9DB4">api.open-meteo.com · air-quality-api.open-meteo.com</span></td><td>날씨·대기질 조회</td><td>대략적 좌표(위도·경도). API 키를 쓰지 않으며 좌표를 저장하지 않음</td></tr>
-            <tr><td>Google News RSS</td><td>NOVA BRIEF 뉴스 목록</td><td>없음(고른 분류의 뉴스 목록 요청)</td></tr>
-            <tr><td>huggingface.co</td><td>기기 내 AI 모델 내려받기(Qwen2.5 0.5B·1.5B)</td><td>없음(모델 파일 내려받기만)</td></tr>
-            <tr><td>alphacephei.com</td><td>‘헤이 노바’ 호출어 모델 내려받기</td><td>없음(모델 파일 내려받기만)</td></tr>
+            <tr><td data-label="외부 서비스">Google Gemini API<br><span style="font-size:12.5px;color:#8C9DB4">generativelanguage.googleapis.com</span></td><td data-label="이용 기능">AI 대화, AI 브리핑 요약</td><td data-label="전송되는 정보">대화 텍스트, 브리핑을 켠 경우 도시 이름·날씨·일정 제목과 시간·뉴스 제목</td></tr>
+            <tr><td data-label="외부 서비스">사용자 지정 Backend Endpoint (선택)</td><td data-label="이용 기능">AI 대화</td><td data-label="전송되는 정보">대화 텍스트(사용자가 주소를 넣은 경우에만)</td></tr>
+            <tr><td data-label="외부 서비스">Open-Meteo<br><span style="font-size:12.5px;color:#8C9DB4">api.open-meteo.com · air-quality-api.open-meteo.com</span></td><td data-label="이용 기능">날씨·대기질 조회</td><td data-label="전송되는 정보">대략적 좌표(위도·경도). API 키를 쓰지 않으며 좌표를 저장하지 않음</td></tr>
+            <tr><td data-label="외부 서비스">Google News RSS</td><td data-label="이용 기능">NOVA BRIEF 뉴스 목록</td><td data-label="전송되는 정보">없음(고른 분류의 뉴스 목록 요청)</td></tr>
+            <tr><td data-label="외부 서비스">huggingface.co</td><td data-label="이용 기능">기기 내 AI 모델 내려받기(Qwen2.5 0.5B·1.5B)</td><td data-label="전송되는 정보">없음(모델 파일 내려받기만)</td></tr>
+            <tr><td data-label="외부 서비스">alphacephei.com</td><td data-label="이용 기능">‘헤이 노바’ 호출어 모델 내려받기</td><td data-label="전송되는 정보">없음(모델 파일 내려받기만)</td></tr>
           </tbody>
         </table>
       </div>
@@ -256,16 +271,16 @@
             <tr><th>권한</th><th>사용하는 기능</th><th>사용 시점</th></tr>
           </thead>
           <tbody>
-            <tr><td>마이크<br><span style="font-size:12.5px;color:#8C9DB4">RECORD_AUDIO</span></td><td>음성 대화, ‘헤이 노바’ 호출어 인식</td><td>음성 화면에서 마이크를 눌렀을 때, 호출어를 듣는 동안</td></tr>
-            <tr><td>알림<br><span style="font-size:12.5px;color:#8C9DB4">POST_NOTIFICATIONS</span></td><td>일정 알림, 호출어 대기 상태 표시</td><td>일정 알림을 예약했거나 호출어가 켜져 있을 때. 다른 앱의 알림을 읽지 않습니다</td></tr>
-            <tr><td>블루투스(주변 기기)<br><span style="font-size:12.5px;color:#8C9DB4">BLUETOOTH_SCAN · BLUETOOTH_CONNECT</span></td><td>ESP32 로봇 본체와 연결·제어</td><td>로봇 연결을 시도할 때만. 연결 기능은 아직 준비 단계이며, 지금은 기기를 찾거나 연결하지 않습니다</td></tr>
-            <tr><td>위치(대략)<br><span style="font-size:12.5px;color:#8C9DB4">ACCESS_COARSE_LOCATION</span></td><td>현재 지역 기준 날씨·대기질</td><td>날씨를 요청할 때만. 거부하면 골라 둔 도시의 날씨를 보여 줍니다</td></tr>
-            <tr><td>캘린더 읽기·쓰기<br><span style="font-size:12.5px;color:#8C9DB4">READ_CALENDAR · WRITE_CALENDAR</span></td><td>오늘 일정 브리핑, 앱에서 만든 일정을 기기 캘린더에 기록</td><td>브리핑을 열거나 일정을 저장할 때만. 거부하면 앱 안에서 만든 일정만 씁니다</td></tr>
-            <tr><td>다른 앱 위에 표시<br><span style="font-size:12.5px;color:#8C9DB4">SYSTEM_ALERT_WINDOW</span></td><td>다른 앱을 보는 중 ‘헤이 노바’로 부르면 음성 화면을 위에 띄움</td><td>호출어로 불렀을 때. 이 권한으로 다른 앱의 화면을 읽거나 누르지 않으며, 접근성 서비스를 쓰지 않습니다</td></tr>
-            <tr><td>포그라운드 서비스(마이크)<br><span style="font-size:12.5px;color:#8C9DB4">FOREGROUND_SERVICE · FOREGROUND_SERVICE_MICROPHONE</span></td><td>앱을 닫아도 호출어를 듣고 상태를 표시</td><td>호출어 대기 중(상태 표시줄 알림으로 켜짐을 알림)</td></tr>
-            <tr><td>배터리 최적화 제외<br><span style="font-size:12.5px;color:#8C9DB4">REQUEST_IGNORE_BATTERY_OPTIMIZATIONS</span></td><td>호출어 서비스가 시스템에 정리되지 않게 유지</td><td>사용자가 허용할 때만</td></tr>
-            <tr><td>네트워크 상태<br><span style="font-size:12.5px;color:#8C9DB4">ACCESS_NETWORK_STATE</span></td><td>온라인·오프라인 판별 및 AI 자동 전환</td><td>앱 실행 중 상태 확인 시(일반 권한이라 따로 묻지 않음)</td></tr>
-            <tr><td>인터넷<br><span style="font-size:12.5px;color:#8C9DB4">INTERNET</span></td><td>Gemini·날씨·뉴스 조회와 모델 내려받기</td><td>해당 기능을 실행할 때만</td></tr>
+            <tr><td data-label="권한">마이크<br><span style="font-size:12.5px;color:#8C9DB4">RECORD_AUDIO</span></td><td data-label="사용하는 기능">음성 대화, ‘헤이 노바’ 호출어 인식</td><td data-label="사용 시점">음성 화면에서 마이크를 눌렀을 때, 호출어를 듣는 동안</td></tr>
+            <tr><td data-label="권한">알림<br><span style="font-size:12.5px;color:#8C9DB4">POST_NOTIFICATIONS</span></td><td data-label="사용하는 기능">일정 알림, 호출어 대기 상태 표시</td><td data-label="사용 시점">일정 알림을 예약했거나 호출어가 켜져 있을 때. 다른 앱의 알림을 읽지 않습니다</td></tr>
+            <tr><td data-label="권한">블루투스(주변 기기)<br><span style="font-size:12.5px;color:#8C9DB4">BLUETOOTH_SCAN · BLUETOOTH_CONNECT</span></td><td data-label="사용하는 기능">ESP32 로봇 본체와 연결·제어</td><td data-label="사용 시점">로봇 연결을 시도할 때만. 연결 기능은 아직 준비 단계이며, 지금은 기기를 찾거나 연결하지 않습니다</td></tr>
+            <tr><td data-label="권한">위치(대략)<br><span style="font-size:12.5px;color:#8C9DB4">ACCESS_COARSE_LOCATION</span></td><td data-label="사용하는 기능">현재 지역 기준 날씨·대기질</td><td data-label="사용 시점">날씨를 요청할 때만. 거부하면 골라 둔 도시의 날씨를 보여 줍니다</td></tr>
+            <tr><td data-label="권한">캘린더 읽기·쓰기<br><span style="font-size:12.5px;color:#8C9DB4">READ_CALENDAR · WRITE_CALENDAR</span></td><td data-label="사용하는 기능">오늘 일정 브리핑, 앱에서 만든 일정을 기기 캘린더에 기록</td><td data-label="사용 시점">브리핑을 열거나 일정을 저장할 때만. 거부하면 앱 안에서 만든 일정만 씁니다</td></tr>
+            <tr><td data-label="권한">다른 앱 위에 표시<br><span style="font-size:12.5px;color:#8C9DB4">SYSTEM_ALERT_WINDOW</span></td><td data-label="사용하는 기능">다른 앱을 보는 중 ‘헤이 노바’로 부르면 음성 화면을 위에 띄움</td><td data-label="사용 시점">호출어로 불렀을 때. 이 권한으로 다른 앱의 화면을 읽거나 누르지 않으며, 접근성 서비스를 쓰지 않습니다</td></tr>
+            <tr><td data-label="권한">포그라운드 서비스(마이크)<br><span style="font-size:12.5px;color:#8C9DB4">FOREGROUND_SERVICE · FOREGROUND_SERVICE_MICROPHONE</span></td><td data-label="사용하는 기능">앱을 닫아도 호출어를 듣고 상태를 표시</td><td data-label="사용 시점">호출어 대기 중(상태 표시줄 알림으로 켜짐을 알림)</td></tr>
+            <tr><td data-label="권한">배터리 최적화 제외<br><span style="font-size:12.5px;color:#8C9DB4">REQUEST_IGNORE_BATTERY_OPTIMIZATIONS</span></td><td data-label="사용하는 기능">호출어 서비스가 시스템에 정리되지 않게 유지</td><td data-label="사용 시점">사용자가 허용할 때만</td></tr>
+            <tr><td data-label="권한">네트워크 상태<br><span style="font-size:12.5px;color:#8C9DB4">ACCESS_NETWORK_STATE</span></td><td data-label="사용하는 기능">온라인·오프라인 판별 및 AI 자동 전환</td><td data-label="사용 시점">앱 실행 중 상태 확인 시(일반 권한이라 따로 묻지 않음)</td></tr>
+            <tr><td data-label="권한">인터넷<br><span style="font-size:12.5px;color:#8C9DB4">INTERNET</span></td><td data-label="사용하는 기능">Gemini·날씨·뉴스 조회와 모델 내려받기</td><td data-label="사용 시점">해당 기능을 실행할 때만</td></tr>
           </tbody>
         </table>
       </div>
@@ -296,11 +311,11 @@
             <tr><th>이전받는 곳</th><th>이전 항목</th><th>이전 시점</th></tr>
           </thead>
           <tbody>
-            <tr><td>Google (Gemini API)</td><td>대화 텍스트, 브리핑 자료(도시 이름·날씨·일정 제목과 시간·뉴스 제목)</td><td>AI 대화·AI 브리핑을 요청할 때</td></tr>
-            <tr><td>Open-Meteo</td><td>대략적 좌표(위도·경도)</td><td>날씨·대기질을 조회할 때</td></tr>
-            <tr><td>Google News</td><td>없음(뉴스 목록 요청만)</td><td>브리핑 뉴스를 불러올 때</td></tr>
-            <tr><td>huggingface.co · alphacephei.com</td><td>없음(모델 파일 내려받기만)</td><td>모델을 내려받을 때</td></tr>
-            <tr><td>사용자가 지정한 Backend Endpoint</td><td>대화 텍스트</td><td>사용자가 그 주소를 설정해 대화할 때</td></tr>
+            <tr><td data-label="이전받는 곳">Google (Gemini API)</td><td data-label="이전 항목">대화 텍스트, 브리핑 자료(도시 이름·날씨·일정 제목과 시간·뉴스 제목)</td><td data-label="이전 시점">AI 대화·AI 브리핑을 요청할 때</td></tr>
+            <tr><td data-label="이전받는 곳">Open-Meteo</td><td data-label="이전 항목">대략적 좌표(위도·경도)</td><td data-label="이전 시점">날씨·대기질을 조회할 때</td></tr>
+            <tr><td data-label="이전받는 곳">Google News</td><td data-label="이전 항목">없음(뉴스 목록 요청만)</td><td data-label="이전 시점">브리핑 뉴스를 불러올 때</td></tr>
+            <tr><td data-label="이전받는 곳">huggingface.co · alphacephei.com</td><td data-label="이전 항목">없음(모델 파일 내려받기만)</td><td data-label="이전 시점">모델을 내려받을 때</td></tr>
+            <tr><td data-label="이전받는 곳">사용자가 지정한 Backend Endpoint</td><td data-label="이전 항목">대화 텍스트</td><td data-label="이전 시점">사용자가 그 주소를 설정해 대화할 때</td></tr>
           </tbody>
         </table>
       </div>
