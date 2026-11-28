@@ -50,10 +50,9 @@
   .nav-in{display:flex;align-items:center;justify-content:space-between;height:62px;gap:14px}
   .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:14px;letter-spacing:.14em;color:var(--text)}
   .brand:hover{text-decoration:none}
-  .brand .dot{
-    width:20px;height:20px;border-radius:50%;
-    background:radial-gradient(circle at 34% 30%,#cfe6ff,#398BFF 44%,#0B2B66 80%);
-    box-shadow:0 0 12px rgba(57,139,255,.8);
+  .brand .brand-icon{
+    width:22px;height:22px;border-radius:6px;flex:0 0 auto;
+    box-shadow:0 0 0 1px rgba(57,139,255,.3),0 0 14px rgba(57,139,255,.45);
   }
   .back{font-size:13px;color:var(--muted);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:8px 14px}
   .back:hover{text-decoration:none;color:var(--text);border-color:rgba(57,139,255,.55);background:rgba(57,139,255,.1)}
@@ -131,7 +130,7 @@
 
 <header class="nav">
   <div class="wrap nav-in">
-    <a class="brand" href="./"><span class="dot" aria-hidden="true"></span>NOVA MAX AI</a>
+    <a class="brand" href="./"><img class="brand-icon" src="./nova-max-icon.png" alt="" width="22" height="22" aria-hidden="true">NOVA MAX AI</a>
     <a class="back" href="./">← 홈으로</a>
   </div>
 </header>
