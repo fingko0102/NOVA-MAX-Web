@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>NOVA MAX AI — 책상 위의 작은 Physical AI 파트너</title>
-<meta name="description" content="NOVA MAX AI 공식 홈페이지. 검은 화면 위 파란 눈으로 대화하고, 오프라인에서도 작동하는 책상 위의 작은 Physical AI 로봇 NOVA MAX AI를 소개합니다.">
+<meta name="description" content="NOVA MAX AI 공식 홈페이지. 검은 화면 위 파란 두 눈으로 대화하고, 오프라인에서도 작동하는 책상 위의 작은 Physical AI 로봇 NOVA MAX AI를 소개합니다. 표정과 대화를 웹에서 직접 만져 볼 수 있습니다.">
 <meta name="robots" content="index, follow">
 <meta name="googlebot" content="index, follow">
 <meta name="author" content="Jihun Jung">
 <meta name="theme-color" content="#080B12">
 <link rel="canonical" href="https://fingko0102.github.io/NOVA-MAX-Web/">
 <meta property="og:title" content="NOVA MAX AI — 책상 위의 작은 Physical AI 파트너">
-<meta property="og:description" content="검은 화면 위 파란 눈으로 대화하고, 오프라인에서도 작동하는 책상 위의 작은 Physical AI 로봇 NOVA MAX AI.">
+<meta property="og:description" content="검은 화면 위 파란 두 눈으로 대화하고, 오프라인에서도 작동하는 책상 위의 작은 Physical AI 로봇 NOVA MAX AI.">
 <meta property="og:url" content="https://fingko0102.github.io/NOVA-MAX-Web/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ko_KR">
@@ -36,7 +36,7 @@
     --max:1120px;
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scroll-padding-top:80px}
   body{
     background:var(--bg);
     color:var(--text);
@@ -47,6 +47,7 @@
   }
   a{color:inherit;text-decoration:none}
   img,svg{display:block;max-width:100%}
+  [hidden]{display:none!important}
   .wrap{width:100%;max-width:var(--max);margin:0 auto;padding:0 22px}
 
   /* ── 배경 광원 ── */
@@ -73,7 +74,7 @@
     border-bottom:1px solid var(--line);
   }
   .nav-in{display:flex;align-items:center;justify-content:space-between;height:66px;gap:14px}
-  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px;letter-spacing:.14em}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px;letter-spacing:.14em;flex:0 0 auto}
   .brand .brand-icon{
     width:24px;height:24px;border-radius:7px;flex:0 0 auto;
     box-shadow:0 0 0 1px rgba(57,139,255,.35),0 0 16px rgba(57,139,255,.5);
@@ -116,7 +117,7 @@
     display:inline-flex;align-items:center;justify-content:center;gap:8px;
     padding:14px 24px;border-radius:14px;font-size:15px;font-weight:700;
     transition:transform .2s,box-shadow .2s,background .2s,border-color .2s;
-    border:1px solid transparent;cursor:pointer;
+    border:1px solid transparent;cursor:pointer;font-family:inherit;
   }
   .btn-primary{
     background:linear-gradient(135deg,#4E9CFF,#1F63D6);
@@ -133,7 +134,109 @@
   .hero-note{margin-top:22px;font-size:13px;color:#6F7F96;display:flex;align-items:center;gap:8px}
   .hero-note::before{content:"";width:20px;height:1px;background:rgba(57,139,255,.6);flex:0 0 auto}
 
-  /* ── 얼굴(눈) 비주얼 ── */
+  /* ── 얼굴(두 눈) ── */
+  .nova-face{
+    --u:1px;
+    position:relative;display:grid;place-items:center;
+    padding:calc(var(--u)*10) 0 calc(var(--u)*4);
+    width:max-content;
+  }
+  .nova-face .eyes{
+    display:flex;align-items:center;gap:calc(var(--u)*17);
+    transition:transform .55s cubic-bezier(.34,1.4,.64,1);
+  }
+  .nova-face .eye{
+    width:calc(var(--u)*31);height:calc(var(--u)*49);
+    border-radius:calc(var(--u)*20);
+    background:linear-gradient(180deg,#8CC8FF 0%,#4794FF 48%,#2C6FE2 100%);
+    box-shadow:
+      0 0 calc(var(--u)*24) rgba(57,139,255,.5),
+      0 0 calc(var(--u)*60) rgba(57,139,255,.24),
+      inset 0 calc(var(--u)*-5) calc(var(--u)*10) rgba(6,22,58,.35);
+    transition:width .4s,height .4s,border-radius .4s,opacity .4s,box-shadow .4s,filter .4s;
+    animation:eyeBlink 6.4s infinite;
+  }
+  .nova-face .mouth{
+    margin-top:calc(var(--u)*13);
+    width:calc(var(--u)*20);height:calc(var(--u)*9);
+    border:calc(var(--u)*2.2) solid rgba(126,185,255,.8);
+    border-top:0;
+    border-radius:0 0 calc(var(--u)*20) calc(var(--u)*20);
+    transition:width .4s,height .4s,border-radius .4s,border-width .4s,background .4s,opacity .4s,margin .4s;
+    filter:drop-shadow(0 0 calc(var(--u)*8) rgba(57,139,255,.45));
+  }
+  .nova-face .spark{
+    position:absolute;font-size:calc(var(--u)*13);line-height:1;
+    color:#C3E1FF;opacity:0;text-shadow:0 0 calc(var(--u)*10) rgba(110,180,255,.8);
+    transition:opacity .3s;
+  }
+  .nova-face .spark.s1{top:calc(var(--u)*-2);right:calc(var(--u)*-24)}
+  .nova-face .spark.s2{bottom:calc(var(--u)*14);left:calc(var(--u)*-26);font-size:calc(var(--u)*9)}
+  .nova-face .zzz{
+    position:absolute;top:calc(var(--u)*-4);right:calc(var(--u)*-30);
+    font-size:calc(var(--u)*10);font-weight:800;letter-spacing:.16em;color:#8FC0FF;
+    opacity:0;transition:opacity .3s;
+  }
+
+  /* 기본 · 미소 */
+  .nova-face[data-face="smile"] .mouth{opacity:.95}
+
+  /* 호기심 · 기울임 + 반짝 */
+  .nova-face[data-face="curious"] .eyes{transform:rotate(-8deg) translateY(calc(var(--u)*-3));gap:calc(var(--u)*23)}
+  .nova-face[data-face="curious"] .eye:first-child{height:calc(var(--u)*52)}
+  .nova-face[data-face="curious"] .eye:last-child{height:calc(var(--u)*43);width:calc(var(--u)*29)}
+  .nova-face[data-face="curious"] .mouth{
+    width:calc(var(--u)*8);height:calc(var(--u)*8);
+    border-radius:50%;border-width:calc(var(--u)*2.2);
+    border-top:calc(var(--u)*2.2) solid rgba(126,185,255,.8);
+  }
+  .nova-face[data-face="curious"] .spark{opacity:.95;animation:twinkle 1.9s ease-in-out infinite}
+  .nova-face[data-face="curious"] .spark.s2{animation-delay:.6s}
+
+  /* 생각 중 · 위를 보며 자주 깜빡임 */
+  .nova-face[data-face="think"] .eyes{transform:translateY(calc(var(--u)*-7))}
+  .nova-face[data-face="think"] .eye{height:calc(var(--u)*41);animation-duration:2.4s}
+  .nova-face[data-face="think"] .mouth{
+    width:calc(var(--u)*15);height:calc(var(--u)*3);
+    border:0;background:rgba(126,185,255,.7);border-radius:999px;margin-top:calc(var(--u)*18);
+    filter:none;
+  }
+  .nova-face[data-face="think"] .spark.s1{opacity:.5;font-size:calc(var(--u)*9)}
+
+  /* 신남 · 반달 눈 + 통통 */
+  .nova-face[data-face="happy"] .eyes{gap:calc(var(--u)*15);animation:bounceEyes 1.2s ease-in-out infinite}
+  .nova-face[data-face="happy"] .eye{
+    width:calc(var(--u)*32);height:calc(var(--u)*25);
+    border-radius:calc(var(--u)*32) calc(var(--u)*32) calc(var(--u)*4) calc(var(--u)*4);
+    background:linear-gradient(180deg,#9AD2FF,#4A96FF);
+    animation:eyeBlink 5s infinite;
+  }
+  .nova-face[data-face="happy"] .mouth{
+    width:calc(var(--u)*25);height:calc(var(--u)*13);
+    border-width:calc(var(--u)*2.6);
+    border-radius:0 0 calc(var(--u)*26) calc(var(--u)*26);
+  }
+  .nova-face[data-face="happy"] .spark{opacity:.95;animation:twinkle 1.3s ease-in-out infinite}
+  .nova-face[data-face="happy"] .spark.s2{animation-delay:.4s}
+
+  /* 절전 · 졸림 */
+  .nova-face[data-face="sleep"] .eyes{transform:translateY(calc(var(--u)*4));gap:calc(var(--u)*16)}
+  .nova-face[data-face="sleep"] .eye{
+    width:calc(var(--u)*30);height:calc(var(--u)*6);
+    border-radius:999px;opacity:.7;
+    box-shadow:0 0 calc(var(--u)*14) rgba(57,139,255,.35);
+    animation:none;
+  }
+  .nova-face[data-face="sleep"] .mouth{
+    width:calc(var(--u)*10);height:calc(var(--u)*4);
+    border:0;background:rgba(126,185,255,.45);border-radius:999px;
+    filter:none;
+  }
+  .nova-face[data-face="sleep"] .zzz{opacity:1;animation:zzzFloat 2.8s ease-in-out infinite}
+
+  /* ── 히어로 기기 ── */
+  .hero-face{--u:2.5px}
+  .hero-face .eyes{animation:gaze 11s ease-in-out infinite}
   .face-stage{position:relative;display:flex;justify-content:center;align-items:center;min-height:340px}
   .face-stage::before{
     content:"";position:absolute;width:78%;aspect-ratio:1/1;border-radius:50%;
@@ -157,7 +260,7 @@
     display:flex;align-items:center;justify-content:center;
     border:1px solid rgba(57,139,255,.18);
   }
-  .screen::after{ /* 스캔라인 */
+  .screen::after{
     content:"";position:absolute;inset:0;pointer-events:none;
     background:repeating-linear-gradient(180deg,rgba(255,255,255,.035) 0 1px,transparent 1px 4px);
     opacity:.5;
@@ -165,15 +268,6 @@
   .notch{
     position:absolute;top:12px;left:50%;transform:translateX(-50%);
     width:52px;height:5px;border-radius:999px;background:#141B28;z-index:3;
-  }
-  .app-icon{
-    width:92%;height:auto;display:block;z-index:1;
-    mix-blend-mode:screen;
-    border-radius:24%;
-    -webkit-mask-image:radial-gradient(circle at 50% 50%,#000 56%,transparent 80%);
-    mask-image:radial-gradient(circle at 50% 50%,#000 56%,transparent 80%);
-    filter:drop-shadow(0 0 26px rgba(57,139,255,.35));
-    animation:breathe 4.8s ease-in-out infinite;
   }
   .bubble{
     position:absolute;bottom:19%;left:50%;transform:translateX(-50%) translateY(6px);
@@ -192,7 +286,7 @@
 
   /* ── 섹션 공통 ── */
   section{padding:88px 0}
-  .sec-head{max-width:640px;margin:0 auto 46px;text-align:center}
+  .sec-head{max-width:660px;margin:0 auto 46px;text-align:center}
   .sec-tag{
     font-size:11.5px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--blue);
   }
@@ -200,9 +294,151 @@
     margin-top:14px;font-size:clamp(25px,3.2vw,36px);line-height:1.28;font-weight:800;letter-spacing:-.03em;
   }
   .sec-head p{margin-top:14px;color:var(--muted);font-size:15.5px}
+  .version-pill{
+    display:inline-flex;align-items:center;gap:7px;margin-top:16px;
+    font-size:11.5px;font-weight:700;letter-spacing:.08em;color:#A9C6EC;
+    border:1px solid rgba(57,139,255,.28);background:rgba(57,139,255,.09);
+    border-radius:999px;padding:5px 12px;
+  }
+  .version-pill::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--blue);box-shadow:0 0 8px var(--blue)}
+
+  /* ── 데모 ── */
+  #demo{padding-top:78px}
+  .demo-grid{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:30px;align-items:start}
+  .demo-phone{
+    position:relative;width:100%;max-width:340px;margin:0 auto;
+    aspect-ratio:9/17.4;border-radius:32px;padding:10px;
+    background:linear-gradient(160deg,#1A2436,#0A0E16 45%,#141C2B);
+    border:1px solid rgba(255,255,255,.1);
+    box-shadow:0 30px 62px -22px rgba(0,0,0,.92),0 0 0 1px rgba(57,139,255,.14),inset 0 1px 0 rgba(255,255,255,.07);
+  }
+  .demo-phone.is-move{animation:robotMove .9s ease-in-out}
+  .phone-screen{
+    position:relative;height:100%;border-radius:24px;overflow:hidden;
+    background:radial-gradient(ellipse 90% 45% at 50% 22%,rgba(29,95,209,.22),transparent 70%),#04070D;
+    border:1px solid rgba(57,139,255,.16);
+    display:flex;flex-direction:column;
+  }
+  .cam{position:absolute;top:9px;left:50%;transform:translateX(-50%);width:7px;height:7px;border-radius:50%;background:#0B1220;box-shadow:0 0 0 1px rgba(120,160,220,.25);z-index:5}
+  .app-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:20px 14px 0;position:relative;z-index:2;flex:0 0 auto}
+  .app-name{font-size:11px;font-weight:800;letter-spacing:.16em;color:#DCE9FF}
+  .engine-badge{
+    font-size:9.5px;font-weight:700;letter-spacing:.02em;white-space:nowrap;
+    color:#BFDCFF;background:rgba(57,139,255,.14);
+    border:1px solid rgba(57,139,255,.34);border-radius:999px;padding:3px 9px;
+    transition:background .3s,border-color .3s,color .3s;
+  }
+  .engine-badge[data-engine="local"]{color:#A9EFD4;background:rgba(72,208,160,.13);border-color:rgba(72,208,160,.4)}
+  .app-chips{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 14px 0;position:relative;z-index:2;flex:0 0 auto}
+  .mini-chip{
+    display:inline-flex;align-items:center;gap:5px;font-size:9px;font-weight:700;letter-spacing:.02em;
+    color:#7E97B8;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);
+    border-radius:999px;padding:3px 7px;white-space:nowrap;
+  }
+  .mini-chip .dot{width:4px;height:4px;border-radius:50%;background:#398BFF;box-shadow:0 0 7px #398BFF;animation:pulse 2.2s ease-in-out infinite}
+  .phone-face{display:flex;flex-direction:column;align-items:center;justify-content:center;height:156px;padding:6px 0 8px;position:relative;flex:0 0 auto}
+  .phone-face .nova-face{--u:1.3px}
+  .face-state{font-size:9.5px;font-weight:700;letter-spacing:.06em;color:#6E88A8;margin-top:2px;text-align:center}
+
+  .chat-log{
+    flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+    display:flex;flex-direction:column;gap:7px;padding:14px 13px 10px;margin-top:4px;
+    scrollbar-width:thin;scrollbar-color:rgba(57,139,255,.35) transparent;
+    -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 12px);
+    mask-image:linear-gradient(to bottom,transparent 0,#000 12px);
+  }
+  .chat-log::-webkit-scrollbar{width:4px}
+  .chat-log::-webkit-scrollbar-thumb{background:rgba(57,139,255,.35);border-radius:999px}
+  .msg{
+    max-width:88%;font-size:11.5px;line-height:1.52;padding:7px 11px;
+    border-radius:13px;word-break:keep-all;overflow-wrap:anywhere;
+  }
+  .msg.bot{align-self:flex-start;background:rgba(20,33,54,.95);border:1px solid rgba(57,139,255,.22);color:#D8E6F8;border-bottom-left-radius:5px}
+  .msg.user{align-self:flex-end;background:linear-gradient(135deg,#3C87F5,#1E5FCF);color:#fff;border-bottom-right-radius:5px;box-shadow:0 6px 16px -8px rgba(57,139,255,.8)}
+  .msg.sys{align-self:center;background:rgba(255,255,255,.02);border:1px dashed rgba(255,255,255,.13);color:#7C93B0;font-size:9.5px;padding:3px 9px;border-radius:999px}
+  .msg.typing{display:flex;gap:3px;align-items:center;padding:10px 12px}
+  .msg.typing span{width:4px;height:4px;border-radius:50%;background:#7FA9DC;animation:tdot 1s infinite}
+  .msg.typing span:nth-child(2){animation-delay:.15s}
+  .msg.typing span:nth-child(3){animation-delay:.3s}
+
+  .chat-form{display:flex;align-items:center;gap:6px;padding:8px 11px 11px;border-top:1px solid rgba(255,255,255,.06);background:rgba(6,10,18,.55);flex:0 0 auto}
+  .chat-input{
+    flex:1;min-width:0;font-family:inherit;font-size:11.5px;color:var(--text);
+    background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);
+    border-radius:999px;padding:8px 12px;outline:none;transition:.2s;
+  }
+  .chat-input:focus{border-color:rgba(57,139,255,.55);background:rgba(57,139,255,.08)}
+  .chat-input::placeholder{color:#5E7391}
+  .send{
+    width:31px;height:31px;flex:0 0 auto;border-radius:50%;cursor:pointer;
+    border:1px solid rgba(57,139,255,.5);background:linear-gradient(135deg,#4E9CFF,#1F63D6);
+    color:#fff;font-size:13px;display:grid;place-items:center;transition:.2s;font-family:inherit;
+  }
+  .send:hover{filter:brightness(1.12);transform:translateY(-1px)}
+
+  .brief-wrap{
+    flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+    display:flex;flex-direction:column;gap:7px;padding:2px 11px 14px;
+    scrollbar-width:thin;scrollbar-color:rgba(57,139,255,.35) transparent;
+    -webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 18px),transparent 100%);
+    mask-image:linear-gradient(to bottom,#000 calc(100% - 18px),transparent 100%);
+  }
+  .brief-lead{font-size:10px;color:#7E97B8;padding:0 2px 2px;line-height:1.5}
+  .bcard{
+    display:flex;gap:9px;align-items:flex-start;
+    background:linear-gradient(150deg,rgba(22,34,54,.95),rgba(12,19,31,.95));
+    border:1px solid rgba(57,139,255,.2);border-radius:12px;padding:9px 10px;
+  }
+  .bcard .bi{
+    width:23px;height:23px;border-radius:7px;display:grid;place-items:center;font-size:11px;flex:0 0 auto;
+    background:rgba(57,139,255,.14);border:1px solid rgba(57,139,255,.28);
+  }
+  .bcard .bt{font-size:8.5px;font-weight:800;letter-spacing:.16em;color:#5E9AE0;text-transform:uppercase}
+  .bcard .bv{font-size:11.5px;font-weight:700;color:#E2EEFB;margin-top:1px}
+  .bcard .bs{font-size:10px;color:#89A0BC;line-height:1.45;margin-top:2px}
+  .blist{list-style:none;margin-top:3px;display:grid;gap:2px}
+  .blist li{font-size:10px;color:#B6C9DF;display:flex;gap:5px;line-height:1.45}
+  .blist li::before{content:"·";color:#4F86C8;flex:0 0 auto}
+
+  .demo-panel{
+    background:linear-gradient(160deg,rgba(20,30,48,.8),rgba(11,16,26,.8));
+    border:1px solid var(--line);border-radius:22px;padding:22px;
+  }
+  .mode-tabs{display:flex;flex-wrap:wrap;gap:6px;background:rgba(4,8,15,.7);border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:5px}
+  .mode-tab{
+    flex:1 1 140px;font-family:inherit;font-size:12px;font-weight:700;color:#8FA6C2;
+    background:transparent;border:0;border-radius:10px;padding:9px 8px;cursor:pointer;
+    transition:.22s;white-space:nowrap;line-height:1.3;
+  }
+  .mode-tab:hover{color:var(--text);background:rgba(255,255,255,.04)}
+  .mode-tab.is-on{color:#fff;background:linear-gradient(135deg,rgba(78,156,255,.95),rgba(31,99,214,.95));box-shadow:0 6px 18px -8px rgba(57,139,255,.9)}
+  .panel-block{margin-top:20px}
+  .panel-block h3{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--blue);font-weight:800}
+  .face-btns{margin-top:10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(94px,1fr));gap:8px}
+  .face-btn{
+    font-family:inherit;text-align:left;cursor:pointer;line-height:1.3;
+    background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.09);
+    border-radius:12px;padding:10px 11px;color:#C9DAEE;font-size:13px;font-weight:700;
+    transition:.22s;
+  }
+  .face-btn small{display:block;font-size:10px;font-weight:600;color:#7C93B0;margin-top:2px;letter-spacing:0}
+  .face-btn:hover{border-color:rgba(57,139,255,.45);background:rgba(57,139,255,.08);transform:translateY(-1px)}
+  .face-btn.is-on{border-color:rgba(57,139,255,.7);background:rgba(57,139,255,.16);color:#fff;box-shadow:inset 0 0 0 1px rgba(57,139,255,.25)}
+  .face-btn.is-on small{color:#A9C6EC}
+  .quick-chips{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px}
+  .quick-chip{
+    font-family:inherit;font-size:12.5px;font-weight:600;color:#BBD3EF;cursor:pointer;
+    background:rgba(57,139,255,.1);border:1px solid rgba(57,139,255,.28);
+    border-radius:999px;padding:8px 14px;transition:.22s;
+  }
+  .quick-chip:hover{background:rgba(57,139,255,.22);color:#fff;transform:translateY(-1px);border-color:rgba(57,139,255,.55)}
+  .demo-note{
+    margin-top:18px;padding-top:14px;border-top:1px solid rgba(255,255,255,.06);
+    font-size:11.5px;color:#6B7F99;line-height:1.6;
+  }
 
   /* ── 기능 카드 ── */
-  .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+  .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
   .card{
     position:relative;overflow:hidden;
     background:linear-gradient(160deg,rgba(20,30,48,.9),rgba(11,16,26,.9));
@@ -226,6 +462,7 @@
   .card h3{margin-top:18px;font-size:18.5px;font-weight:750;letter-spacing:-.02em}
   .card h3 small{display:block;margin-top:5px;font-size:11.5px;font-weight:700;letter-spacing:.14em;color:var(--blue);text-transform:uppercase}
   .card p{margin-top:12px;color:var(--muted);font-size:14.5px}
+  .card p + p{margin-top:8px}
   .tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
   .tag{
     font-size:11.5px;font-weight:600;color:#A9C6EC;
@@ -235,20 +472,32 @@
 
   /* ── 하드웨어 ── */
   .hw{background:linear-gradient(180deg,transparent,rgba(13,20,32,.72) 18%,rgba(13,20,32,.72) 82%,transparent)}
-  .hw-top{display:grid;grid-template-columns:.9fr 1.1fr;gap:38px;align-items:start;margin-bottom:38px}
+  .hw-top{display:grid;grid-template-columns:.95fr 1.05fr;gap:38px;align-items:start;margin-bottom:38px}
   .hw-top h2{font-size:clamp(24px,3vw,33px);line-height:1.3;font-weight:800;letter-spacing:-.03em;margin-top:14px}
   .hw-top p{margin-top:16px;color:var(--muted);font-size:15px}
-  .flow{
-    display:flex;align-items:center;gap:10px;flex-wrap:wrap;
-    background:rgba(8,12,20,.7);border:1px solid var(--line);border-radius:16px;padding:18px 20px;
-    font-size:12.5px;font-weight:700;color:#B9CCE6;
+  .chain{list-style:none;display:grid;gap:8px}
+  .chain li{
+    display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;align-items:center;
+    background:rgba(10,16,27,.72);border:1px solid var(--line);border-radius:13px;
+    padding:10px 13px;transition:border-color .25s,transform .25s,background .25s;
   }
-  .flow .node{
-    padding:8px 13px;border-radius:10px;background:rgba(57,139,255,.12);
-    border:1px solid rgba(57,139,255,.3);color:#D6E7FF;white-space:nowrap;
+  .chain li:hover{border-color:rgba(57,139,255,.4);background:rgba(16,26,42,.9);transform:translateX(3px)}
+  .chain .cn{
+    width:26px;height:26px;border-radius:8px;display:grid;place-items:center;
+    font-size:10px;font-weight:800;color:#6FA9F0;letter-spacing:.04em;
+    background:rgba(57,139,255,.12);border:1px solid rgba(57,139,255,.28);
   }
-  .flow .arrow{color:#4C6B94;font-size:14px}
-  .hw-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .chain b{display:block;font-size:14px;font-weight:750;line-height:1.35}
+  .chain small{display:block;font-size:11.5px;color:#7F95B0;font-weight:600;margin-top:1px;line-height:1.45}
+  .hw-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:24px}
+  .hw-stat{
+    background:rgba(16,23,36,.8);border:1px solid var(--line);border-radius:13px;
+    padding:12px 13px;transition:border-color .25s;
+  }
+  .hw-stat:hover{border-color:rgba(57,139,255,.35)}
+  .hw-stat b{display:block;font-size:17px;font-weight:800;letter-spacing:-.02em;color:#EAF3FF;line-height:1.2}
+  .hw-stat span{display:block;margin-top:3px;font-size:11px;color:#879CB6;line-height:1.45}
+  .hw-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
   .part{
     background:rgba(16,23,36,.85);border:1px solid var(--line);border-radius:15px;
     padding:20px 20px 18px;transition:border-color .25s,background .25s;
@@ -259,8 +508,14 @@
   }
   .part .name{margin-top:8px;font-size:15px;font-weight:700;letter-spacing:-.01em}
   .part .desc{margin-top:6px;font-size:13px;color:var(--muted);line-height:1.55}
+  .hw-note{
+    margin-top:18px;font-size:12.5px;color:#7E93AE;line-height:1.65;
+    display:flex;gap:9px;align-items:flex-start;
+    border-left:2px solid rgba(57,139,255,.4);padding-left:14px;
+  }
+  .hw-note b{color:#B7CBE4;font-weight:700}
   .philo{
-    margin-top:26px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;
+    margin-top:26px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;
   }
   .philo div{
     border-left:2px solid rgba(57,139,255,.5);padding:4px 0 4px 14px;
@@ -268,25 +523,77 @@
   }
   .philo strong{display:block;color:var(--text);font-size:14px;margin-bottom:3px}
 
-  /* ── 개인정보 안내 밴드 ── */
-  .band{padding:0 0 88px}
-  .band-in{
-    display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:22px;
-    border:1px solid rgba(57,139,255,.26);border-radius:22px;
-    background:linear-gradient(120deg,rgba(57,139,255,.14),rgba(13,20,32,.6) 55%);
-    padding:32px 34px;
+  /* ── 개발 현황 ── */
+  .phases{list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:22px}
+  .phase{
+    position:relative;display:flex;flex-direction:column;gap:5px;
+    background:linear-gradient(160deg,rgba(18,27,43,.9),rgba(10,15,25,.9));
+    border:1px solid var(--line);border-radius:16px;padding:16px 15px 15px;
+    transition:border-color .25s,transform .25s,box-shadow .25s;
   }
-  .band-in h2{font-size:clamp(19px,2.3vw,24px);font-weight:800;letter-spacing:-.02em}
-  .band-in p{margin-top:9px;color:var(--muted);font-size:14px;max-width:44em}
+  .phase:hover{border-color:rgba(57,139,255,.4);transform:translateY(-3px)}
+  .phase .ph-n{font-size:9.5px;font-weight:800;letter-spacing:.18em;color:#5E9AE0}
+  .phase b{font-size:14px;font-weight:800;letter-spacing:-.01em;line-height:1.35}
+  .phase small{font-size:11.5px;color:#8599B3;line-height:1.5;word-break:keep-all}
+  .phase .ph-badge{
+    align-self:flex-start;margin-top:auto;padding:2px 8px;border-radius:999px;
+    font-size:10px;font-weight:800;letter-spacing:.06em;border:1px solid transparent;
+  }
+  .phase .ph-badge{margin-top:8px}
+  .phase.is-done{border-color:rgba(79,209,165,.22)}
+  .phase.is-done .ph-badge{color:#8FE9C7;background:rgba(79,209,165,.12);border-color:rgba(79,209,165,.3)}
+  .phase.is-latest{border-color:rgba(57,139,255,.45);box-shadow:0 0 0 1px rgba(57,139,255,.16)}
+  .phase.is-latest .ph-n{color:#8FC2FF}
+  .phase.is-latest .ph-badge{color:#C7E0FF;background:rgba(57,139,255,.18);border-color:rgba(57,139,255,.4)}
+  .phase.is-next{border-style:dashed;border-color:rgba(255,255,255,.16)}
+  .phase.is-next .ph-n{color:#7B8AA0}
+  .phase.is-next b{color:#CFDCEB}
+  .phase.is-next .ph-badge{color:#A8B6C9;background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.14)}
+  .status-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  .stat{
+    background:linear-gradient(160deg,rgba(18,27,43,.9),rgba(10,15,25,.9));
+    border:1px solid var(--line);border-radius:18px;padding:22px 20px;
+  }
+  .stat h3{display:flex;align-items:center;gap:9px;font-size:14.5px;font-weight:800;letter-spacing:.02em}
+  .stat h3 .pill{
+    font-size:9.5px;font-weight:800;letter-spacing:.12em;padding:3px 8px;border-radius:999px;
+    border:1px solid transparent;
+  }
+  .stat ul{margin-top:16px;list-style:none;display:grid;gap:13px}
+  .stat li{position:relative;padding-left:21px}
+  .stat li::before{position:absolute;left:0;top:0;font-size:12px;font-weight:800;line-height:1.6}
+  .stat li b{display:block;font-size:13.5px;font-weight:700;color:#E2EDFA;line-height:1.45;word-break:keep-all}
+  .stat li span{display:block;font-size:12px;color:#8599B3;line-height:1.5;margin-top:2px}
+  .stat.done h3{color:#8FE9C7}
+  .stat.done h3 .pill{color:#8FE9C7;background:rgba(79,209,165,.12);border-color:rgba(79,209,165,.3)}
+  .stat.done li::before{content:"✓";color:#4FD1A5}
+  .stat.doing h3{color:#8FC2FF}
+  .stat.doing h3 .pill{color:#8FC2FF;background:rgba(95,168,255,.12);border-color:rgba(95,168,255,.3)}
+  .stat.doing li::before{content:"◔";color:#5FA8FF}
+  .stat.todo h3{color:#A8B6C9}
+  .stat.todo h3 .pill{color:#A8B6C9;background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.12)}
+  .stat.todo li::before{content:"○";color:#71839B}
+  .status-cta{
+    margin-top:26px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;
+    border:1px solid rgba(57,139,255,.24);border-radius:18px;
+    background:linear-gradient(120deg,rgba(57,139,255,.12),rgba(13,20,32,.55) 60%);
+    padding:22px 24px;
+  }
+  .status-cta p{font-size:14px;color:#AEC2DA}
+  .status-cta p b{color:#fff;font-weight:700}
 
   /* ── 푸터 ── */
   footer{border-top:1px solid var(--line);padding:44px 0 40px;background:rgba(6,9,15,.6)}
   .foot{display:flex;flex-wrap:wrap;gap:22px;justify-content:space-between;align-items:center}
   .foot-brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:14px;letter-spacing:.12em}
   .foot-brand .brand-icon{width:20px;height:20px;border-radius:5px;box-shadow:0 0 0 1px rgba(57,139,255,.3),0 0 12px rgba(57,139,255,.45)}
-  .foot-links{display:flex;flex-wrap:wrap;gap:22px;font-size:13.5px;color:var(--muted)}
+  .foot-links{display:flex;flex-wrap:wrap;gap:20px;font-size:13.5px;color:var(--muted)}
   .foot-links a:hover{color:var(--blue-bright)}
-  .copy{margin-top:26px;padding-top:20px;border-top:1px solid rgba(255,255,255,.06);font-size:12.5px;color:#61708A;display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-between}
+  .copy{margin-top:26px;padding-top:20px;border-top:1px solid rgba(255,255,255,.06);font-size:12px;color:#61708A;display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-between;align-items:center}
+  .copy-links{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+  .copy a:hover{color:var(--blue-bright)}
+  .privacy-link{color:#6C7C94;font-size:11.5px;border-bottom:1px solid rgba(255,255,255,.12);padding-bottom:1px}
+  .privacy-link:hover{color:#9BAEC6;border-bottom-color:rgba(57,139,255,.5)}
 
   /* ── 등장 애니메이션 ── */
   .js .reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
@@ -300,27 +607,43 @@
     18%,34%{opacity:1;transform:translateX(-50%) translateY(0)}
     40%,100%{opacity:0;transform:translateX(-50%) translateY(-4px)}
   }
+  @keyframes eyeBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.07)}97%{transform:scaleY(1)}}
+  @keyframes bounceEyes{0%,100%{transform:translateY(0)}50%{transform:translateY(calc(var(--u)*-3))}}
+  @keyframes twinkle{0%,100%{opacity:.35;transform:scale(.85)}50%{opacity:1;transform:scale(1.2)}}
+  @keyframes zzzFloat{0%,100%{opacity:.25;transform:translate(0,0)}50%{opacity:.95;transform:translate(2px,-5px)}}
+  @keyframes gaze{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}55%{transform:translateX(4px)}80%{transform:translateX(-2px)}}
+  @keyframes robotMove{0%,100%{transform:translateX(0) rotate(0)}25%{transform:translateX(-5px) rotate(-1.4deg)}55%{transform:translateX(5px) rotate(1.4deg)}80%{transform:translateX(-3px) rotate(-.8deg)}}
+  @keyframes tdot{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:1;transform:translateY(-2px)}}
 
   @media (max-width:900px){
     .hero-grid{grid-template-columns:1fr;gap:36px}
     .face-stage{order:-1;min-height:auto;margin-top:0}
     .device{width:min(64%,248px)}
+    .hero-face{--u:1.75px}
     .hero{padding-top:30px}
     .hero-note{margin-top:18px}
     .cards{grid-template-columns:1fr}
+    .demo-grid{grid-template-columns:1fr;gap:24px}
     .hw-top{grid-template-columns:1fr;gap:24px}
-    .hw-grid{grid-template-columns:repeat(2,1fr)}
+    .hw-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
     .philo{grid-template-columns:1fr}
+    .phases{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .status-grid{grid-template-columns:1fr}
     .nav-links{display:none}
   }
   @media (max-width:520px){
     .wrap{padding:0 18px}
     section{padding:64px 0}
+    #demo{padding-top:56px}
     .hw-grid{grid-template-columns:1fr}
-    .band-in{padding:26px 22px}
+    .phases{grid-template-columns:1fr}
     .card{padding:26px 22px}
     .cta-row .btn{width:100%}
     .device{width:min(84%,270px)}
+    .hero-face{--u:1.9px}
+    .demo-phone{max-width:318px}
+    .demo-panel{padding:18px}
+    .status-cta{padding:20px 18px}
   }
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation:none!important;transition:none!important}
@@ -337,11 +660,12 @@
   <div class="wrap nav-in">
     <a class="brand" href="./"><img class="brand-icon" src="./nova-max-icon.png" alt="" width="24" height="24" aria-hidden="true">NOVA MAX AI</a>
     <nav class="nav-links" aria-label="주요 메뉴">
-      <a href="#features">기능</a>
+      <a href="#demo">데모</a>
+      <a href="#features">주요 기능</a>
       <a href="#hardware">하드웨어</a>
-      <a href="#privacy">개인정보</a>
+      <a href="#progress">진행 현황</a>
     </nav>
-    <a class="nav-cta" href="./privacy.html">개인정보처리방침</a>
+    <a class="nav-cta" href="#demo">라이브 데모</a>
   </div>
 </header>
 
@@ -353,23 +677,27 @@
         <span class="eyebrow"><span class="live" aria-hidden="true"></span>Physical AI · Desktop Robot</span>
         <h1>책상 위의 작은<br><span class="accent">Physical AI 파트너</span>,<br>NOVA MAX AI</h1>
         <p class="lede">
-          검은 화면 위 파란 눈으로 <strong>대화하고, 감정을 표현하고, 주변을 살피는</strong> 개인용 데스크톱 로봇.
+          검은 화면 위 파란 두 눈으로 <strong>대화하고, 감정을 표현하고, 주변을 살피는</strong> 개인용 데스크톱 로봇.
           인터넷이 끊겨도 기기 안의 AI가 이어받는 하이브리드 구조로, 혼자서 만들고 함께 자라나는 프로젝트입니다.
         </p>
         <div class="cta-row">
-          <a class="btn btn-primary" href="#features">자세히 보기 <span aria-hidden="true">→</span></a>
-          <a class="btn btn-ghost" href="./privacy.html">개인정보처리방침</a>
+          <a class="btn btn-primary" href="#demo">데모 직접 만져보기 <span aria-hidden="true">→</span></a>
+          <a class="btn btn-ghost" href="#features">주요 기능</a>
         </div>
-        <p class="hero-note">온디바이스 AI · 오픈소스 부품 · 3D 프린팅 차체</p>
+        <p class="hero-note">온디바이스 AI · 오프라인 호출어 · 3D 프린팅 차체</p>
       </div>
 
       <div class="face-stage">
         <div class="device">
           <div class="screen">
             <span class="notch" aria-hidden="true"></span>
-            <img class="app-icon" src="./nova-max-icon.png" width="512" height="512"
-                 alt="NOVA MAX AI 앱 아이콘 — 검은 화면 위 파란 두 눈">
-
+            <div class="nova-face hero-face" data-face="smile" aria-hidden="true">
+              <div class="eyes"><span class="eye"></span><span class="eye"></span></div>
+              <span class="mouth"></span>
+              <span class="spark s1">✦</span>
+              <span class="spark s2">✦</span>
+              <span class="zzz">z z z</span>
+            </div>
             <span class="bubble">안녕, 나는 노바야.</span>
             <span class="status-row"><span class="live" aria-hidden="true"></span>NOVA ONLINE</span>
           </div>
@@ -378,101 +706,243 @@
     </div>
   </section>
 
-  <!-- 기능 -->
+  <!-- 데모 -->
+  <section id="demo">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="sec-tag">Try it</span>
+        <h2>지금 바로, 노바를 만져 보세요</h2>
+        <p>실제 NOVA MAX AI 앱 화면을 웹으로 옮긴 데모입니다. 표정을 바꾸고, 말을 걸고, 브리핑 카드까지 직접 눌러 볼 수 있어요.</p>
+      </div>
+
+      <div class="demo-grid reveal">
+        <!-- 미니 갤럭시 A53 화면 -->
+        <div class="demo-phone" id="demo-phone">
+          <div class="phone-screen">
+            <span class="cam" aria-hidden="true"></span>
+
+            <div class="app-bar">
+              <span class="app-name">NOVA</span>
+              <span class="engine-badge" data-engine="cloud">Gemini 3.5 Flash Lite</span>
+            </div>
+
+            <div class="app-chips">
+              <span class="mini-chip"><span class="dot" aria-hidden="true"></span>Bluetooth · ESP32 연결됨</span>
+              <span class="mini-chip">v0.5.3</span>
+            </div>
+
+            <div class="phone-face">
+              <div class="nova-face" data-face="smile" aria-hidden="true">
+                <div class="eyes"><span class="eye"></span><span class="eye"></span></div>
+                <span class="mouth"></span>
+                <span class="spark s1">✦</span>
+                <span class="spark s2">✦</span>
+                <span class="zzz">z z z</span>
+              </div>
+              <p class="face-state" aria-live="polite">대기 중 · 기분 좋음</p>
+            </div>
+
+            <div class="chat-log" role="log" aria-live="polite" aria-label="노바와의 대화">
+              <div class="msg bot">안녕! 나는 노바야. 오른쪽 버튼으로 표정을 바꾸거나, 하고 싶은 말을 눌러 봐.</div>
+            </div>
+
+            <div class="brief-wrap" hidden>
+              <p class="brief-lead">노바 · 오늘 브리핑 (예시 데이터)</p>
+              <div class="bcard">
+                <span class="bi" aria-hidden="true">🌤️</span>
+                <div>
+                  <div class="bt">날씨</div>
+                  <div class="bv">12° · 흐림</div>
+                  <div class="bs">미세먼지 보통 · 초미세먼지 좋음<br>우산은 필요 없어요</div>
+                </div>
+              </div>
+              <div class="bcard">
+                <span class="bi" aria-hidden="true">📅</span>
+                <div>
+                  <div class="bt">일정</div>
+                  <div class="bv">오늘 2개</div>
+                  <ul class="blist">
+                    <li>오후 4:00 · 로봇 동작 테스트</li>
+                    <li>오후 7:30 · 3D 프린팅 출력 확인</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="bcard">
+                <span class="bi" aria-hidden="true">📝</span>
+                <div>
+                  <div class="bt">메모</div>
+                  <div class="bv">해야 할 일 2개</div>
+                  <ul class="blist">
+                    <li>서보모터 배선 정리하기</li>
+                    <li>TB6612FNG 핀맵 다시 확인</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="bcard">
+                <span class="bi" aria-hidden="true">📰</span>
+                <div>
+                  <div class="bt">새 소식</div>
+                  <div class="bv">관심 분야 3건</div>
+                  <ul class="blist">
+                    <li>온디바이스 AI 모델 경량화 동향</li>
+                    <li>ESP32 신규 보드 소식</li>
+                    <li>3D 프린팅 소재 비교</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <form class="chat-form">
+              <input class="chat-input" type="text" placeholder="노바에게 말을 걸어 보세요" aria-label="노바에게 할 말" maxlength="80" autocomplete="off">
+              <button class="send" type="submit" aria-label="보내기">↑</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- 조작 패널 -->
+        <div class="demo-panel">
+          <div class="mode-tabs" role="tablist" aria-label="데모 모드">
+            <button class="mode-tab is-on" type="button" role="tab" aria-selected="true" data-mode="chat">💬 AI 대화</button>
+            <button class="mode-tab" type="button" role="tab" aria-selected="false" data-mode="local">📡 오프라인 로컬 AI</button>
+            <button class="mode-tab" type="button" role="tab" aria-selected="false" data-mode="brief">☀️ NOVA BRIEF</button>
+          </div>
+
+          <div class="panel-block">
+            <h3>표정 바꾸기</h3>
+            <div class="face-btns">
+              <button class="face-btn is-on" type="button" data-face="smile" aria-pressed="true">기본<small>미소</small></button>
+              <button class="face-btn" type="button" data-face="curious" aria-pressed="false">호기심<small>기울임 · 반짝</small></button>
+              <button class="face-btn" type="button" data-face="think" aria-pressed="false">생각 중<small>깜빡임</small></button>
+              <button class="face-btn" type="button" data-face="happy" aria-pressed="false">신남<small>반달 · 통통</small></button>
+              <button class="face-btn" type="button" data-face="sleep" aria-pressed="false">절전<small>졸림</small></button>
+            </div>
+          </div>
+
+          <div class="panel-block">
+            <h3>이렇게 말해 보세요</h3>
+            <div class="quick-chips">
+              <button class="quick-chip" type="button" data-say="오늘 브리핑해 줘">오늘 브리핑해 줘</button>
+              <button class="quick-chip" type="button" data-say="와이파이 끊겼어">와이파이 끊겼어</button>
+              <button class="quick-chip" type="button" data-say="로봇 움직여 봐">로봇 움직여 봐</button>
+              <button class="quick-chip" type="button" data-say="안녕 노바!">안녕 노바!</button>
+            </div>
+          </div>
+
+          <p class="demo-note">
+            실제 앱 화면을 웹으로 옮긴 시뮬레이션입니다. 실제 AI 모델이나 로봇과 연결되지는 않고, 날씨·일정 같은 브리핑 내용은 예시로 만든 데이터예요.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 01 · 소프트웨어 -->
   <section id="features">
     <div class="wrap">
       <div class="sec-head reveal">
-        <span class="sec-tag">Features</span>
-        <h2>얼굴 · 목소리 · 두뇌 · 브리핑</h2>
-        <p>NOVA MAX AI 앱 하나로 로봇의 표정부터 대화, 오프라인 동작, 하루 정보까지 이어집니다.</p>
+        <span class="sec-tag">01 · Software &amp; AI</span>
+        <h2>클라우드와 기기 안,<br>두 개의 두뇌를 함께 씁니다</h2>
+        <p>NOVA MAX AI는 하나의 앱 안에서 두 가지 AI를 오갑니다. 넓은 지식이 필요할 때와 인터넷이 없을 때를 스스로 판단해서, 대화가 끊기지 않습니다.</p>
+        <span class="version-pill">현재 버전 v0.5.3</span>
       </div>
 
       <div class="cards">
         <article class="card reveal">
           <div class="ico" aria-hidden="true">👀</div>
-          <h3>NOVA Face<small>얼굴과 감정</small></h3>
-          <p>검은 화면 위 커다란 파란 눈 하나로 대화 상태, 감정, 수면 상태를 표현합니다. 눈 깜빡임과 시선 움직임으로 살아 있는 느낌을 만듭니다.</p>
-          <div class="tags"><span class="tag">파란 눈 UI</span><span class="tag">감정 표현</span><span class="tag">수면 모드</span></div>
-        </article>
-
-        <article class="card reveal">
-          <div class="ico" aria-hidden="true">🎙️</div>
-          <h3>‘헤이 노바’ &amp; NOVA VOICE<small>호출어와 음성 대화</small></h3>
-          <p>인터넷 없이 기기 안에서 ‘헤이 노바’를 알아듣고, 말을 걸면 자연스러운 음성 대화로 이어집니다. 인식한 문장은 바로 전송됩니다.</p>
-          <div class="tags"><span class="tag">오프라인 호출어</span><span class="tag">음성 인식</span><span class="tag">음성 합성</span></div>
+          <h3>NOVA FACE<small>얼굴과 감정 표현</small></h3>
+          <p>6.5인치 갤럭시 A53 화면을 그대로 얼굴로 씁니다. 검은 화면 위 파란 두 눈으로 대화 상태·감정·수면 상태를 표현하고, 눈 깜빡임과 시선 움직임으로 살아 있는 느낌을 만듭니다.</p>
+          <p>기본·호기심·생각 중·신남·절전처럼 상황에 따라 눈 모양과 상태 신호가 바뀝니다.</p>
+          <div class="tags"><span class="tag">6.5인치 얼굴 UI</span><span class="tag">파란 두 눈</span><span class="tag">표정 · 수면 모드</span></div>
         </article>
 
         <article class="card reveal">
           <div class="ico" aria-hidden="true">🧠</div>
-          <h3>하이브리드 AI<small>온디바이스 + Gemini</small></h3>
-          <p>평소에는 기기 안의 로컬 AI로 대화하고, 필요할 때는 Gemini의 넓은 지식을 활용합니다. 인터넷이 끊기면 기기 내 AI로 자동 전환되어 대화가 멈추지 않습니다.</p>
-          <div class="tags"><span class="tag">로컬 AI</span><span class="tag">Gemini</span><span class="tag">자동 전환</span></div>
+          <h3>하이브리드 AI<small>클라우드 + 온디바이스</small></h3>
+          <p>평소에는 Gemini 3.5 Flash Lite가 넓은 지식으로 답하고, 네트워크가 끊기거나 느려지면 기기 안의 Qwen2.5 1.5B(가벼운 0.5B 모델도 함께)로 자동 전환합니다.</p>
+          <p>전환이 빠르기 때문에 사용자는 기다리거나 같은 말을 다시 할 필요가 없습니다.</p>
+          <div class="tags"><span class="tag">Gemini 3.5 Flash Lite</span><span class="tag">Qwen2.5 1.5B · 0.5B</span><span class="tag">자동 폴백</span></div>
         </article>
 
         <article class="card reveal">
-          <div class="ico" aria-hidden="true">📅</div>
+          <div class="ico" aria-hidden="true">🎙️</div>
+          <h3>‘헤이 노바’ &amp; NOVA VOICE<small>오프라인 호출어와 음성 대화</small></h3>
+          <p>Vosk 기반 한국어 음성 인식으로 인터넷 없이도 기기 안에서 호출어를 듣습니다. 한 번 부르면 연속 음성 대화가 이어지고, 답변은 TTS 음성으로 돌아옵니다.</p>
+          <div class="tags"><span class="tag">Vosk 오프라인 호출어</span><span class="tag">연속 대화</span><span class="tag">TTS 음성</span></div>
+        </article>
+
+        <article class="card reveal">
+          <div class="ico" aria-hidden="true">☀️</div>
           <h3>NOVA BRIEF<small>하루 정보 브리핑</small></h3>
-          <p>날씨와 대기질, 오늘 일정, 주요 뉴스를 한 번에 정리해 들려줍니다. 아침에 한 번, 하루의 흐름을 파악하세요.</p>
-          <div class="tags"><span class="tag">날씨·대기질</span><span class="tag">일정</span><span class="tag">뉴스 요약</span></div>
+          <p>위치 기반 날씨와 초미세먼지, 캘린더 일정, 주요 뉴스를 한 화면 카드로 정리합니다. 아침에 한 번 부르면 오늘 하루가 정리됩니다.</p>
+          <p>브리핑은 Gemini가 요약하고, 목소리로도 들려줍니다.</p>
+          <div class="tags"><span class="tag">날씨 · 초미세먼지</span><span class="tag">캘린더 일정</span><span class="tag">뉴스 요약</span></div>
         </article>
       </div>
     </div>
   </section>
 
-  <!-- 하드웨어 -->
+  <!-- 02 · 하드웨어 -->
   <section id="hardware" class="hw">
     <div class="wrap">
       <div class="hw-top">
         <div class="reveal">
-          <span class="sec-tag">Hardware</span>
-          <h2>스마트폰이 두뇌와 얼굴,<br>ESP32가 몸이 됩니다</h2>
-          <p>값비싼 전용 보드 대신 이미 있는 스마트폰을 얼굴과 두뇌로 쓰고, 실시간 제어는 ESP32가 맡는 구조입니다. 차체는 3D 프린터로 직접 설계해 출력했습니다.</p>
-        </div>
-        <div class="reveal">
-          <div class="flow" role="list" aria-label="하드웨어 신호 흐름">
-            <span class="node" role="listitem">NOVA MAX AI 앱</span>
-            <span class="arrow" aria-hidden="true">⇄</span>
-            <span class="node" role="listitem">Bluetooth</span>
-            <span class="arrow" aria-hidden="true">⇄</span>
-            <span class="node" role="listitem">ESP32</span>
-            <span class="arrow" aria-hidden="true">→</span>
-            <span class="node" role="listitem">모터 · 센서</span>
+          <span class="sec-tag">02 · Hardware</span>
+          <h2>하나의 캐릭터,<br>두 개의 두뇌</h2>
+          <p>무거운 AI와 얼굴은 스마트폰이, 빠른 움직임은 ESP32가 맡습니다. 값비싼 전용 보드 대신 이미 있는 스마트폰을 얼굴과 두뇌로 쓰고, 둘이 블루투스로 대화하며 하나의 로봇처럼 움직이는 구조입니다.</p>
+          <div class="hw-stats">
+            <div class="hw-stat"><b>6.5인치</b><span>얼굴이 되는 화면</span></div>
+            <div class="hw-stat"><b>2개</b><span>앱과 ESP32, 두 개의 두뇌</span></div>
+            <div class="hw-stat"><b>직접</b><span>3D 프린팅으로 만든 차체</span></div>
           </div>
+        </div>
+
+        <div class="reveal">
+          <ol class="chain">
+            <li><span class="cn">01</span><div><b>Galaxy A53 5G</b><small>얼굴 · AI 앱 · 음성 (상위 두뇌)</small></div></li>
+            <li><span class="cn">02</span><div><b>Bluetooth SPP</b><small>⇄ 무선 시리얼 제어 (양방향)</small></div></li>
+            <li><span class="cn">03</span><div><b>ESP32 DevKit V1</b><small>명령 로직 · 제어 신호</small></div></li>
+            <li><span class="cn">04</span><div><b>TB6612FNG</b><small>듀얼 모터 드라이버</small></div></li>
+            <li><span class="cn">05</span><div><b>DC 모터 ×2</b><small>바퀴 · 이동 구동</small></div></li>
+            <li><span class="cn">06</span><div><b>서보 모터</b><small>고개 · 표정 움직임</small></div></li>
+            <li><span class="cn">07</span><div><b>배터리 전원 시스템</b><small>전체 전원 공급</small></div></li>
+          </ol>
         </div>
       </div>
 
       <div class="hw-grid">
         <div class="part reveal">
-          <div class="role">두뇌 · 얼굴</div>
+          <div class="role">얼굴 · 두뇌</div>
           <div class="name">Samsung Galaxy A53 5G</div>
-          <div class="desc">음성 입출력, AI 대화, 얼굴 표시를 전담하는 상위 제어기.</div>
+          <div class="desc">6.5인치 화면에 파란 두 눈을 띄우고, AI 대화와 음성 입출력을 전담하는 상위 제어기.</div>
         </div>
         <div class="part reveal">
           <div class="role">제어</div>
           <div class="name">ESP32 DevKit V1</div>
-          <div class="desc">모터와 센서를 실시간으로 제어하고 스마트폰과 블루투스로 통신.</div>
+          <div class="desc">블루투스로 받은 명령을 모터 제어 신호로 바꾸는 실시간 제어기.</div>
         </div>
         <div class="part reveal">
           <div class="role">구동</div>
           <div class="name">TB6612FNG 듀얼 모터 드라이버</div>
-          <div class="desc">좌우 바퀴를 따로 굴리는 차동 주행으로 방향을 만듭니다.</div>
+          <div class="desc">좌우 바퀴를 따로 굴리는 차동 주행으로 방향과 속도를 만듭니다.</div>
         </div>
         <div class="part reveal">
-          <div class="role">센싱</div>
-          <div class="name">HC-SR04 초음파 센서</div>
-          <div class="desc">앞쪽 장애물까지의 거리를 재어 부딪히기 전에 멈춥니다.</div>
+          <div class="role">이동</div>
+          <div class="name">DC 모터 ×2</div>
+          <div class="desc">바퀴를 굴려 앞뒤 이동과 제자리 회전을 만드는 구동부.</div>
         </div>
         <div class="part reveal">
-          <div class="role">확장</div>
-          <div class="name">SG90 서보모터</div>
-          <div class="desc">센서의 방향을 돌리거나 작은 기구를 움직이는 데 사용합니다.</div>
+          <div class="role">표정</div>
+          <div class="name">서보 모터</div>
+          <div class="desc">고개를 끄덕이거나 표정 기구를 움직이는 역할. 지금 표정과 움직임을 맞추는 중입니다.</div>
         </div>
         <div class="part reveal">
-          <div class="role">차체</div>
-          <div class="name">3D 프린팅 바디</div>
-          <div class="desc">Ender-3 V3 SE로 직접 출력한 마운트와 프레임. 부품에 맞춰 고쳐 설계합니다.</div>
+          <div class="role">전원 · 차체</div>
+          <div class="name">배터리 팩 + 3D 프린팅 바디</div>
+          <div class="desc">Ender-3 V3 SE로 출력한 마운트와 프레임에 부품을 얹고, 배터리로 스마트폰과 모터에 전원을 공급합니다.</div>
         </div>
       </div>
+
+      <p class="hw-note reveal"><b>참고</b> 시제품을 만들면서 부품 구성은 조금씩 바뀔 수 있습니다. 초음파 센서처럼 주변을 살피는 센서는 필요할 때 더해 갈 계획입니다.</p>
 
       <div class="philo">
         <div class="reveal"><strong>작게 시작하기</strong>이미 가진 부품을 먼저 쓰고, 필요한 것만 더합니다.</div>
@@ -482,15 +952,81 @@
     </div>
   </section>
 
-  <!-- 개인정보 안내 -->
-  <section class="band" id="privacy">
+  <!-- 03 · 개발 현황 -->
+  <section id="progress">
     <div class="wrap">
-      <div class="band-in reveal">
-        <div>
-          <h2>당신의 대화는 기기 안에 남습니다</h2>
-          <p>음성과 대화 기록은 기본적으로 스마트폰 내부에서만 처리·저장되며, 개발자 서버로 보내지 않습니다. 수집 항목과 권한, 외부 AI 사용 범위를 방침에 자세히 적어 두었습니다.</p>
+      <div class="sec-head reveal">
+        <span class="sec-tag">03 · Status</span>
+        <h2>지금 어디까지 왔나요</h2>
+        <p>PHASE 01부터 순서대로 하나씩 만들어 왔습니다. 지금은 PHASE 04까지 구현을 마치고, PHASE 05를 준비하고 있어요.</p>
+        <span class="version-pill">앱 v0.5.3 · PHASE 04까지</span>
+      </div>
+
+      <ol class="phases reveal">
+        <li class="phase is-done">
+          <span class="ph-n">PHASE 01</span>
+          <b>NOVA FACE</b>
+          <small>앱 뼈대와 파란 두 눈 얼굴 UI · 표정·수면 모드</small>
+          <span class="ph-badge">완료</span>
+        </li>
+        <li class="phase is-done">
+          <span class="ph-n">PHASE 02</span>
+          <b>NOVA CHAT</b>
+          <small>Gemini 대화 연결 · 클라우드와 로컬 AI 자동 전환</small>
+          <span class="ph-badge">완료</span>
+        </li>
+        <li class="phase is-done">
+          <span class="ph-n">PHASE 03</span>
+          <b>NOVA VOICE</b>
+          <small>‘헤이 노바’ 오프라인 호출어 · 음성 대화와 TTS</small>
+          <span class="ph-badge">완료</span>
+        </li>
+        <li class="phase is-latest">
+          <span class="ph-n">PHASE 04</span>
+          <b>NOVA BRIEF</b>
+          <small>날씨 · 일정 · 뉴스 · AI 브리핑 카드</small>
+          <span class="ph-badge">구현 완료</span>
+        </li>
+        <li class="phase is-next">
+          <span class="ph-n">PHASE 05</span>
+          <b>NOVA ROBOT</b>
+          <small>ESP32 Bluetooth 연결 · 로봇 제어 및 상태 확인</small>
+          <span class="ph-badge">예정</span>
+        </li>
+      </ol>
+
+      <div class="status-grid">
+        <div class="stat done reveal">
+          <h3>완료 <span class="pill">DONE</span></h3>
+          <ul>
+            <li><b>NOVA FACE</b><span>검은 화면 위 파란 두 눈, 표정·수면 모드</span></li>
+            <li><b>하이브리드 AI</b><span>클라우드 + 오프라인 로컬 AI 자동 전환</span></li>
+            <li><b>NOVA VOICE</b><span>‘헤이 노바’ 호출어와 음성 대화 · TTS</span></li>
+            <li><b>NOVA BRIEF</b><span>날씨 · 일정 · 뉴스 · AI 브리핑 (v0.5.x)</span></li>
+          </ul>
         </div>
-        <a class="btn btn-primary" href="./privacy.html">개인정보처리방침 보기</a>
+
+        <div class="stat doing reveal">
+          <h3>진행 중 <span class="pill">IN PROGRESS</span></h3>
+          <ul>
+            <li><b>모터 제어 안정화</b><span>방향·속도 명령을 부드럽고 정확하게</span></li>
+            <li><b>3D 프린팅 외형 하우징 설계</b><span>부품이 들어갈 차체를 직접 모델링</span></li>
+          </ul>
+        </div>
+
+        <div class="stat todo reveal">
+          <h3>예정 <span class="pill">NEXT</span></h3>
+          <ul>
+            <li><b>PHASE 05 · NOVA ROBOT</b><span>ESP32 Bluetooth 연결, 로봇 제어 및 상태 확인</span></li>
+            <li><b>서보 모터 감정 표현</b><span>물리적 움직임과 얼굴 표정 동기화</span></li>
+            <li><b>통합 데스크톱 경험</b><span>책상 위에서 하루를 함께 보내는 로봇으로</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="status-cta reveal">
+        <p><b>표정과 대화는 이미 웹에서 만져볼 수 있어요.</b><br>설치 없이 위 데모에서 바로 확인해 보세요.</p>
+        <a class="btn btn-primary" href="#demo">데모로 가기 <span aria-hidden="true">→</span></a>
       </div>
     </div>
   </section>
@@ -501,27 +1037,34 @@
     <div class="foot">
       <div class="foot-brand"><img class="brand-icon" src="./nova-max-icon.png" alt="" width="20" height="20" aria-hidden="true">NOVA MAX AI</div>
       <div class="foot-links">
-        <a href="#features">기능</a>
+        <a href="#demo">데모</a>
+        <a href="#features">주요 기능</a>
         <a href="#hardware">하드웨어</a>
-        <a href="./privacy.html">개인정보처리방침</a>
-        <a href="mailto:yejihun10@gmail.com">문의 yejihun10@gmail.com</a>
+        <a href="#progress">진행 현황</a>
+        <a href="mailto:yejihun10@gmail.com">문의</a>
       </div>
     </div>
     <div class="copy">
       <span>© NOVA MAX AI · Built by Jihun Jung</span>
-      <span>문의 <a href="mailto:yejihun10@gmail.com">yejihun10@gmail.com</a></span>
+      <span class="copy-links">
+        <a href="mailto:yejihun10@gmail.com">yejihun10@gmail.com</a>
+        <a class="privacy-link" href="./privacy.html">개인정보처리방침</a>
+      </span>
     </div>
   </div>
 </footer>
 
 <script>
+(function () {
+  'use strict';
+
   document.documentElement.classList.add('js');
-  (function () {
-    var items = document.querySelectorAll('.reveal');
-    if (!('IntersectionObserver' in window)) {
-      items.forEach(function (el) { el.classList.add('in'); });
-      return;
-    }
+
+  /* 등장 애니메이션 */
+  var reveals = document.querySelectorAll('.reveal');
+  if (!('IntersectionObserver' in window)) {
+    Array.prototype.forEach.call(reveals, function (el) { el.classList.add('in'); });
+  } else {
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
         if (e.isIntersecting) {
@@ -530,8 +1073,268 @@
         }
       });
     }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
-    items.forEach(function (el) { io.observe(el); });
-  })();
+    Array.prototype.forEach.call(reveals, function (el) { io.observe(el); });
+  }
+
+  /* 데모 */
+  var demo = document.getElementById('demo');
+  if (!demo) return;
+
+  var phone = document.getElementById('demo-phone');
+  var face = demo.querySelector('.nova-face');
+  var stateEl = demo.querySelector('.face-state');
+  var badge = demo.querySelector('.engine-badge');
+  var log = demo.querySelector('.chat-log');
+  var brief = demo.querySelector('.brief-wrap');
+  var briefLead = demo.querySelector('.brief-lead');
+  var form = demo.querySelector('.chat-form');
+  var input = demo.querySelector('.chat-input');
+  var faceBtns = demo.querySelectorAll('.face-btn');
+  var modeBtns = demo.querySelectorAll('.mode-tab');
+  var chips = demo.querySelectorAll('.quick-chip');
+
+  if (!face || !log || !badge) return;
+
+  var FACE_TEXT = {
+    smile: '대기 중 · 기분 좋음',
+    curious: '호기심 · 반짝반짝',
+    think: '생각 중 · 잠깐만',
+    happy: '신남 · 통통',
+    sleep: '절전 모드 · 졸림'
+  };
+  var FACE_NAME = {
+    smile: '기본(미소)',
+    curious: '호기심',
+    think: '생각 중',
+    happy: '신남',
+    sleep: '절전'
+  };
+  var MODE_BADGE = {
+    chat: 'Gemini 3.5 Flash Lite',
+    local: '로컬 AI · Qwen2.5 1.5B',
+    brief: 'Gemini 3.5 Flash Lite'
+  };
+  var MODE_ENGINE = { chat: 'cloud', local: 'local', brief: 'cloud' };
+  var MODE_SYS = {
+    chat: '클라우드 AI · Gemini 연결됨',
+    local: '오프라인 모드 · 기기 안 AI가 답합니다',
+    brief: ''
+  };
+
+  var mode = 'chat';
+  var fallbackIndex = 0;
+  var timers = [];
+
+  function scrollLog() {
+    if (log && !log.hidden) log.scrollTop = log.scrollHeight;
+  }
+
+  function addMsg(kind, text) {
+    var el = document.createElement('div');
+    el.className = 'msg ' + kind;
+    el.textContent = text;
+    log.appendChild(el);
+    scrollLog();
+    return el;
+  }
+
+  function addSys(text) {
+    if (!text) return;
+    addMsg('sys', text);
+  }
+
+  function setFace(name, quiet) {
+    if (!FACE_TEXT[name]) return;
+    face.setAttribute('data-face', name);
+    if (stateEl) stateEl.textContent = FACE_TEXT[name];
+    Array.prototype.forEach.call(faceBtns, function (b) {
+      var on = b.getAttribute('data-face') === name;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    if (!quiet) addSys('표정 · ' + FACE_NAME[name]);
+  }
+
+  function setMode(next, opts) {
+    if (!MODE_BADGE[next]) return;
+    opts = opts || {};
+    var prev = mode;
+    mode = next;
+    badge.textContent = MODE_BADGE[next];
+    badge.setAttribute('data-engine', MODE_ENGINE[next]);
+    Array.prototype.forEach.call(modeBtns, function (b) {
+      var on = b.getAttribute('data-mode') === next;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    var isBrief = next === 'brief';
+    log.hidden = isBrief;
+    if (form) form.hidden = isBrief;
+    if (brief) brief.hidden = !isBrief;
+    if (!opts.silent && prev !== next) {
+      if (next === 'brief') {
+        setFace('smile', true);
+      } else {
+        addSys(MODE_SYS[next]);
+      }
+    }
+    if (!isBrief) scrollLog();
+  }
+
+  function wiggle() {
+    if (!phone) return;
+    phone.classList.remove('is-move');
+    /* 리플로우를 한 번 강제해 애니메이션을 다시 시작 */
+    void phone.offsetWidth;
+    phone.classList.add('is-move');
+    timers.push(window.setTimeout(function () { phone.classList.remove('is-move'); }, 950));
+  }
+
+  function replyFor(text) {
+    var t = text.replace(/\s+/g, ' ').trim();
+    var offline = mode === 'local';
+
+    if (/안녕|하이|반가|헬로|하잉/.test(t)) {
+      return {
+        text: offline
+          ? '안녕! 인터넷이 없어도 네 말은 알아들었어. 오늘은 뭐 하고 놀까?'
+          : '안녕! 나는 노바야. 네 책상 위에서 같이 지내는 작은 로봇이야.',
+        face: 'happy'
+      };
+    }
+
+    if (/브리핑|날씨|미세먼지|일정|뉴스|아침/.test(t)) {
+      return {
+        text: '오늘 브리핑 정리했어. 날씨·일정·메모·새 소식 네 가지를 카드로 모아 뒀어.',
+        face: 'smile',
+        showBrief: true
+      };
+    }
+
+    if (/와이파이|인터넷|오프라인|끊|네트워크|로컬/.test(t)) {
+      return {
+        text: '인터넷이 끊겨도 괜찮아. 지금부터 기기 안의 로컬 AI로 대화할게. 호출어와 짧은 대답은 계속 들을 수 있어.',
+        face: 'think',
+        mode: 'local',
+        quiet: true
+      };
+    }
+
+    if (/로봇|움직|이동|모터|바퀴|앞으로|돌아|가 봐/.test(t)) {
+      return {
+        text: 'ESP32로 명령 보냈어 — 앞으로 30cm 이동! 바퀴 두 개를 반대로 돌리면 제자리에서 회전도 할 수 있어.',
+        face: 'happy',
+        move: true
+      };
+    }
+
+    if (/표정|얼굴|기분|눈|웃/.test(t)) {
+      return {
+        text: '표정은 대화 내용에 맞춰 바뀌어. "표정 바꾸기" 버튼으로 직접 골라 봐.',
+        face: 'curious'
+      };
+    }
+
+    if (/누구|소개|뭐야|만들|정체/.test(t)) {
+      return {
+        text: '나는 갤럭시 A53이 얼굴과 두뇌를, ESP32가 몸을 맡은 데스크톱 로봇이야. 지금은 v0.5.3으로 너랑 놀고 있어.',
+        face: 'curious'
+      };
+    }
+
+    if (/고마|땡큐|최고|사랑|좋아/.test(t)) {
+      return { text: '헤헤, 고마워! 그 말 들으니까 눈이 반달이 됐어.', face: 'happy' };
+    }
+
+    if (/잘자|자자|굿나잇|자러|졸려/.test(t)) {
+      return { text: '잘 자. 절전 모드로 들어갈게. 필요하면 “헤이 노바”로 불러 줘.', face: 'sleep' };
+    }
+
+    if (/헤이 노바|호출어|불러/.test(t)) {
+      return {
+        text: '불렀어? “헤이 노바”는 인터넷 없이도 기기 안에서 듣고 있어.',
+        face: 'curious'
+      };
+    }
+
+    var cloudFallback = [
+      '그건 좋은 질문이네! 지금은 데모라서 정해진 몇 가지 대화에만 답할 수 있어. 아래 추천 질문을 눌러 봐.',
+      '음, 그건 내가 더 배워야 할 것 같아. 대신 “오늘 브리핑해 줘”나 “로봇 움직여 봐”는 바로 해 줄 수 있어!',
+      '흥미로운데? 실제 앱에서는 Gemini가 훨씬 자유롭게 대답해. 여기서는 몇 가지 예시만 보여 주고 있어.'
+    ];
+    var localFallback = [
+      '기기 안에서만 생각해 봤어: “' + t + '” — 인터넷이 없어도 이 정도는 바로 답할 수 있어.',
+      '로컬 AI는 짧고 빠르게 답해. 네트워크가 돌아오면 Gemini에게 더 자세히 물어볼 수 있어.',
+      '오프라인 모드야. 호출어와 기본 대화는 계속 들을 수 있어.'
+    ];
+    var pool = offline ? localFallback : cloudFallback;
+    var picked = pool[fallbackIndex % pool.length];
+    fallbackIndex += 1;
+    return { text: picked, face: offline ? 'think' : 'smile' };
+  }
+
+  function send(raw) {
+    var text = String(raw || '').replace(/\s+/g, ' ').trim();
+    if (!text) return;
+    if (mode === 'brief') setMode('chat', { silent: true });
+
+    addMsg('user', text);
+    if (input) input.value = '';
+
+    var typing = document.createElement('div');
+    typing.className = 'msg bot typing';
+    typing.innerHTML = '<span></span><span></span><span></span>';
+    log.appendChild(typing);
+    scrollLog();
+
+    var answer = replyFor(text);
+    var delay = 620 + Math.min(text.length * 14, 480);
+
+    timers.push(window.setTimeout(function () {
+      if (typing.parentNode) typing.parentNode.removeChild(typing);
+
+      if (answer.showBrief) {
+        if (briefLead) briefLead.textContent = '노바 · ' + answer.text + ' (예시 데이터)';
+        setFace(answer.face, true);
+        setMode('brief', { silent: true });
+        return;
+      }
+
+      addMsg('bot', answer.text);
+      if (answer.face) setFace(answer.face, true);
+      if (answer.mode) setMode(answer.mode, { silent: !!answer.quiet });
+      if (answer.move) wiggle();
+    }, delay));
+  }
+
+  Array.prototype.forEach.call(faceBtns, function (btn) {
+    btn.addEventListener('click', function () {
+      setFace(btn.getAttribute('data-face'));
+    });
+  });
+
+  Array.prototype.forEach.call(modeBtns, function (btn) {
+    btn.addEventListener('click', function () {
+      setMode(btn.getAttribute('data-mode'));
+    });
+  });
+
+  Array.prototype.forEach.call(chips, function (chip) {
+    chip.addEventListener('click', function () {
+      send(chip.getAttribute('data-say') || chip.textContent);
+    });
+  });
+
+  if (form) {
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      send(input ? input.value : '');
+    });
+  }
+
+  setFace('smile', true);
+  setMode('chat', { silent: true });
+})();
 </script>
 </body>
 </html>
