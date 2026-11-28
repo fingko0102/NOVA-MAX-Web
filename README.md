@@ -39,18 +39,18 @@
 
 ## 🖼 미리보기
 
+<img src="docs/preview-desktop.png" alt="NOVA MAX AI 홈페이지 데스크톱 화면" />
+
 <table>
   <tr>
-    <td width="62%"><img src="docs/preview-desktop.png" alt="NOVA MAX AI 홈페이지 데스크톱 화면" /></td>
-    <td width="38%"><img src="docs/preview-mobile.png" alt="NOVA MAX AI 홈페이지 모바일 화면" /></td>
+    <td width="28%"><img src="docs/preview-mobile.png" alt="NOVA MAX AI 홈페이지 모바일 화면" /></td>
+    <td width="72%"><img src="docs/preview-demo.png" alt="웹 데모 — 표정 바꾸기와 대화, NOVA BRIEF 카드" /></td>
   </tr>
   <tr>
-    <td align="center"><sub>데스크톱</sub></td>
     <td align="center"><sub>모바일</sub></td>
+    <td align="center"><sub>웹 데모 — 표정·대화·브리핑 카드를 직접 만져 볼 수 있습니다</sub></td>
   </tr>
 </table>
-
-<img src="docs/preview-demo.png" alt="웹 데모 — 표정 바꾸기와 대화, NOVA BRIEF 카드" />
 
 > 🖱️ **설치 없이 바로 체험해 보세요** — [라이브 데모](https://fingko0102.github.io/NOVA-MAX-Web/)에서 표정 5종을 바꾸고, 말을 걸고, 브리핑 카드까지 눌러 볼 수 있습니다.
 
