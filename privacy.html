@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>개인정보처리방침 — NOVA MAX AI</title>
+<meta name="description" content="NOVA MAX AI 앱의 개인정보처리방침. 수집·처리하는 정보, 기기 권한, 외부 AI API 이용, 보관 및 파기, 문의처를 안내합니다.">
+<meta name="robots" content="index, follow">
+<meta name="author" content="Jihun Jung">
+<meta name="theme-color" content="#080B12">
+<link rel="canonical" href="https://fingko0102.github.io/NOVA-MAX-Web/privacy.html">
+<meta property="og:title" content="개인정보처리방침 — NOVA MAX AI">
+<meta property="og:description" content="NOVA MAX AI 앱이 어떤 정보를 어떻게 다루는지 안내합니다.">
+<meta property="og:url" content="https://fingko0102.github.io/NOVA-MAX-Web/privacy.html">
+<meta property="og:type" content="article">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23080B12'/%3E%3Cellipse cx='32' cy='32' rx='22' ry='14' fill='%23398BFF'/%3E%3Cellipse cx='32' cy='32' rx='9' ry='9' fill='%23041026'/%3E%3Ccircle cx='36' cy='27' r='3' fill='%23cfe6ff'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#080B12;
+    --card:rgba(16,23,36,.8);
+    --line:rgba(255,255,255,.08);
+    --blue:#398BFF;
+    --blue-bright:#6FB1FF;
+    --text:#E9F0FA;
+    --muted:#93A3BA;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+  body{
+    background:var(--bg);color:var(--text);
+    font-family:"Pretendard","Noto Sans KR",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Malgun Gothic",sans-serif;
+    line-height:1.78;letter-spacing:-.01em;
+    overflow-x:hidden;
+  }
+  a{color:var(--blue-bright);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .glow-bg{position:fixed;inset:0;pointer-events:none;z-index:0}
+  .glow-bg::before{
+    content:"";position:absolute;width:600px;height:600px;top:-280px;left:-150px;border-radius:50%;
+    background:radial-gradient(circle,rgba(57,139,255,.3),transparent 68%);filter:blur(100px);
+  }
+  .nav{
+    position:sticky;top:0;z-index:50;
+    background:rgba(8,11,18,.76);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line);
+  }
+  .wrap{width:100%;max-width:860px;margin:0 auto;padding:0 22px}
+  .nav-in{display:flex;align-items:center;justify-content:space-between;height:62px;gap:14px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:14px;letter-spacing:.14em;color:var(--text)}
+  .brand:hover{text-decoration:none}
+  .brand .dot{
+    width:20px;height:20px;border-radius:50%;
+    background:radial-gradient(circle at 34% 30%,#cfe6ff,#398BFF 44%,#0B2B66 80%);
+    box-shadow:0 0 12px rgba(57,139,255,.8);
+  }
+  .back{font-size:13px;color:var(--muted);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:8px 14px}
+  .back:hover{text-decoration:none;color:var(--text);border-color:rgba(57,139,255,.55);background:rgba(57,139,255,.1)}
+
+  header.doc{position:relative;z-index:1;padding:56px 0 10px}
+  .tag{font-size:11.5px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--blue)}
+  h1{margin-top:14px;font-size:clamp(27px,4.4vw,40px);line-height:1.28;font-weight:800;letter-spacing:-.035em}
+  .meta{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px 20px;font-size:13px;color:#7D8CA3}
+  .meta b{color:#A9B8CC;font-weight:600}
+  .intro{
+    margin-top:26px;padding:18px 20px;border-left:2px solid rgba(57,139,255,.6);
+    background:rgba(57,139,255,.07);border-radius:0 12px 12px 0;font-size:14.5px;color:#B7C7DC;
+  }
+
+  main{position:relative;z-index:1;padding:14px 0 40px}
+  .toc{
+    margin:28px 0 8px;padding:20px 22px;border:1px solid var(--line);border-radius:16px;background:var(--card);
+  }
+  .toc h2{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--blue);font-weight:800}
+  .toc ol{margin:12px 0 0 18px;font-size:14px;color:#A8B8CD}
+  .toc li{margin-top:6px}
+  .toc a{color:#A8B8CD}
+  .toc a:hover{color:var(--blue-bright)}
+
+  section.art{margin-top:38px;scroll-margin-top:80px}
+  section.art > h2{
+    font-size:clamp(18px,2.4vw,21px);font-weight:800;letter-spacing:-.02em;
+    padding-bottom:10px;border-bottom:1px solid var(--line);
+  }
+  section.art > h2 .num{color:var(--blue);margin-right:8px}
+  section.art h3{margin-top:22px;font-size:15.5px;font-weight:700;color:#D3E2F5}
+  section.art p{margin-top:12px;font-size:14.5px;color:#B3C2D6}
+  section.art ul{margin:12px 0 0 20px;font-size:14.5px;color:#B3C2D6}
+  section.art li{margin-top:7px}
+  strong{color:#E9F0FA;font-weight:650}
+
+  table{
+    width:100%;border-collapse:collapse;margin-top:16px;font-size:13.5px;
+    border:1px solid var(--line);border-radius:12px;overflow:hidden;
+  }
+  th,td{padding:11px 13px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line);color:#B3C2D6}
+  th{background:rgba(57,139,255,.1);color:#D6E7FF;font-weight:700;font-size:12.5px;letter-spacing:.02em}
+  tr:last-child td{border-bottom:none}
+  .tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+  .note{
+    margin-top:16px;padding:14px 16px;border:1px solid rgba(57,139,255,.26);border-radius:12px;
+    background:rgba(57,139,255,.07);font-size:13.5px;color:#C0D3EA;
+  }
+  .contact{
+    margin-top:16px;padding:20px 22px;border:1px solid var(--line);border-radius:16px;background:var(--card);
+    font-size:14.5px;color:#B3C2D6;
+  }
+  .contact b{color:#E9F0FA}
+
+  footer{position:relative;z-index:1;border-top:1px solid var(--line);margin-top:26px;padding:26px 0 40px;background:rgba(6,9,15,.5)}
+  .foot{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;font-size:13px;color:#6E7D93}
+  .foot a{color:#8FA5C4}
+
+  @media (max-width:560px){
+    .wrap{padding:0 18px}
+    header.doc{padding-top:40px}
+    table{font-size:12.5px}
+    th,td{padding:9px 10px}
+  }
+</style>
+</head>
+<body>
+<div class="glow-bg" aria-hidden="true"></div>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="./"><span class="dot" aria-hidden="true"></span>NOVA MAX AI</a>
+    <a class="back" href="./">← 홈으로</a>
+  </div>
+</header>
+
+<header class="doc">
+  <div class="wrap">
+    <span class="tag">Privacy Policy</span>
+    <h1>NOVA MAX AI 개인정보처리방침</h1>
+    <div class="meta">
+      <span>시행일 <b>2026년 11월 28일</b></span>
+      <span>최종 개정 <b>2026년 11월 28일</b></span>
+      <span>대상 앱 <b>NOVA MAX AI (com.novamax.face)</b></span>
+    </div>
+    <div class="intro">
+      NOVA MAX AI(이하 “앱”)는 책상 위에서 대화하고 움직이는 개인용 로봇을 위한 앱입니다.
+      앱은 <strong>필요한 정보만, 기기 안에서 처리하는 것을 원칙</strong>으로 하며, 개발자의 서버에 대화 내용을 저장하지 않습니다.
+      이 방침은 앱이 어떤 정보를 어떤 방식으로 다루는지 알려 드립니다.
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="toc" aria-label="목차">
+      <h2>목차</h2>
+      <ol>
+        <li><a href="#s1">수집·처리하는 정보 및 방식</a></li>
+        <li><a href="#s2">외부 AI API 이용</a></li>
+        <li><a href="#s3">기기 권한 안내</a></li>
+        <li><a href="#s4">보관 및 파기</a></li>
+        <li><a href="#s5">문의처</a></li>
+        <li><a href="#s6">아동의 개인정보</a></li>
+        <li><a href="#s7">방침의 변경</a></li>
+      </ol>
+    </nav>
+
+    <section class="art" id="s1">
+      <h2><span class="num">1.</span>수집·처리하는 정보 및 방식</h2>
+      <p>앱은 서비스 제공에 필요한 최소한의 정보만 다루며, <strong>음성 입력과 로컬 AI 처리, 호출어 인식은 원칙적으로 사용자의 기기 내부에서만 이루어집니다.</strong></p>
+      <div class="tbl-scroll">
+        <table>
+          <thead>
+            <tr><th>정보</th><th>처리 목적</th><th>처리 위치</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>음성 입력(마이크 소리)</td>
+              <td>음성 대화, ‘헤이 노바’ 호출어 인식</td>
+              <td>기기 내부에서 처리. 개발자 서버로 저장·전송하지 않음</td>
+            </tr>
+            <tr>
+              <td>대화 내용, 대화 기록</td>
+              <td>대화 이어가기, 화면 표시</td>
+              <td>기기 내부 저장소(Room 데이터베이스)</td>
+            </tr>
+            <tr>
+              <td>일정 정보</td>
+              <td>NOVA BRIEF 일정 요약 및 알림</td>
+              <td>기기 내부 저장소 및 사용자가 허용한 기기 캘린더</td>
+            </tr>
+            <tr>
+              <td>앱 설정값</td>
+              <td>음성, 화면, AI 동작 설정 유지</td>
+              <td>기기 내부 저장소(DataStore)</td>
+            </tr>
+            <tr>
+              <td>위치 정보(좌표)</td>
+              <td>현재 지역의 날씨·대기질 조회</td>
+              <td>날씨 조회 시에만 외부 날씨 서비스로 전송(아래 2항)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>호출어 인식은 기기 안에 내려받은 음성 인식 모델로 동작하며, 인터넷 연결 없이도 사용할 수 있습니다. 앱은 계정 가입을 요구하지 않고, 이름·주민등록번호·연락처 같은 개인 식별 정보를 수집하거나 개발자에게 전송하지 않습니다.</p>
+      <div class="note">
+        음성 인식(STT)은 기기에서 제공하는 음성 인식 기능을 이용하므로, 기기의 운영체제·제조사 음성 인식 서비스가 처리에 관여할 수 있습니다.
+        그 경우 해당 서비스 제공자의 개인정보 처리방침이 함께 적용됩니다.
+      </div>
+    </section>
+
+    <section class="art" id="s2">
+      <h2><span class="num">2.</span>외부 AI API 이용</h2>
+      <p>앱은 <strong>하이브리드 AI</strong> 방식으로 동작합니다. 기기 내 로컬 AI로 대화하다가, 더 넓은 지식이 필요하거나 사용자가 Gemini 모드를 선택하면 <strong>대화 내용이 Google의 Gemini API로 전송되어 처리</strong>될 수 있습니다.</p>
+      <ul>
+        <li>Gemini API 호출에는 사용자가 앱 설정에 <strong>직접 입력한 API 키</strong> 또는 앱에 설정된 기본 키가 사용됩니다. 사용자가 입력한 API 키는 기기 내 보안 저장소(Android Keystore)에 보관되며, 개발자에게 전달되지 않습니다.</li>
+        <li>전송되는 내용은 답변 생성을 위해 필요한 대화 텍스트와, 대화 맥락 유지를 위한 직전 대화 일부입니다.</li>
+        <li>Google로 전송된 데이터의 처리에는 Google의 개인정보처리방침과 Gemini API 이용약관이 적용됩니다.</li>
+      </ul>
+      <p>그 밖에 다음 외부 서비스를 기능 수행 시에만 이용합니다.</p>
+      <div class="tbl-scroll">
+        <table>
+          <thead>
+            <tr><th>외부 서비스</th><th>이용 기능</th><th>전송되는 정보</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Google Gemini API</td><td>AI 대화</td><td>대화 텍스트</td></tr>
+            <tr><td>Open-Meteo</td><td>날씨·대기질 조회</td><td>지역 좌표(위도·경도)</td></tr>
+            <tr><td>Google News</td><td>NOVA BRIEF 뉴스 목록</td><td>요청한 뉴스 분류 정보</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>인터넷이 끊기거나 Gemini를 사용할 수 없는 상태에서는 대화 내용이 외부로 전송되지 않고 기기 내 AI로 자동 전환됩니다.</p>
+    </section>
+
+    <section class="art" id="s3">
+      <h2><span class="num">3.</span>기기 권한 안내</h2>
+      <p>앱이 요청하는 권한은 아래 기능을 실행할 때만 사용하며, 해당 기능을 쓰지 않으면 권한을 허용하지 않아도 됩니다.</p>
+      <div class="tbl-scroll">
+        <table>
+          <thead>
+            <tr><th>권한</th><th>사용하는 기능</th><th>사용 시점</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>마이크</td><td>음성 대화, ‘헤이 노바’ 호출어 인식</td><td>음성 대화·호출어 대기 중에만</td></tr>
+            <tr><td>블루투스(주변 기기 연결)</td><td>ESP32 로봇 본체와 연결·제어</td><td>로봇 연결 시에만</td></tr>
+            <tr><td>알림 접근</td><td>NOVA BRIEF 알림 요약</td><td>사용자가 알림 요약을 켰을 때만</td></tr>
+            <tr><td>위치</td><td>현재 지역 기준 날씨·대기질</td><td>날씨를 요청할 때만</td></tr>
+            <tr><td>네트워크 상태</td><td>온라인·오프라인 판별 및 AI 자동 전환</td><td>앱 실행 중 상태 확인 시</td></tr>
+            <tr><td>캘린더(일정 읽기)</td><td>오늘 일정 브리핑</td><td>브리핑을 요청할 때만</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>권한은 언제든지 기기 설정의 ‘앱 권한’에서 끌 수 있으며, 허용하지 않은 권한이 필요한 기능만 동작하지 않습니다.</p>
+    </section>
+
+    <section class="art" id="s4">
+      <h2><span class="num">4.</span>보관 및 파기</h2>
+      <p>대화 내용, 일정, 설정값은 <strong>사용자의 기기 내부(Room 데이터베이스, DataStore)에만 저장</strong>되며 개발자의 서버에는 보관되지 않습니다.</p>
+      <ul>
+        <li><strong>앱 삭제:</strong> 기기에 저장된 대화·일정·설정 데이터가 함께 삭제됩니다.</li>
+        <li><strong>설정 초기화:</strong> 앱 설정의 ‘데이터 초기화’를 실행하면 저장된 대화와 설정이 즉시 삭제됩니다.</li>
+        <li><strong>API 키:</strong> 사용자가 입력한 Gemini API 키는 앱 설정에서 삭제할 수 있으며, 삭제 시 보안 저장소에서도 제거됩니다.</li>
+      </ul>
+      <p>개발자는 앱을 통해 이용자의 개인정보를 별도로 수집·보관하지 않으므로, 개발자 측에 파기할 데이터가 존재하지 않습니다. 다만 사용자가 문의 메일을 보낸 경우 그 메일은 문의 처리 목적에 한해 보관 후 처리 완료 시 지체 없이 파기합니다.</p>
+    </section>
+
+    <section class="art" id="s5">
+      <h2><span class="num">5.</span>문의처</h2>
+      <p>개인정보 처리에 관한 문의, 열람·삭제 요청은 아래로 연락해 주세요.</p>
+      <div class="contact">
+        <b>개발자</b> Jihun Jung (NOVA MAX AI)<br>
+        <b>이메일</b> <a href="mailto:yejihun10@gmail.com">yejihun10@gmail.com</a>
+      </div>
+      <p>문의를 주시면 확인 후 7일 이내에 답변드립니다.</p>
+    </section>
+
+    <section class="art" id="s6">
+      <h2><span class="num">6.</span>아동의 개인정보</h2>
+      <p>앱은 만 14세 미만 아동을 주된 대상으로 하지 않으며, 아동으로부터 이름·연락처 같은 개인 식별 정보를 수집하지 않습니다. 보호자가 아동의 개인정보가 처리되었다고 판단되는 경우 위 문의처로 알려 주시면 확인 후 조치하겠습니다.</p>
+    </section>
+
+    <section class="art" id="s7">
+      <h2><span class="num">7.</span>방침의 변경</h2>
+      <p>앱 기능이 추가되거나 관련 법령이 바뀌면 이 방침을 개정할 수 있습니다. 중요한 변경이 있을 때에는 이 페이지에 개정 내용과 시행일을 게시하며, 시행일 7일 전부터 미리 알립니다.</p>
+      <div class="note">이 방침은 2026년 11월 28일부터 적용됩니다.</div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span>© NOVA MAX AI · Built by Jihun Jung</span>
+    <span><a href="./">홈으로</a> · <a href="mailto:yejihun10@gmail.com">yejihun10@gmail.com</a></span>
+  </div>
+</footer>
+</body>
+</html>

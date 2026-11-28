@@ -1,439 +1,569 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-
-    <title>NOVA MAX AI — 공식 홈페이지</title>
-
-    <meta name="description"
-          content="NOVA MAX AI 공식 홈페이지. 지능형 AI 반려 로봇 NOVA MAX의 Android 앱과 최신 정보를 확인하세요.">
-
-    <meta name="robots"
-          content="index, follow">
-
-    <meta name="googlebot"
-          content="index, follow">
-
-    <meta name="author"
-          content="NOVA MAX">
-
-    <link rel="canonical"
-          href="https://fingko0102.github.io/NOVA-MAX-Web/">
-
-    <meta property="og:title"
-          content="NOVA MAX AI — 공식 홈페이지">
-
-    <meta property="og:description"
-          content="NOVA MAX AI 공식 홈페이지. 지능형 AI 반려 로봇 NOVA MAX의 Android 앱과 최신 정보를 확인하세요.">
-
-    <meta property="og:url"
-          content="https://fingko0102.github.io/NOVA-MAX-Web/">
-
-    <meta property="og:type"
-          content="website">
-
-    <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        body {
-            font-family:
-                Arial,
-                "Noto Sans KR",
-                sans-serif;
-
-            background: #05070d;
-            color: white;
-            min-height: 100vh;
-        }
-
-        .container {
-            width: 100%;
-            max-width: 1100px;
-            margin: auto;
-            padding: 30px 20px;
-        }
-
-        header {
-            text-align: center;
-            padding: 70px 20px 40px;
-        }
-
-        .logo {
-            width: 120px;
-            height: 120px;
-
-            margin: auto;
-
-            border-radius: 50%;
-
-            background:
-                linear-gradient(
-                    135deg,
-                    #00ffff,
-                    #8a2be2
-                );
-
-            display: flex;
-            align-items: center;
-            justify-content: center;
-
-            box-shadow:
-                0 0 25px #00ffff,
-                0 0 60px rgba(138, 43, 226, 0.7);
-
-            font-size: 32px;
-            font-weight: bold;
-        }
-
-        h1 {
-            margin-top: 30px;
-
-            font-size: 48px;
-
-            background:
-                linear-gradient(
-                    90deg,
-                    #00ffff,
-                    #a855f7
-                );
-
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        .subtitle {
-            margin-top: 15px;
-
-            color: #aab4c8;
-
-            font-size: 18px;
-        }
-
-        .download-area {
-            text-align: center;
-            margin: 35px 0;
-        }
-
-        .download-btn {
-            display: inline-block;
-
-            padding: 17px 32px;
-
-            border-radius: 15px;
-
-            background:
-                linear-gradient(
-                    90deg,
-                    #00d9ff,
-                    #8b5cf6
-                );
-
-            color: white;
-
-            text-decoration: none;
-
-            font-size: 18px;
-            font-weight: bold;
-
-            box-shadow:
-                0 0 20px rgba(0, 217, 255, 0.45),
-                0 0 40px rgba(139, 92, 246, 0.3);
-
-            transition: 0.2s;
-        }
-
-        .download-btn:hover {
-            transform: translateY(-3px);
-
-            box-shadow:
-                0 0 30px rgba(0, 217, 255, 0.7),
-                0 0 60px rgba(139, 92, 246, 0.5);
-        }
-
-        .version {
-            margin-top: 12px;
-
-            color: #7f8ba3;
-
-            font-size: 14px;
-        }
-
-        .grid {
-            display: grid;
-
-            grid-template-columns:
-                repeat(
-                    auto-fit,
-                    minmax(230px, 1fr)
-                );
-
-            gap: 20px;
-
-            margin-top: 50px;
-        }
-
-        .card {
-            background:
-                rgba(20, 25, 40, 0.8);
-
-            border:
-                1px solid
-                rgba(0, 255, 255, 0.12);
-
-            border-radius: 20px;
-
-            padding: 25px;
-
-            backdrop-filter: blur(10px);
-
-            box-shadow:
-                0 10px 35px
-                rgba(0, 0, 0, 0.25);
-        }
-
-        .card h2 {
-            font-size: 21px;
-
-            margin-bottom: 12px;
-        }
-
-        .card p {
-            color: #aab4c8;
-
-            line-height: 1.6;
-        }
-
-        .status {
-            margin-top: 40px;
-
-            padding: 20px;
-
-            border-radius: 16px;
-
-            background: #0c1220;
-
-            border:
-                1px solid
-                #18243b;
-
-            text-align: center;
-        }
-
-        .status span {
-            color: #00ffff;
-        }
-
-        .hash {
-            margin-top: 25px;
-
-            padding: 20px;
-
-            border-radius: 16px;
-
-            background: #080c16;
-
-            border:
-                1px solid
-                #18243b;
-
-            text-align: left;
-
-            overflow-wrap: anywhere;
-        }
-
-        .hash-title {
-            color: #00ffff;
-
-            font-weight: bold;
-
-            margin-bottom: 10px;
-        }
-
-        .hash-code {
-            color: #8793a8;
-
-            font-family: monospace;
-
-            font-size: 12px;
-
-            line-height: 1.6;
-        }
-
-        footer {
-            text-align: center;
-
-            padding:
-                60px
-                20px
-                30px;
-
-            color: #68748a;
-
-            font-size: 14px;
-        }
-
-        @media (max-width: 600px) {
-
-            header {
-                padding-top: 45px;
-            }
-
-            h1 {
-                font-size: 36px;
-            }
-
-            .subtitle {
-                font-size: 16px;
-            }
-
-            .download-btn {
-                width: 100%;
-
-                max-width: 330px;
-            }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOVA MAX AI — 책상 위의 작은 Physical AI 파트너</title>
+<meta name="description" content="NOVA MAX AI 공식 홈페이지. 검은 화면 위 파란 눈으로 대화하고, 오프라인에서도 작동하는 책상 위의 작은 Physical AI 로봇 NOVA MAX AI를 소개합니다.">
+<meta name="robots" content="index, follow">
+<meta name="googlebot" content="index, follow">
+<meta name="author" content="Jihun Jung">
+<meta name="theme-color" content="#080B12">
+<link rel="canonical" href="https://fingko0102.github.io/NOVA-MAX-Web/">
+<meta property="og:title" content="NOVA MAX AI — 책상 위의 작은 Physical AI 파트너">
+<meta property="og:description" content="검은 화면 위 파란 눈으로 대화하고, 오프라인에서도 작동하는 책상 위의 작은 Physical AI 로봇 NOVA MAX AI.">
+<meta property="og:url" content="https://fingko0102.github.io/NOVA-MAX-Web/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23080B12'/%3E%3Cellipse cx='32' cy='32' rx='22' ry='14' fill='%23398BFF'/%3E%3Cellipse cx='32' cy='32' rx='9' ry='9' fill='%23041026'/%3E%3Ccircle cx='36' cy='27' r='3' fill='%23cfe6ff'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#080B12;
+    --bg-soft:#0C111B;
+    --card:#0E1522;
+    --card-2:#101927;
+    --line:rgba(255,255,255,.08);
+    --blue:#398BFF;
+    --blue-bright:#6FB1FF;
+    --blue-deep:#1D5FD1;
+    --text:#E9F0FA;
+    --muted:#93A3BA;
+    --radius:20px;
+    --max:1120px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:"Pretendard","Noto Sans KR",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Malgun Gothic",sans-serif;
+    line-height:1.65;
+    letter-spacing:-.01em;
+    overflow-x:hidden;
+  }
+  a{color:inherit;text-decoration:none}
+  img,svg{display:block;max-width:100%}
+  .wrap{width:100%;max-width:var(--max);margin:0 auto;padding:0 22px}
+
+  /* ── 배경 광원 ── */
+  .glow-bg{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+  .glow-bg::before,.glow-bg::after{
+    content:"";position:absolute;border-radius:50%;filter:blur(110px);opacity:.5;
+  }
+  .glow-bg::before{width:620px;height:620px;top:-260px;left:-160px;background:radial-gradient(circle,rgba(57,139,255,.36),transparent 68%)}
+  .glow-bg::after{width:520px;height:520px;top:180px;right:-200px;background:radial-gradient(circle,rgba(57,139,255,.2),transparent 70%)}
+  .grid-lines{
+    position:fixed;inset:0;z-index:0;pointer-events:none;
+    background-image:linear-gradient(rgba(57,139,255,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(57,139,255,.055) 1px,transparent 1px);
+    background-size:64px 64px;
+    mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 20%,transparent 78%);
+    -webkit-mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 20%,transparent 78%);
+  }
+  header,main,footer{position:relative;z-index:1}
+
+  /* ── 내비게이션 ── */
+  .nav{
+    position:sticky;top:0;z-index:50;
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    background:rgba(8,11,18,.72);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-in{display:flex;align-items:center;justify-content:space-between;height:66px;gap:14px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px;letter-spacing:.14em}
+  .brand .dot{
+    width:22px;height:22px;border-radius:50%;
+    background:radial-gradient(circle at 34% 30%,#cfe6ff,#398BFF 42%,#0B2B66 78%);
+    box-shadow:0 0 14px rgba(57,139,255,.85),0 0 34px rgba(57,139,255,.4);
+    flex:0 0 auto;
+  }
+  .nav-links{display:flex;align-items:center;gap:26px;font-size:14px;color:var(--muted)}
+  .nav-links a:hover{color:var(--text)}
+  .nav-cta{
+    font-size:13.5px;font-weight:700;color:var(--blue-bright);
+    border:1px solid rgba(57,139,255,.4);border-radius:999px;
+    padding:9px 16px;white-space:nowrap;
+    background:rgba(57,139,255,.09);
+    transition:.22s;
+  }
+  .nav-cta:hover{background:rgba(57,139,255,.2);border-color:rgba(57,139,255,.75)}
+
+  /* ── 히어로 ── */
+  .hero{padding:76px 0 30px}
+  .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:52px;align-items:center}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:9px;
+    font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--blue-bright);
+    border:1px solid rgba(57,139,255,.32);border-radius:999px;
+    padding:7px 14px;background:rgba(57,139,255,.07);
+  }
+  .eyebrow .live{width:6px;height:6px;border-radius:50%;background:var(--blue);box-shadow:0 0 10px var(--blue);animation:pulse 2.4s ease-in-out infinite}
+  h1{
+    margin-top:22px;
+    font-size:clamp(32px,4.6vw,54px);
+    line-height:1.2;font-weight:800;letter-spacing:-.035em;
+  }
+  h1 .accent{
+    color:var(--blue-bright);
+    text-shadow:0 0 26px rgba(57,139,255,.5);
+  }
+  .lede{margin-top:20px;font-size:clamp(15px,1.6vw,17px);color:var(--muted);max-width:32em}
+  .lede strong{color:var(--text);font-weight:600}
+  .cta-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    padding:14px 24px;border-radius:14px;font-size:15px;font-weight:700;
+    transition:transform .2s,box-shadow .2s,background .2s,border-color .2s;
+    border:1px solid transparent;cursor:pointer;
+  }
+  .btn-primary{
+    background:linear-gradient(135deg,#4E9CFF,#1F63D6);
+    color:#fff;
+    box-shadow:0 8px 26px rgba(57,139,255,.36),inset 0 1px 0 rgba(255,255,255,.28);
+  }
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 14px 34px rgba(57,139,255,.5),inset 0 1px 0 rgba(255,255,255,.3)}
+  .btn-ghost{
+    background:rgba(255,255,255,.04);
+    border-color:rgba(255,255,255,.14);
+    color:var(--text);
+  }
+  .btn-ghost:hover{border-color:rgba(57,139,255,.55);background:rgba(57,139,255,.1);transform:translateY(-2px)}
+  .hero-note{margin-top:22px;font-size:13px;color:#6F7F96;display:flex;align-items:center;gap:8px}
+  .hero-note::before{content:"";width:20px;height:1px;background:rgba(57,139,255,.6);flex:0 0 auto}
+
+  /* ── 얼굴(눈) 비주얼 ── */
+  .face-stage{position:relative;display:flex;justify-content:center;align-items:center;min-height:340px}
+  .face-stage::before{
+    content:"";position:absolute;width:78%;aspect-ratio:1/1;border-radius:50%;
+    background:radial-gradient(circle,rgba(57,139,255,.34),transparent 66%);
+    filter:blur(6px);
+  }
+  .device{
+    position:relative;width:min(100%,352px);aspect-ratio:9/13.6;
+    border-radius:34px;
+    padding:13px;
+    background:linear-gradient(160deg,#1A2436,#0A0E16 45%,#141C2B);
+    border:1px solid rgba(255,255,255,.1);
+    box-shadow:0 34px 70px -20px rgba(0,0,0,.9),0 0 0 1px rgba(57,139,255,.12),inset 0 1px 0 rgba(255,255,255,.08);
+    animation:float 7s ease-in-out infinite;
+  }
+  .screen{
+    position:relative;height:100%;border-radius:24px;overflow:hidden;
+    background:
+      radial-gradient(ellipse 90% 55% at 50% 42%,rgba(29,95,209,.24),transparent 70%),
+      #04070D;
+    display:flex;align-items:center;justify-content:center;
+    border:1px solid rgba(57,139,255,.18);
+  }
+  .screen::after{ /* 스캔라인 */
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:repeating-linear-gradient(180deg,rgba(255,255,255,.035) 0 1px,transparent 1px 4px);
+    opacity:.5;
+  }
+  .notch{
+    position:absolute;top:12px;left:50%;transform:translateX(-50%);
+    width:52px;height:5px;border-radius:999px;background:#141B28;z-index:3;
+  }
+  .face-svg{width:86%;height:auto;overflow:visible}
+  .eye-wrap{animation:blink 7.2s cubic-bezier(.4,0,.6,1) infinite;transform-origin:50% 50%}
+  .iris{animation:look 9s ease-in-out infinite;transform-origin:50% 50%}
+  .eye-glow{animation:breathe 4.8s ease-in-out infinite}
+  .bubble{
+    position:absolute;bottom:19%;left:50%;transform:translateX(-50%) translateY(6px);
+    padding:8px 15px;border-radius:999px;font-size:12.5px;font-weight:600;
+    color:#DCE9FF;background:rgba(15,26,44,.92);
+    border:1px solid rgba(57,139,255,.4);
+    box-shadow:0 0 22px rgba(57,139,255,.28);
+    white-space:nowrap;opacity:0;animation:speak 11s ease-in-out infinite;
+  }
+  .status-row{
+    position:absolute;bottom:13px;left:50%;transform:translateX(-50%);
+    display:flex;align-items:center;gap:7px;font-size:10.5px;letter-spacing:.18em;
+    color:#5C7699;font-weight:700;text-transform:uppercase;
+  }
+  .status-row .live{width:5px;height:5px;border-radius:50%;background:#398BFF;box-shadow:0 0 8px #398BFF;animation:pulse 2.2s ease-in-out infinite}
+
+  /* ── 섹션 공통 ── */
+  section{padding:88px 0}
+  .sec-head{max-width:640px;margin:0 auto 46px;text-align:center}
+  .sec-tag{
+    font-size:11.5px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--blue);
+  }
+  .sec-head h2{
+    margin-top:14px;font-size:clamp(25px,3.2vw,36px);line-height:1.28;font-weight:800;letter-spacing:-.03em;
+  }
+  .sec-head p{margin-top:14px;color:var(--muted);font-size:15.5px}
+
+  /* ── 기능 카드 ── */
+  .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+  .card{
+    position:relative;overflow:hidden;
+    background:linear-gradient(160deg,rgba(20,30,48,.9),rgba(11,16,26,.9));
+    border:1px solid var(--line);border-radius:var(--radius);
+    padding:30px 28px 28px;
+    transition:transform .28s,border-color .28s,box-shadow .28s;
+  }
+  .card::before{
+    content:"";position:absolute;top:0;left:0;right:0;height:1px;
+    background:linear-gradient(90deg,transparent,rgba(57,139,255,.65),transparent);
+    opacity:0;transition:opacity .28s;
+  }
+  .card:hover{transform:translateY(-4px);border-color:rgba(57,139,255,.42);box-shadow:0 22px 44px -18px rgba(57,139,255,.34)}
+  .card:hover::before{opacity:1}
+  .ico{
+    width:46px;height:46px;border-radius:13px;display:grid;place-items:center;
+    font-size:21px;line-height:1;
+    background:linear-gradient(150deg,rgba(57,139,255,.24),rgba(57,139,255,.05));
+    border:1px solid rgba(57,139,255,.3);
+  }
+  .card h3{margin-top:18px;font-size:18.5px;font-weight:750;letter-spacing:-.02em}
+  .card h3 small{display:block;margin-top:5px;font-size:11.5px;font-weight:700;letter-spacing:.14em;color:var(--blue);text-transform:uppercase}
+  .card p{margin-top:12px;color:var(--muted);font-size:14.5px}
+  .tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+  .tag{
+    font-size:11.5px;font-weight:600;color:#A9C6EC;
+    padding:4px 10px;border-radius:999px;
+    background:rgba(57,139,255,.1);border:1px solid rgba(57,139,255,.22);
+  }
+
+  /* ── 하드웨어 ── */
+  .hw{background:linear-gradient(180deg,transparent,rgba(13,20,32,.72) 18%,rgba(13,20,32,.72) 82%,transparent)}
+  .hw-top{display:grid;grid-template-columns:.9fr 1.1fr;gap:38px;align-items:start;margin-bottom:38px}
+  .hw-top h2{font-size:clamp(24px,3vw,33px);line-height:1.3;font-weight:800;letter-spacing:-.03em;margin-top:14px}
+  .hw-top p{margin-top:16px;color:var(--muted);font-size:15px}
+  .flow{
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    background:rgba(8,12,20,.7);border:1px solid var(--line);border-radius:16px;padding:18px 20px;
+    font-size:12.5px;font-weight:700;color:#B9CCE6;
+  }
+  .flow .node{
+    padding:8px 13px;border-radius:10px;background:rgba(57,139,255,.12);
+    border:1px solid rgba(57,139,255,.3);color:#D6E7FF;white-space:nowrap;
+  }
+  .flow .arrow{color:#4C6B94;font-size:14px}
+  .hw-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .part{
+    background:rgba(16,23,36,.85);border:1px solid var(--line);border-radius:15px;
+    padding:20px 20px 18px;transition:border-color .25s,background .25s;
+  }
+  .part:hover{border-color:rgba(57,139,255,.4);background:rgba(20,30,46,.9)}
+  .part .role{
+    font-size:10.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--blue);
+  }
+  .part .name{margin-top:8px;font-size:15px;font-weight:700;letter-spacing:-.01em}
+  .part .desc{margin-top:6px;font-size:13px;color:var(--muted);line-height:1.55}
+  .philo{
+    margin-top:26px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;
+  }
+  .philo div{
+    border-left:2px solid rgba(57,139,255,.5);padding:4px 0 4px 14px;
+    font-size:13.5px;color:#9FB2CA;
+  }
+  .philo strong{display:block;color:var(--text);font-size:14px;margin-bottom:3px}
+
+  /* ── 개인정보 안내 밴드 ── */
+  .band{padding:0 0 88px}
+  .band-in{
+    display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:22px;
+    border:1px solid rgba(57,139,255,.26);border-radius:22px;
+    background:linear-gradient(120deg,rgba(57,139,255,.14),rgba(13,20,32,.6) 55%);
+    padding:32px 34px;
+  }
+  .band-in h2{font-size:clamp(19px,2.3vw,24px);font-weight:800;letter-spacing:-.02em}
+  .band-in p{margin-top:9px;color:var(--muted);font-size:14px;max-width:44em}
+
+  /* ── 푸터 ── */
+  footer{border-top:1px solid var(--line);padding:44px 0 40px;background:rgba(6,9,15,.6)}
+  .foot{display:flex;flex-wrap:wrap;gap:22px;justify-content:space-between;align-items:center}
+  .foot-brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:14px;letter-spacing:.12em}
+  .foot-brand .dot{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#cfe6ff,#398BFF 44%,#0B2B66 80%);box-shadow:0 0 12px rgba(57,139,255,.8)}
+  .foot-links{display:flex;flex-wrap:wrap;gap:22px;font-size:13.5px;color:var(--muted)}
+  .foot-links a:hover{color:var(--blue-bright)}
+  .copy{margin-top:26px;padding-top:20px;border-top:1px solid rgba(255,255,255,.06);font-size:12.5px;color:#61708A;display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-between}
+
+  /* ── 등장 애니메이션 ── */
+  .js .reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+  .js .reveal.in{opacity:1;transform:none}
+
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.82)}}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-13px)}}
+  @keyframes blink{
+    0%,42%,46%,72%,76%,100%{transform:scaleY(1)}
+    44%,74%{transform:scaleY(.06)}
+  }
+  @keyframes look{
+    0%,100%{transform:translate(0,0)}
+    22%{transform:translate(-9px,3px)}
+    48%{transform:translate(7px,-4px)}
+    74%{transform:translate(-4px,-2px)}
+  }
+  @keyframes breathe{0%,100%{opacity:.72}50%{opacity:1}}
+  @keyframes speak{
+    0%,12%{opacity:0;transform:translateX(-50%) translateY(8px)}
+    18%,34%{opacity:1;transform:translateX(-50%) translateY(0)}
+    40%,100%{opacity:0;transform:translateX(-50%) translateY(-4px)}
+  }
+
+  @media (max-width:900px){
+    .hero-grid{grid-template-columns:1fr;gap:36px}
+    .face-stage{order:-1;min-height:auto;margin-top:8px}
+    .device{width:min(76%,290px)}
+    .hero{padding-top:44px}
+    .cards{grid-template-columns:1fr}
+    .hw-top{grid-template-columns:1fr;gap:24px}
+    .hw-grid{grid-template-columns:repeat(2,1fr)}
+    .philo{grid-template-columns:1fr}
+    .nav-links{display:none}
+  }
+  @media (max-width:520px){
+    .wrap{padding:0 18px}
+    section{padding:64px 0}
+    .hw-grid{grid-template-columns:1fr}
+    .band-in{padding:26px 22px}
+    .card{padding:26px 22px}
+    .cta-row .btn{width:100%}
+    .device{width:min(84%,270px)}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation:none!important;transition:none!important}
+    .js .reveal{opacity:1;transform:none}
+    html{scroll-behavior:auto}
+  }
+</style>
 </head>
-
 <body>
+<div class="glow-bg" aria-hidden="true"></div>
+<div class="grid-lines" aria-hidden="true"></div>
 
-<div class="container">
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="./"><span class="dot" aria-hidden="true"></span>NOVA MAX AI</a>
+    <nav class="nav-links" aria-label="주요 메뉴">
+      <a href="#features">기능</a>
+      <a href="#hardware">하드웨어</a>
+      <a href="#privacy">개인정보</a>
+    </nav>
+    <a class="nav-cta" href="./privacy.html">개인정보처리방침</a>
+  </div>
+</header>
 
-    <header>
-
-        <div class="logo">
-            NOVA
-        </div>
-
-        <h1>NOVA MAX AI</h1>
-
-        <p class="subtitle">
-            당신과 함께 성장하는 지능형 AI 반려 로봇
+<main>
+  <!-- 히어로 -->
+  <section class="hero" id="top">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow"><span class="live" aria-hidden="true"></span>Physical AI · Desktop Robot</span>
+        <h1>책상 위의 작은<br><span class="accent">Physical AI 파트너</span>,<br>NOVA MAX AI</h1>
+        <p class="lede">
+          검은 화면 위 파란 눈으로 <strong>대화하고, 감정을 표현하고, 주변을 살피는</strong> 개인용 데스크톱 로봇.
+          인터넷이 끊겨도 기기 안의 AI가 이어받는 하이브리드 구조로, 혼자서 만들고 함께 자라나는 프로젝트입니다.
         </p>
-
-    </header>
-
-
-    <div class="download-area">
-
-        <a
-            class="download-btn"
-            href="https://github.com/fingko0102/NOVA-MAX-Web/releases/download/v1.0.0/app-debug.apk"
-        >
-            📱 NOVA MAX APK 다운로드
-        </a>
-
-        <div class="version">
-            Android · v1.0.0
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#features">자세히 보기 <span aria-hidden="true">→</span></a>
+          <a class="btn btn-ghost" href="./privacy.html">개인정보처리방침</a>
         </div>
+        <p class="hero-note">온디바이스 AI · 오픈소스 부품 · 3D 프린팅 차체</p>
+      </div>
 
+      <div class="face-stage">
+        <div class="device">
+          <div class="screen">
+            <span class="notch" aria-hidden="true"></span>
+            <svg class="face-svg" viewBox="0 0 320 320" role="img" aria-label="파란 눈으로 깜빡이는 NOVA MAX AI의 얼굴">
+              <defs>
+                <radialGradient id="irisGrad" cx="42%" cy="34%" r="72%">
+                  <stop offset="0%" stop-color="#D9ECFF"/>
+                  <stop offset="26%" stop-color="#6FB1FF"/>
+                  <stop offset="62%" stop-color="#2D74E8"/>
+                  <stop offset="100%" stop-color="#0B2E70"/>
+                </radialGradient>
+                <radialGradient id="haloGrad" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#398BFF" stop-opacity=".5"/>
+                  <stop offset="100%" stop-color="#398BFF" stop-opacity="0"/>
+                </radialGradient>
+                <filter id="softGlow" x="-60%" y="-60%" width="220%" height="220%">
+                  <feGaussianBlur stdDeviation="10" result="b"/>
+                  <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+                </filter>
+              </defs>
+
+              <ellipse cx="160" cy="158" rx="150" ry="150" fill="url(#haloGrad)" class="eye-glow"/>
+
+              <g class="eye-wrap">
+                <ellipse cx="160" cy="158" rx="112" ry="74" fill="#03060C" stroke="#1B3D73" stroke-width="2"/>
+                <g class="iris">
+                  <circle cx="160" cy="158" r="58" fill="url(#irisGrad)" filter="url(#softGlow)"/>
+                  <circle cx="160" cy="158" r="58" fill="none" stroke="#A9D1FF" stroke-opacity=".45" stroke-width="1.5"/>
+                  <circle cx="160" cy="158" r="24" fill="#020509"/>
+                  <circle cx="142" cy="136" r="13" fill="#EAF4FF" opacity=".92"/>
+                  <circle cx="182" cy="180" r="6" fill="#BFDDFF" opacity=".55"/>
+                </g>
+                <ellipse cx="160" cy="158" rx="112" ry="74" fill="none" stroke="#398BFF" stroke-opacity=".55" stroke-width="2.5"/>
+              </g>
+            </svg>
+
+            <span class="bubble">안녕, 나는 노바야.</span>
+            <span class="status-row"><span class="live" aria-hidden="true"></span>NOVA ONLINE</span>
+          </div>
+        </div>
+      </div>
     </div>
+  </section>
 
+  <!-- 기능 -->
+  <section id="features">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="sec-tag">Features</span>
+        <h2>얼굴 · 목소리 · 두뇌 · 브리핑</h2>
+        <p>NOVA MAX AI 앱 하나로 로봇의 표정부터 대화, 오프라인 동작, 하루 정보까지 이어집니다.</p>
+      </div>
 
-    <section class="grid">
+      <div class="cards">
+        <article class="card reveal">
+          <div class="ico" aria-hidden="true">👀</div>
+          <h3>NOVA Face<small>얼굴과 감정</small></h3>
+          <p>검은 화면 위 커다란 파란 눈 하나로 대화 상태, 감정, 수면 상태를 표현합니다. 눈 깜빡임과 시선 움직임으로 살아 있는 느낌을 만듭니다.</p>
+          <div class="tags"><span class="tag">파란 눈 UI</span><span class="tag">감정 표현</span><span class="tag">수면 모드</span></div>
+        </article>
 
-        <div class="card">
-            <h2>🧠 Adaptive AI</h2>
+        <article class="card reveal">
+          <div class="ico" aria-hidden="true">🎙️</div>
+          <h3>‘헤이 노바’ &amp; NOVA VOICE<small>호출어와 음성 대화</small></h3>
+          <p>인터넷 없이 기기 안에서 ‘헤이 노바’를 알아듣고, 말을 걸면 자연스러운 음성 대화로 이어집니다. 인식한 문장은 바로 전송됩니다.</p>
+          <div class="tags"><span class="tag">오프라인 호출어</span><span class="tag">음성 인식</span><span class="tag">음성 합성</span></div>
+        </article>
 
-            <p>
-                기기의 AI 기능과 인터넷 상태를 확인하여
-                로컬 AI와 Gemini Cloud를 상황에 맞게 사용합니다.
-            </p>
-        </div>
+        <article class="card reveal">
+          <div class="ico" aria-hidden="true">🧠</div>
+          <h3>하이브리드 AI<small>온디바이스 + Gemini</small></h3>
+          <p>평소에는 기기 안의 로컬 AI로 대화하고, 필요할 때는 Gemini의 넓은 지식을 활용합니다. 인터넷이 끊기면 기기 내 AI로 자동 전환되어 대화가 멈추지 않습니다.</p>
+          <div class="tags"><span class="tag">로컬 AI</span><span class="tag">Gemini</span><span class="tag">자동 전환</span></div>
+        </article>
 
-
-        <div class="card">
-            <h2>💬 대화 기억</h2>
-
-            <p>
-                이전 대화의 맥락을 활용하여
-                더욱 자연스럽고 이어지는 대화를 제공합니다.
-            </p>
-        </div>
-
-
-        <div class="card">
-            <h2>👁️ 살아있는 얼굴</h2>
-
-            <p>
-                OLED 스타일의 눈과 얼굴 추적,
-                감정 표현 및 다양한 애니메이션으로
-                NOVA가 반응합니다.
-            </p>
-        </div>
-
-
-        <div class="card">
-            <h2>👄 Quantum Beam</h2>
-
-            <p>
-                청록색과 보라색 에너지가 흐르는
-                네온 스타일의 입 애니메이션을 제공합니다.
-            </p>
-        </div>
-
-
-        <div class="card">
-            <h2>🌦️ 날씨 감정</h2>
-
-            <p>
-                현재 날씨에 따라 NOVA의 인사와
-                감정 표현이 달라집니다.
-            </p>
-        </div>
-
-
-        <div class="card">
-            <h2>📴 오프라인 AI</h2>
-
-            <p>
-                지원되는 환경에서는 인터넷 연결 없이도
-                기기에서 AI 대화를 실행할 수 있습니다.
-            </p>
-        </div>
-
-    </section>
-
-
-    <div class="status">
-
-        🤖 NOVA MAX 상태:
-        <span>정상 운영 중</span>
-
+        <article class="card reveal">
+          <div class="ico" aria-hidden="true">📅</div>
+          <h3>NOVA BRIEF<small>하루 정보 브리핑</small></h3>
+          <p>날씨와 대기질, 오늘 일정, 주요 뉴스를 한 번에 정리해 들려줍니다. 아침에 한 번, 하루의 흐름을 파악하세요.</p>
+          <div class="tags"><span class="tag">날씨·대기질</span><span class="tag">일정</span><span class="tag">뉴스 요약</span></div>
+        </article>
+      </div>
     </div>
+  </section>
 
-
-    <div class="hash">
-
-        <div class="hash-title">
-            🔐 APK SHA-256
+  <!-- 하드웨어 -->
+  <section id="hardware" class="hw">
+    <div class="wrap">
+      <div class="hw-top">
+        <div class="reveal">
+          <span class="sec-tag">Hardware</span>
+          <h2>스마트폰이 두뇌와 얼굴,<br>ESP32가 몸이 됩니다</h2>
+          <p>값비싼 전용 보드 대신 이미 있는 스마트폰을 얼굴과 두뇌로 쓰고, 실시간 제어는 ESP32가 맡는 구조입니다. 차체는 3D 프린터로 직접 설계해 출력했습니다.</p>
         </div>
-
-        <div class="hash-code">
-            dd8aabea36cb954d3954cd0038a8e37f319467a4014667c26af749106dcfaa0f
+        <div class="reveal">
+          <div class="flow" role="list" aria-label="하드웨어 신호 흐름">
+            <span class="node" role="listitem">NOVA MAX AI 앱</span>
+            <span class="arrow" aria-hidden="true">⇄</span>
+            <span class="node" role="listitem">Bluetooth</span>
+            <span class="arrow" aria-hidden="true">⇄</span>
+            <span class="node" role="listitem">ESP32</span>
+            <span class="arrow" aria-hidden="true">→</span>
+            <span class="node" role="listitem">모터 · 센서</span>
+          </div>
         </div>
+      </div>
 
+      <div class="hw-grid">
+        <div class="part reveal">
+          <div class="role">두뇌 · 얼굴</div>
+          <div class="name">Samsung Galaxy A53 5G</div>
+          <div class="desc">음성 입출력, AI 대화, 얼굴 표시를 전담하는 상위 제어기.</div>
+        </div>
+        <div class="part reveal">
+          <div class="role">제어</div>
+          <div class="name">ESP32 DevKit V1</div>
+          <div class="desc">모터와 센서를 실시간으로 제어하고 스마트폰과 블루투스로 통신.</div>
+        </div>
+        <div class="part reveal">
+          <div class="role">구동</div>
+          <div class="name">TB6612FNG 듀얼 모터 드라이버</div>
+          <div class="desc">좌우 바퀴를 따로 굴리는 차동 주행으로 방향을 만듭니다.</div>
+        </div>
+        <div class="part reveal">
+          <div class="role">센싱</div>
+          <div class="name">HC-SR04 초음파 센서</div>
+          <div class="desc">앞쪽 장애물까지의 거리를 재어 부딪히기 전에 멈춥니다.</div>
+        </div>
+        <div class="part reveal">
+          <div class="role">확장</div>
+          <div class="name">SG90 서보모터</div>
+          <div class="desc">센서의 방향을 돌리거나 작은 기구를 움직이는 데 사용합니다.</div>
+        </div>
+        <div class="part reveal">
+          <div class="role">차체</div>
+          <div class="name">3D 프린팅 바디</div>
+          <div class="desc">Ender-3 V3 SE로 직접 출력한 마운트와 프레임. 부품에 맞춰 고쳐 설계합니다.</div>
+        </div>
+      </div>
+
+      <div class="philo">
+        <div class="reveal"><strong>작게 시작하기</strong>이미 가진 부품을 먼저 쓰고, 필요한 것만 더합니다.</div>
+        <div class="reveal"><strong>끊겨도 계속</strong>네트워크가 없어도 기본 대화와 호출어는 기기 안에서 동작합니다.</div>
+        <div class="reveal"><strong>직접 만드는 재미</strong>설계도와 코드를 고치며 자기 로봇으로 키워 갑니다.</div>
+      </div>
     </div>
+  </section>
 
+  <!-- 개인정보 안내 -->
+  <section class="band" id="privacy">
+    <div class="wrap">
+      <div class="band-in reveal">
+        <div>
+          <h2>당신의 대화는 기기 안에 남습니다</h2>
+          <p>음성과 대화 기록은 기본적으로 스마트폰 내부에서만 처리·저장되며, 개발자 서버로 보내지 않습니다. 수집 항목과 권한, 외부 AI 사용 범위를 방침에 자세히 적어 두었습니다.</p>
+        </div>
+        <a class="btn btn-primary" href="./privacy.html">개인정보처리방침 보기</a>
+      </div>
+    </div>
+  </section>
+</main>
 
-    <footer>
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div class="foot-brand"><span class="dot" aria-hidden="true"></span>NOVA MAX AI</div>
+      <div class="foot-links">
+        <a href="#features">기능</a>
+        <a href="#hardware">하드웨어</a>
+        <a href="./privacy.html">개인정보처리방침</a>
+        <a href="mailto:yejihun10@gmail.com">문의 yejihun10@gmail.com</a>
+      </div>
+    </div>
+    <div class="copy">
+      <span>© NOVA MAX AI · Built by Jihun Jung</span>
+      <span>문의 <a href="mailto:yejihun10@gmail.com">yejihun10@gmail.com</a></span>
+    </div>
+  </div>
+</footer>
 
-        <p>NOVA MAX AI</p>
-
-        <p>
-            © 2026 NOVA MAX
-        </p>
-
-    </footer>
-
-</div>
-
+<script>
+  document.documentElement.classList.add('js');
+  (function () {
+    var items = document.querySelectorAll('.reveal');
+    if (!('IntersectionObserver' in window)) {
+      items.forEach(function (el) { el.classList.add('in'); });
+      return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) {
+          e.target.classList.add('in');
+          io.unobserve(e.target);
+        }
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
+    items.forEach(function (el) { io.observe(el); });
+  })();
+</script>
 </body>
 </html>
