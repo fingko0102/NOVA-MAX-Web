@@ -15,7 +15,11 @@
 <meta property="og:url" content="https://fingko0102.github.io/NOVA-MAX-Web/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ko_KR">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23080B12'/%3E%3Cellipse cx='32' cy='32' rx='22' ry='14' fill='%23398BFF'/%3E%3Cellipse cx='32' cy='32' rx='9' ry='9' fill='%23041026'/%3E%3Ccircle cx='36' cy='27' r='3' fill='%23cfe6ff'/%3E%3C/svg%3E">
+<meta property="og:image" content="https://fingko0102.github.io/NOVA-MAX-Web/nova-max-icon.png">
+<meta property="og:image:alt" content="NOVA MAX AI 앱 아이콘 — 검은 화면 위 파란 두 눈">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/png" href="./nova-max-icon.png">
+<link rel="apple-touch-icon" href="./nova-max-icon.png">
 <style>
   :root{
     --bg:#080B12;
@@ -70,11 +74,9 @@
   }
   .nav-in{display:flex;align-items:center;justify-content:space-between;height:66px;gap:14px}
   .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px;letter-spacing:.14em}
-  .brand .dot{
-    width:22px;height:22px;border-radius:50%;
-    background:radial-gradient(circle at 34% 30%,#cfe6ff,#398BFF 42%,#0B2B66 78%);
-    box-shadow:0 0 14px rgba(57,139,255,.85),0 0 34px rgba(57,139,255,.4);
-    flex:0 0 auto;
+  .brand .brand-icon{
+    width:24px;height:24px;border-radius:7px;flex:0 0 auto;
+    box-shadow:0 0 0 1px rgba(57,139,255,.35),0 0 16px rgba(57,139,255,.5);
   }
   .nav-links{display:flex;align-items:center;gap:26px;font-size:14px;color:var(--muted)}
   .nav-links a:hover{color:var(--text)}
@@ -164,10 +166,14 @@
     position:absolute;top:12px;left:50%;transform:translateX(-50%);
     width:52px;height:5px;border-radius:999px;background:#141B28;z-index:3;
   }
-  .face-svg{width:86%;height:auto;overflow:visible}
-  .eye-wrap{animation:blink 7.2s cubic-bezier(.4,0,.6,1) infinite;transform-origin:50% 50%}
-  .iris{animation:look 9s ease-in-out infinite;transform-origin:50% 50%}
-  .eye-glow{animation:breathe 4.8s ease-in-out infinite}
+  .app-icon{
+    width:82%;height:auto;display:block;z-index:1;
+    border-radius:24%;
+    -webkit-mask-image:radial-gradient(circle at 50% 50%,#000 56%,transparent 80%);
+    mask-image:radial-gradient(circle at 50% 50%,#000 56%,transparent 80%);
+    filter:drop-shadow(0 0 26px rgba(57,139,255,.35));
+    animation:breathe 4.8s ease-in-out infinite;
+  }
   .bubble{
     position:absolute;bottom:19%;left:50%;transform:translateX(-50%) translateY(6px);
     padding:8px 15px;border-radius:999px;font-size:12.5px;font-weight:600;
@@ -276,7 +282,7 @@
   footer{border-top:1px solid var(--line);padding:44px 0 40px;background:rgba(6,9,15,.6)}
   .foot{display:flex;flex-wrap:wrap;gap:22px;justify-content:space-between;align-items:center}
   .foot-brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:14px;letter-spacing:.12em}
-  .foot-brand .dot{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#cfe6ff,#398BFF 44%,#0B2B66 80%);box-shadow:0 0 12px rgba(57,139,255,.8)}
+  .foot-brand .brand-icon{width:20px;height:20px;border-radius:5px;box-shadow:0 0 0 1px rgba(57,139,255,.3),0 0 12px rgba(57,139,255,.45)}
   .foot-links{display:flex;flex-wrap:wrap;gap:22px;font-size:13.5px;color:var(--muted)}
   .foot-links a:hover{color:var(--blue-bright)}
   .copy{margin-top:26px;padding-top:20px;border-top:1px solid rgba(255,255,255,.06);font-size:12.5px;color:#61708A;display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-between}
@@ -287,17 +293,7 @@
 
   @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.82)}}
   @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-13px)}}
-  @keyframes blink{
-    0%,42%,46%,72%,76%,100%{transform:scaleY(1)}
-    44%,74%{transform:scaleY(.06)}
-  }
-  @keyframes look{
-    0%,100%{transform:translate(0,0)}
-    22%{transform:translate(-9px,3px)}
-    48%{transform:translate(7px,-4px)}
-    74%{transform:translate(-4px,-2px)}
-  }
-  @keyframes breathe{0%,100%{opacity:.72}50%{opacity:1}}
+  @keyframes breathe{0%,100%{opacity:.86}50%{opacity:1}}
   @keyframes speak{
     0%,12%{opacity:0;transform:translateX(-50%) translateY(8px)}
     18%,34%{opacity:1;transform:translateX(-50%) translateY(0)}
@@ -338,7 +334,7 @@
 
 <header class="nav">
   <div class="wrap nav-in">
-    <a class="brand" href="./"><span class="dot" aria-hidden="true"></span>NOVA MAX AI</a>
+    <a class="brand" href="./"><img class="brand-icon" src="./nova-max-icon.png" alt="" width="24" height="24" aria-hidden="true">NOVA MAX AI</a>
     <nav class="nav-links" aria-label="주요 메뉴">
       <a href="#features">기능</a>
       <a href="#hardware">하드웨어</a>
@@ -370,38 +366,8 @@
         <div class="device">
           <div class="screen">
             <span class="notch" aria-hidden="true"></span>
-            <svg class="face-svg" viewBox="0 0 320 320" role="img" aria-label="파란 눈으로 깜빡이는 NOVA MAX AI의 얼굴">
-              <defs>
-                <radialGradient id="irisGrad" cx="42%" cy="34%" r="72%">
-                  <stop offset="0%" stop-color="#D9ECFF"/>
-                  <stop offset="26%" stop-color="#6FB1FF"/>
-                  <stop offset="62%" stop-color="#2D74E8"/>
-                  <stop offset="100%" stop-color="#0B2E70"/>
-                </radialGradient>
-                <radialGradient id="haloGrad" cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stop-color="#398BFF" stop-opacity=".5"/>
-                  <stop offset="100%" stop-color="#398BFF" stop-opacity="0"/>
-                </radialGradient>
-                <filter id="softGlow" x="-60%" y="-60%" width="220%" height="220%">
-                  <feGaussianBlur stdDeviation="10" result="b"/>
-                  <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-                </filter>
-              </defs>
-
-              <ellipse cx="160" cy="158" rx="150" ry="150" fill="url(#haloGrad)" class="eye-glow"/>
-
-              <g class="eye-wrap">
-                <ellipse cx="160" cy="158" rx="112" ry="74" fill="#03060C" stroke="#1B3D73" stroke-width="2"/>
-                <g class="iris">
-                  <circle cx="160" cy="158" r="58" fill="url(#irisGrad)" filter="url(#softGlow)"/>
-                  <circle cx="160" cy="158" r="58" fill="none" stroke="#A9D1FF" stroke-opacity=".45" stroke-width="1.5"/>
-                  <circle cx="160" cy="158" r="24" fill="#020509"/>
-                  <circle cx="142" cy="136" r="13" fill="#EAF4FF" opacity=".92"/>
-                  <circle cx="182" cy="180" r="6" fill="#BFDDFF" opacity=".55"/>
-                </g>
-                <ellipse cx="160" cy="158" rx="112" ry="74" fill="none" stroke="#398BFF" stroke-opacity=".55" stroke-width="2.5"/>
-              </g>
-            </svg>
+            <img class="app-icon" src="./nova-max-icon.png" width="512" height="512"
+                 alt="NOVA MAX AI 앱 아이콘 — 검은 화면 위 파란 두 눈">
 
             <span class="bubble">안녕, 나는 노바야.</span>
             <span class="status-row"><span class="live" aria-hidden="true"></span>NOVA ONLINE</span>
@@ -532,7 +498,7 @@
 <footer>
   <div class="wrap">
     <div class="foot">
-      <div class="foot-brand"><span class="dot" aria-hidden="true"></span>NOVA MAX AI</div>
+      <div class="foot-brand"><img class="brand-icon" src="./nova-max-icon.png" alt="" width="20" height="20" aria-hidden="true">NOVA MAX AI</div>
       <div class="foot-links">
         <a href="#features">기능</a>
         <a href="#hardware">하드웨어</a>
