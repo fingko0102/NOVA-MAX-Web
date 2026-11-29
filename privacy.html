@@ -155,15 +155,15 @@
     <span class="tag">Privacy Policy</span>
     <h1>NOVA MAX AI 개인정보처리방침</h1>
     <div class="meta">
-      <span>버전 <b>1.1</b></span>
-      <span>시행일 <b>2026년 11월 28일</b></span>
-      <span>최종 개정 <b>2026년 11월 28일</b></span>
-      <span>대상 앱 <b>NOVA MAX AI (com.novamax.face) v0.6.2</b></span>
+      <span>버전 <b>1.3</b></span>
+      <span>시행일 <b>2026년 11월 29일</b></span>
+      <span>최종 개정 <b>2026년 11월 29일</b></span>
+      <span>대상 앱 <b>NOVA MAX AI (com.novamax.face) v0.7.0</b></span>
     </div>
     <div class="intro">
       NOVA MAX AI(패키지 이름 com.novamax.face, 이하 “앱”)는 기기 안에서 도는 개인용 AI 로봇 앱입니다.
       이 앱은 지훈 님이 직접 만들고 운영하며, <strong>개발자의 별도 서버에 사용자의 대화·일정·위치를 모으는 곳은 없습니다.</strong>
-      이 방침은 앱에 실제로 들어 있는 권한과 기능(버전 0.6.2)을 기준으로, 앱이 어떤 정보를 기기 안에서만 쓰는지, 어떤 정보가 어디로 전송되는지를 실제 동작 그대로 적은 것입니다.
+      이 방침은 앱에 실제로 들어 있는 권한과 기능(버전 0.7.0)을 기준으로, 앱이 어떤 정보를 기기 안에서만 쓰는지, 어떤 정보가 어디로 전송되는지를 실제 동작 그대로 적은 것입니다.
     </div>
   </div>
 </header>
@@ -177,12 +177,13 @@
         <li><a href="#s2">기기 안에서만 처리하는 정보</a></li>
         <li><a href="#s3">외부로 전송되는 정보와 받는 곳</a></li>
         <li><a href="#s4">앱이 쓰는 권한과 쓰임</a></li>
-        <li><a href="#s5">보관 기간과 삭제</a></li>
-        <li><a href="#s6">어린이와 보호자</a></li>
-        <li><a href="#s7">국외 이전</a></li>
-        <li><a href="#s8">문의</a></li>
-        <li><a href="#s9">방침의 변경</a></li>
-        <li><a href="#s10">웹에 공개된 방침</a></li>
+        <li><a href="#s5">폰 직접 조작(접근성)과 연락처</a></li>
+        <li><a href="#s6">보관 기간과 삭제</a></li>
+        <li><a href="#s7">어린이와 보호자</a></li>
+        <li><a href="#s8">국외 이전</a></li>
+        <li><a href="#s9">문의</a></li>
+        <li><a href="#s10">방침의 변경</a></li>
+        <li><a href="#s11">웹에 공개된 방침</a></li>
       </ol>
     </nav>
 
@@ -202,7 +203,7 @@
       <ul>
         <li><strong>대화 기록:</strong> 기기의 Room 데이터베이스에만 저장됩니다. 앱 밖으로 나가지 않으며, 대화 화면의 기록에서 대화를 지우면 함께 지워집니다.</li>
         <li><strong>일정:</strong> 기기 데이터베이스에 저장하고, 캘린더 권한을 허용한 경우에만 기기의 캘린더 앱에 기록합니다.</li>
-        <li><strong>API 키:</strong> 기기의 Android Keystore로 암호화해 보관합니다.</li>
+        <li><strong>API 키·연동 자격증명:</strong> Gemini API 키와 GitHub Personal Access Token, 네이버 메일 아이디·애플리케이션 비밀번호는 기기의 Android Keystore로 암호화해 보관합니다. 화면에는 가린 값만 표시합니다.</li>
         <li><strong>자동 백업:</strong> 꺼 두었습니다(<code>android:allowBackup="false"</code>). 대화·일정·키가 클라우드나 새 기기로 자동 복사되지 않습니다.</li>
         <li><strong>호출어 “헤이 노바”:</strong> Vosk 오프라인 모델로 기기 안에서만 알아듣습니다. 마이크 소리를 서버로 보내지 않습니다.</li>
         <li><strong>브리핑 요약:</strong> 날씨·일정·뉴스를 한 장으로 정리하는 일은 기기 안에서 계산합니다. AI 브리핑을 쓰지 않으면 이 정리는 외부로 나가지 않습니다.</li>
@@ -218,6 +219,9 @@
         <li><strong>NOVA MAX 백엔드(Cloudflare Worker):</strong> 대화는 기본으로 <code>https://nova-max-api.fingko.workers.dev</code>로 보내져 Google Gemini(<code>generativelanguage.googleapis.com</code>)로 중계됩니다. <strong>Gemini 키는 이 서버의 Secret에만 있고 앱 안에는 들어 있지 않습니다.</strong> 설정에서 다른 Backend Endpoint 주소를 직접 넣으면 그 주소로 전송되고, 그 서버의 처리와 보관은 사용자가 고른 서버의 정책을 따릅니다.</li>
         <li><strong>Gemini API(Google):</strong> 위 경로로 전달된 사용자의 메시지와 대화 맥락이 답변을 만들기 위해 Google의 <code>generativelanguage.googleapis.com</code>으로 전송됩니다. AI 브리핑을 켜 두면 도시 이름, 오늘 날씨, 오늘 일정의 제목과 시간, 뉴스 제목이 요약을 위해 함께 전송됩니다. 이 내용의 처리와 보관은 Google의 정책을 따릅니다.</li>
         <li><strong>API 키:</strong> 직접 넣은 키가 있으면 그 키를 우선 쓰고, 없으면 기본 백엔드가 자기 키로 중계합니다. 키는 전송 요청의 인증에만 쓰입니다.</li>
+        <li><strong>채팅 첨부 파일:</strong> 채팅에서 사용자가 직접 고른 사진·PDF·텍스트 파일은 답변을 만들기 위해 위와 같은 경로(Cloudflare 백엔드 → Google Gemini)로 전송됩니다. 사진은 긴 변 1280px JPEG로 줄여 보내고, 텍스트 파일은 앞부분만 보냅니다. 실행·설치·압축 파일은 보낼 수 없으며, 첨부한 파일의 실제 내용은 기기에 저장하지 않고 대화 기록에는 파일 이름·종류·크기만 남깁니다.</li>
+        <li><strong>폰 직접 조작(접근성):</strong> 사용자가 켠 경우에만, 지금 화면의 버튼·글자·위치를 읽어 만든 <strong>화면 요약</strong>이 다음 동작을 고르기 위해 위와 같은 경로(Cloudflare 백엔드 → Google Gemini)로 전송됩니다. 읽은 화면 자체는 기기에 저장하지 않습니다.</li>
+        <li><strong>GitHub 연결 테스트:</strong> Settings › 연동 관리에서 ‘연결 테스트’를 누르면 저장한 토큰을 <code>api.github.com/user</code>로 보내 계정을 확인합니다. 토큰은 기기 밖 다른 곳으로 전송되지 않습니다.</li>
         <li><strong>GitHub 업데이트 확인:</strong> 새 버전이 있는지 확인할 때 <code>api.github.com</code>에서 저장소(<code>fingko0102/NOVA-MAX-Web</code>)의 최신 발매작 정보를 받아 옵니다. 이때 보내는 개인정보는 없으며, 설치된 앱 버전과 발매작 버전을 비교하는 데만 씁니다. 새 버전을 내려받을 때는 <code>github.com</code>·<code>objects.githubusercontent.com</code>에서 APK 파일만 받아 옵니다.</li>
         <li><strong>Open-Meteo:</strong> 현재 위치 날씨를 볼 때 좌표(위도·경도)를 보내고 날씨·미세먼지 값을 받습니다. API 키를 쓰지 않으며, 좌표를 저장하지 않습니다.</li>
         <li><strong>Google News RSS:</strong> 고른 카테고리의 뉴스 목록을 받아 옵니다. 보내는 개인정보는 없습니다.</li>
@@ -262,7 +266,9 @@
             <tr><td data-label="권한">블루투스(주변 기기)<br><span style="font-size:12.5px;color:#8C9DB4">BLUETOOTH_SCAN · BLUETOOTH_CONNECT<br>(Android 11 이하: BLUETOOTH · BLUETOOTH_ADMIN)</span></td><td data-label="사용하는 기능">ESP32 로봇 본체와 Bluetooth Classic(SPP) 연결·제어</td><td data-label="사용 시점">로봇에 연결할 때만. 연결된 동안 0.9초마다 상태 확인(ping)을 보내고, 앱이 꺼지거나 연결이 끊기면 로봇 펌웨어가 1.5초 안에 스스로 정지합니다. 거부해도 로봇 기능만 쓰지 못하고 나머지 화면은 그대로 동작</td></tr>
             <tr><td data-label="권한">위치(정확한 위치·대략적인 위치)<br><span style="font-size:12.5px;color:#8C9DB4">ACCESS_FINE_LOCATION · ACCESS_COARSE_LOCATION</span></td><td data-label="사용하는 기능">지금 있는 곳의 날씨·대기질</td><td data-label="사용 시점">날씨를 요청할 때만. 정확한 위치를 허용하면 동네까지, 대략적인 위치만 허용하면 시 단위로 잡습니다. 거부하면 골라 둔 도시의 날씨를 보여 드립니다</td></tr>
             <tr><td data-label="권한">캘린더 읽기·쓰기<br><span style="font-size:12.5px;color:#8C9DB4">READ_CALENDAR · WRITE_CALENDAR</span></td><td data-label="사용하는 기능">오늘 일정 브리핑, 앱에서 만든 일정을 기기 캘린더에 기록</td><td data-label="사용 시점">브리핑을 열거나 일정을 저장할 때만. 거부하면 앱 안에서 만든 일정만 씁니다</td></tr>
-            <tr><td data-label="권한">다른 앱 위에 표시<br><span style="font-size:12.5px;color:#8C9DB4">SYSTEM_ALERT_WINDOW</span></td><td data-label="사용하는 기능">다른 앱을 보는 중 ‘헤이 노바’로 부르면 음성 화면을 위에 띄움</td><td data-label="사용 시점">호출어로 불렀을 때. 이 권한으로 다른 앱의 화면을 읽거나 누르지 않으며, 접근성 서비스를 쓰지 않습니다</td></tr>
+            <tr><td data-label="권한">연락처<br><span style="font-size:12.5px;color:#8C9DB4">READ_CONTACTS</span></td><td data-label="사용하는 기능">“엄마한테 전화” 같은 말에서 이름·번호 찾기, 연락처에서 전화·문자 화면 열기</td><td data-label="사용 시점">연락처를 묻거나 폰 조작·연락처 화면을 열 때만. 읽은 연락처는 기기에 저장하지 않으며, 거부해도 나머지 기능은 그대로 동작</td></tr>
+            <tr><td data-label="권한">접근성 서비스<br><span style="font-size:12.5px;color:#8C9DB4">BIND_ACCESSIBILITY_SERVICE (사용자가 직접 켬)</span></td><td data-label="사용하는 기능">폰 직접 조작 — 화면 읽기, 보이는 커서로 탭·글자 입력·스크롤</td><td data-label="사용 시점">Settings › 폰 직접 조작에서 직접 켰을 때만. 결제·송금·삭제·비밀번호·전송 화면에서는 누르지 않고 멈춰 확인을 구합니다. 시스템 설정에서 언제든 끌 수 있습니다</td></tr>
+            <tr><td data-label="권한">다른 앱 위에 표시<br><span style="font-size:12.5px;color:#8C9DB4">SYSTEM_ALERT_WINDOW</span></td><td data-label="사용하는 기능">다른 앱을 보는 중 ‘헤이 노바’로 부르면 음성 화면을 위에 띄우고, 폰 직접 조작 중에는 누를 곳의 파란 커서와 진행 바를 표시</td><td data-label="사용 시점">호출어로 불렀을 때, 폰 직접 조작 중일 때. 화면을 읽고 누르는 일은 위 접근성 서비스가 합니다</td></tr>
             <tr><td data-label="권한">포그라운드 서비스(마이크)<br><span style="font-size:12.5px;color:#8C9DB4">FOREGROUND_SERVICE · FOREGROUND_SERVICE_MICROPHONE</span></td><td data-label="사용하는 기능">앱을 닫아도 호출어를 듣고 상태를 표시</td><td data-label="사용 시점">호출어 대기 중(상태 표시줄 알림으로 켜짐을 알림)</td></tr>
             <tr><td data-label="권한">배터리 최적화 제외<br><span style="font-size:12.5px;color:#8C9DB4">REQUEST_IGNORE_BATTERY_OPTIMIZATIONS</span></td><td data-label="사용하는 기능">호출어 서비스가 시스템에 정리되지 않게 유지</td><td data-label="사용 시점">사용자가 허용할 때만</td></tr>
             <tr><td data-label="권한">앱 업데이트 설치<br><span style="font-size:12.5px;color:#8C9DB4">REQUEST_INSTALL_PACKAGES</span></td><td data-label="사용하는 기능">내려받은 새 버전 APK로 설치 화면 열기</td><td data-label="사용 시점">업데이트를 내려받은 뒤 ‘설치’를 눌렀을 때. 실제 설치 여부는 사용자가 시스템 설치 화면에서 정하며, 앱이 사용자 몰래 설치하지 않습니다</td></tr>
@@ -272,13 +278,24 @@
         </table>
       </div>
       <div class="note">
-        앱은 다른 앱의 알림을 읽는 권한(알림 접근)과 접근성 서비스를 <strong>사용하지 않습니다.</strong> 알림은 앱이 직접 띄우는 일정 알림과 호출어 상태 표시뿐입니다.
+        앱은 다른 앱의 알림을 읽는 권한(알림 접근)을 쓰지 않습니다. 알림은 앱이 직접 띄우는 일정 알림과 호출어 상태 표시뿐입니다. 접근성 서비스는 <strong>Settings › 폰 직접 조작에서 사용자가 직접 켰을 때만</strong> 화면 읽기와 제스처에 쓰이며, 끄면 즉시 아무것도 읽거나 누르지 않습니다.
       </div>
       <p>권한은 언제든지 기기 설정의 ‘앱 권한’에서 끌 수 있으며, 허용하지 않은 권한이 필요한 기능만 동작하지 않습니다.</p>
     </section>
 
     <section class="art" id="s5">
-      <h2><span class="num">5.</span> 보관 기간과 삭제</h2>
+      <h2><span class="num">5.</span> 폰 직접 조작(접근성)과 연락처</h2>
+      <p>NOVA가 말로 시킨 일을 폰에서 대신 하는 기능은 <strong>사용자가 접근성 서비스를 직접 켰을 때만</strong> 동작합니다.</p>
+      <ul>
+        <li><strong>동작 범위:</strong> 지금 화면의 버튼·글자·위치를 읽고, 화면에 보이는 파란 커서가 가리키는 곳을 탭·스크롤하거나 입력창에 글자를 넣습니다. 시스템 설정에서 끄면 즉시 멈춥니다.</li>
+        <li><strong>화면 요약 전송:</strong> 다음 동작을 고르기 위해 화면에서 읽은 요소 목록(역할·글자·좌표)이 다른 대화와 같은 경로(NOVA MAX 백엔드 → Google Gemini)로 전송됩니다. 읽은 화면 자체를 기기에 저장하지 않습니다.</li>
+        <li><strong>화면에 보이는 값:</strong> 화면 요약에는 화면에 보이는 글자가 포함될 수 있습니다. 그래서 결제·송금·구매·삭제·초기화·비밀번호·전송·발신 화면에서는 NOVA가 그 버튼을 누르지 않고 멈춰 사용자에게 확인을 구합니다.</li>
+        <li><strong>연락처:</strong> 연락처 권한을 허용한 경우에만 이름·전화번호·이메일을 읽어 “엄마한테 전화” 같은 말에서 사람을 찾습니다. 읽은 연락처는 기기에 저장하지 않고, 필요한 이름·번호만 화면 요약과 함께 AI에 전달될 수 있습니다. 전화·문자는 번호가 채워진 화면까지만 열고, 발신·전송 버튼은 사용자가 직접 누릅니다.</li>
+      </ul>
+    </section>
+
+    <section class="art" id="s6">
+      <h2><span class="num">6.</span> 보관 기간과 삭제</h2>
       <ul>
         <li>대화와 일정은 사용자가 지우거나 앱을 삭제할 때까지 기기에 남습니다.</li>
         <li>앱을 삭제하거나 기기 설정에서 저장 공간을 지우면 기기 안의 대화·일정·키가 함께 지워집니다.</li>
@@ -287,8 +304,8 @@
       <p>대화 기록은 대화 화면의 기록에서 대화를 골라 지울 수 있고, 저장해 둔 API 키는 설정의 ‘저장된 API 키 삭제’로 즉시 지울 수 있습니다(대화 기록은 유지).</p>
     </section>
 
-    <section class="art" id="s6">
-      <h2><span class="num">6.</span> 어린이와 보호자</h2>
+    <section class="art" id="s7">
+      <h2><span class="num">7.</span> 어린이와 보호자</h2>
       <ul>
         <li>이 앱은 보호자의 지도 아래 쓰는 것을 권합니다.</li>
         <li>개발자는 만 14세 미만 아동의 개인정보를 따로 모으지 않으며, 회원 가입도 두지 않았습니다.</li>
@@ -296,8 +313,8 @@
       <p>보호자가 아동의 개인정보가 처리되었다고 판단되는 경우 아래 문의처로 알려 주시면 확인 후 조치하겠습니다.</p>
     </section>
 
-    <section class="art" id="s7">
-      <h2><span class="num">7.</span> 국외 이전</h2>
+    <section class="art" id="s8">
+      <h2><span class="num">8.</span> 국외 이전</h2>
       <p>3항에 적은 외부 서비스의 서버는 국외에 있을 수 있어, 그 처리에 따라 정보가 국외로 이전될 수 있습니다. 이전 시점은 사용자가 그 기능을 실행한 때입니다.</p>
       <div class="tbl-scroll">
         <table>
@@ -318,8 +335,8 @@
       <p>국외 이전을 원하지 않으면 온라인 AI·날씨·뉴스·모델 내려받기를 쓰지 않고, 기기 안에서 만든 일정만으로 앱을 사용할 수 있습니다.</p>
     </section>
 
-    <section class="art" id="s8">
-      <h2><span class="num">8.</span> 문의</h2>
+    <section class="art" id="s9">
+      <h2><span class="num">9.</span> 문의</h2>
       <p>개인정보 처리에 대해 궁금한 점이나 삭제 요청은 아래로 보내 주세요.</p>
       <div class="contact">
         <b>개발자</b> Jihun Jung (NOVA MAX AI)<br>
@@ -328,18 +345,18 @@
       <p>문의를 주시면 확인 후 7일 이내에 답변드립니다.</p>
     </section>
 
-    <section class="art" id="s9">
-      <h2><span class="num">9.</span> 방침의 변경</h2>
+    <section class="art" id="s10">
+      <h2><span class="num">10.</span> 방침의 변경</h2>
       <ul>
         <li>방침이 바뀌면 앱 안에서 알리고, 이 문서의 버전과 시행일을 올립니다.</li>
-        <li>지금 보고 계신 문서는 <strong>버전 1.1 · 시행일 2026년 11월 28일</strong> 입니다.</li>
+        <li>지금 보고 계신 문서는 <strong>버전 1.3 · 시행일 2026년 11월 29일</strong> 입니다.</li>
       </ul>
       <p>같은 내용을 앱 안(설정 → 정보 → 개인정보처리방침)에서도 볼 수 있습니다.</p>
-      <div class="note">이 방침은 2026년 11월 28일부터 적용됩니다. (버전 1.1 · 대상 앱 NOVA MAX AI v0.6.2)</div>
+      <div class="note">이 방침은 2026년 11월 29일부터 적용됩니다. (버전 1.3 · 대상 앱 NOVA MAX AI v0.7.0)</div>
     </section>
 
-    <section class="art" id="s10">
-      <h2><span class="num">10.</span> 웹에 공개된 방침</h2>
+    <section class="art" id="s11">
+      <h2><span class="num">11.</span> 웹에 공개된 방침</h2>
       <ul>
         <li>같은 방침을 웹에도 공개해 두었습니다: <a href="https://fingko0102.github.io/NOVA-MAX-Web/privacy.html">https://fingko0102.github.io/NOVA-MAX-Web/privacy.html</a></li>
         <li>앱이 바뀌어 이 문서가 달라지면 웹 문서도 함께 고칩니다.</li>
