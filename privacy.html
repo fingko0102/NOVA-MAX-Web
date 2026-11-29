@@ -155,15 +155,15 @@
     <span class="tag">Privacy Policy</span>
     <h1>NOVA MAX AI 개인정보처리방침</h1>
     <div class="meta">
-      <span>버전 <b>1.4</b></span>
+      <span>버전 <b>1.5</b></span>
       <span>시행일 <b>2026년 11월 29일</b></span>
       <span>최종 개정 <b>2026년 11월 29일</b></span>
-      <span>대상 앱 <b>NOVA MAX AI (com.novamax.face) v0.7.1</b></span>
+      <span>대상 앱 <b>NOVA MAX AI (com.novamax.face) v0.8.0</b></span>
     </div>
     <div class="intro">
       NOVA MAX AI(패키지 이름 com.novamax.face, 이하 “앱”)는 기기 안에서 도는 개인용 AI 로봇 앱입니다.
       이 앱은 NOVA MAX AI 개발자(@fingko0102)가 직접 만들고 운영하며, <strong>개발자의 별도 서버에 사용자의 대화·일정·위치를 모으는 곳은 없습니다.</strong>
-      이 방침은 앱에 실제로 들어 있는 권한과 기능(버전 0.7.1)을 기준으로, 앱이 어떤 정보를 기기 안에서만 쓰는지, 어떤 정보가 어디로 전송되는지를 실제 동작 그대로 적은 것입니다.
+      이 방침은 앱에 실제로 들어 있는 권한과 기능(버전 0.8.0)을 기준으로, 앱이 어떤 정보를 기기 안에서만 쓰는지, 어떤 정보가 어디로 전송되는지를 실제 동작 그대로 적은 것입니다.
     </div>
   </div>
 </header>
@@ -202,6 +202,7 @@
       <p>아래 정보는 <strong>기기 밖으로 나가지 않습니다.</strong> 앱을 지우거나 저장 공간을 지우면 함께 지워집니다.</p>
       <ul>
         <li><strong>대화 기록:</strong> 기기의 Room 데이터베이스에만 저장됩니다. 앱 밖으로 나가지 않으며, 대화 화면의 기록에서 대화를 지우면 함께 지워집니다.</li>
+        <li><strong>장기 기억:</strong> 대화에서 기억해 달라고 한 내용이나 직접 추가한 기억은 기기의 Room 데이터베이스(<code>memories</code>)에만 저장됩니다. 다음 대화부터 AI가 참고하도록 시스템 프롬프트에 요약으로 들어가며, Settings › 메모리 관리에서 보거나 고치고 지울 수 있습니다.</li>
         <li><strong>일정:</strong> 기기 데이터베이스에 저장하고, 캘린더 권한을 허용한 경우에만 기기의 캘린더 앱에 기록합니다.</li>
         <li><strong>API 키·연동 자격증명:</strong> Gemini API 키와 GitHub Personal Access Token, 네이버 메일 아이디·애플리케이션 비밀번호는 기기의 Android Keystore로 암호화해 보관합니다. 화면에는 가린 값만 표시합니다.</li>
         <li><strong>자동 백업:</strong> 꺼 두었습니다(<code>android:allowBackup="false"</code>). 대화·일정·키가 클라우드나 새 기기로 자동 복사되지 않습니다.</li>
@@ -306,6 +307,7 @@
         <li>Gemini 등 외부로 보낸 내용의 보관 기간은 그 서비스의 정책을 따르며, 이 앱이 따로 보관하지 않습니다.</li>
       </ul>
       <p>대화 기록은 대화 화면의 기록에서 대화를 골라 지울 수 있고, 저장해 둔 API 키는 설정의 ‘저장된 API 키 삭제’로 즉시 지울 수 있습니다(대화 기록은 유지).</p>
+      <p>기억은 Settings › 메모리 관리에서 한 건씩 또는 전부 지울 수 있고, 앱을 삭제하면 기기 안의 대화·기억·일정·키가 함께 지워집니다.</p>
     </section>
 
     <section class="art" id="s7">
@@ -353,10 +355,10 @@
       <h2><span class="num">10.</span> 방침의 변경</h2>
       <ul>
         <li>방침이 바뀌면 앱 안에서 알리고, 이 문서의 버전과 시행일을 올립니다.</li>
-        <li>지금 보고 계신 문서는 <strong>버전 1.4 · 시행일 2026년 11월 29일</strong> 입니다.</li>
+        <li>지금 보고 계신 문서는 <strong>버전 1.5 · 시행일 2026년 11월 29일</strong> 입니다.</li>
       </ul>
       <p>같은 내용을 앱 안(설정 → 정보 → 개인정보처리방침)에서도 볼 수 있습니다.</p>
-      <div class="note">이 방침은 2026년 11월 29일부터 적용됩니다. (버전 1.4 · 대상 앱 NOVA MAX AI v0.7.1)</div>
+      <div class="note">이 방침은 2026년 11월 29일부터 적용됩니다. (버전 1.5 · 대상 앱 NOVA MAX AI v0.8.0)</div>
     </section>
 
     <section class="art" id="s11">
