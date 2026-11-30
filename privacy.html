@@ -155,15 +155,15 @@
     <span class="tag">Privacy Policy</span>
     <h1>NOVA MAX AI 개인정보처리방침</h1>
     <div class="meta">
-      <span>버전 <b>1.6</b></span>
-      <span>시행일 <b>2026년 11월 29일</b></span>
-      <span>최종 개정 <b>2026년 11월 29일</b></span>
-      <span>대상 앱 <b>NOVA MAX AI (com.novamax.face) v0.9.0</b></span>
+      <span>버전 <b>1.7</b></span>
+      <span>시행일 <b>2026년 11월 30일</b></span>
+      <span>최종 개정 <b>2026년 11월 30일</b></span>
+      <span>대상 앱 <b>NOVA MAX AI (com.novamax.face) v1.0.0</b></span>
     </div>
     <div class="intro">
       NOVA MAX AI(패키지 이름 com.novamax.face, 이하 “앱”)는 기기 안에서 도는 개인용 AI 로봇 앱입니다.
       이 앱은 NOVA MAX AI 개발자(@fingko0102)가 직접 만들고 운영하며, <strong>개발자의 별도 서버에 사용자의 대화·일정·위치를 모으는 곳은 없습니다.</strong>
-      이 방침은 앱에 실제로 들어 있는 권한과 기능(버전 0.8.0)을 기준으로, 앱이 어떤 정보를 기기 안에서만 쓰는지, 어떤 정보가 어디로 전송되는지를 실제 동작 그대로 적은 것입니다.
+      이 방침은 앱에 실제로 들어 있는 권한과 기능(버전 1.0.0)을 기준으로, 앱이 어떤 정보를 기기 안에서만 쓰는지, 어떤 정보가 어디로 전송되는지를 실제 동작 그대로 적은 것입니다.
     </div>
   </div>
 </header>
@@ -178,12 +178,15 @@
         <li><a href="#s3">외부로 전송되는 정보와 받는 곳</a></li>
         <li><a href="#s4">앱이 쓰는 권한과 쓰임</a></li>
         <li><a href="#s5">노바 컨트롤(접근성)과 연락처</a></li>
-        <li><a href="#s6">보관 기간과 삭제</a></li>
-        <li><a href="#s7">어린이와 보호자</a></li>
-        <li><a href="#s8">국외 이전</a></li>
-        <li><a href="#s9">문의</a></li>
-        <li><a href="#s10">방침의 변경</a></li>
-        <li><a href="#s11">웹에 공개된 방침</a></li>
+        <li><a href="#s6">카메라와 NOVA VISION</a></li>
+        <li><a href="#s7">타이머 · 루틴 · 위젯</a></li>
+        <li><a href="#s8">NOVA PRO MAX 멤버십과 결제</a></li>
+        <li><a href="#s9">보관 기간과 삭제</a></li>
+        <li><a href="#s10">어린이와 보호자</a></li>
+        <li><a href="#s11">국외 이전</a></li>
+        <li><a href="#s12">문의</a></li>
+        <li><a href="#s13">방침의 변경</a></li>
+        <li><a href="#s14">웹에 공개된 방침</a></li>
       </ol>
     </nav>
 
@@ -265,7 +268,10 @@
           </thead>
           <tbody>
             <tr><td data-label="권한">마이크<br><span style="font-size:12.5px;color:#8C9DB4">RECORD_AUDIO</span></td><td data-label="사용하는 기능">음성 대화, ‘헤이 노바’ 호출어 인식, NOVA FACE 비트 댄스(소리 크기만 계산)</td><td data-label="사용 시점">음성 화면에서 마이크를 눌렀을 때, 호출어를 듣는 동안, 비트 댄스를 켜 둔 동안. 비트 댄스는 녹음 파일을 만들지 않고 소리를 저장·전송하지 않습니다. 거부해도 채팅과 브리핑은 그대로 동작</td></tr>
-            <tr><td data-label="권한">알림<br><span style="font-size:12.5px;color:#8C9DB4">POST_NOTIFICATIONS</span></td><td data-label="사용하는 기능">일정 알림, 호출어 대기 상태 표시</td><td data-label="사용 시점">일정 알림을 예약했거나 호출어가 켜져 있을 때. 다른 앱의 알림을 읽지 않습니다</td></tr>
+            <tr><td data-label="권한">알림<br><span style="font-size:12.5px;color:#8C9DB4">POST_NOTIFICATIONS</span></td><td data-label="사용하는 기능">일정 알림, 타이머 종료 알림, 루틴 알림, 호출어 대기 상태 표시</td><td data-label="사용 시점">일정·타이머·루틴 알림을 예약했거나 호출어가 켜져 있을 때. 다른 앱의 알림을 읽지 않습니다</td></tr>
+            <tr><td data-label="권한">카메라<br><span style="font-size:12.5px;color:#8C9DB4">CAMERA</span></td><td data-label="사용하는 기능">NOVA VISION — 카메라 프리뷰와 사진 촬영</td><td data-label="사용 시점">NOVA VISION 화면에서 ‘카메라 켜기’를 눌렀을 때만. 촬영한 그 사진 한 장만 줄여 AI로 보내고 기기에 저장하지 않습니다. 거부해도 나머지 화면은 그대로 동작</td></tr>
+            <tr><td data-label="권한">정확한 알람<br><span style="font-size:12.5px;color:#8C9DB4">SCHEDULE_EXACT_ALARM</span></td><td data-label="사용하는 기능">타이머가 정한 시각에 정확히 울리도록 예약</td><td data-label="사용 시점">타이머를 시작할 때만. 끄면 몇 분 늦게 울릴 수 있습니다</td></tr>
+            <tr><td data-label="권한">재부팅 알림<br><span style="font-size:12.5px;color:#8C9DB4">RECEIVE_BOOT_COMPLETED</span></td><td data-label="사용하는 기능">기기를 껐다 켜면 사라진 타이머·루틴 알람을 다시 걸기</td><td data-label="사용 시점">재부팅 또는 앱 업데이트 직후 한 번</td></tr>
             <tr><td data-label="권한">블루투스(주변 기기)<br><span style="font-size:12.5px;color:#8C9DB4">BLUETOOTH_SCAN · BLUETOOTH_CONNECT<br>(Android 11 이하: BLUETOOTH · BLUETOOTH_ADMIN)</span></td><td data-label="사용하는 기능">ESP32 로봇 본체와 Bluetooth Classic(SPP) 연결·제어</td><td data-label="사용 시점">로봇에 연결할 때만. 연결된 동안 0.9초마다 상태 확인(ping)을 보내고, 앱이 꺼지거나 연결이 끊기면 로봇 펌웨어가 1.5초 안에 스스로 정지합니다. SF 레이더 스캐너도 이 권한으로 주변 기기의 이름·주소·신호 세기를 화면에 보여 줄 뿐 저장하지 않습니다. 거부해도 로봇 기능만 쓰지 못하고 나머지 화면은 그대로 동작</td></tr>
             <tr><td data-label="권한">위치(정확한 위치·대략적인 위치)<br><span style="font-size:12.5px;color:#8C9DB4">ACCESS_FINE_LOCATION · ACCESS_COARSE_LOCATION</span></td><td data-label="사용하는 기능">지금 있는 곳의 날씨·대기질</td><td data-label="사용 시점">날씨를 요청할 때만. 정확한 위치를 허용하면 동네까지, 대략적인 위치만 허용하면 시 단위로 잡습니다. 거부하면 골라 둔 도시의 날씨를 보여 드립니다</td></tr>
             <tr><td data-label="권한">캘린더 읽기·쓰기<br><span style="font-size:12.5px;color:#8C9DB4">READ_CALENDAR · WRITE_CALENDAR</span></td><td data-label="사용하는 기능">오늘 일정 브리핑, 앱에서 만든 일정을 기기 캘린더에 기록</td><td data-label="사용 시점">브리핑을 열거나 일정을 저장할 때만. 거부하면 앱 안에서 만든 일정만 씁니다</td></tr>
@@ -302,9 +308,44 @@
     </section>
 
     <section class="art" id="s6">
-      <h2><span class="num">6.</span> 보관 기간과 삭제</h2>
+      <h2><span class="num">6.</span> 카메라와 NOVA VISION</h2>
+      <p>NOVA VISION은 사용자가 켠 동안에만 카메라 프리뷰를 보여 주며, 앱이 뒤로 가거나 화면을 닫으면 카메라를 놓습니다.</p>
+      <ul>
+        <li><strong>전송하는 것:</strong> 촬영 버튼을 눌렀을 때 찍힌 사진 <b>한 장</b>만 긴 변 1,280px JPEG로 줄여 대화와 같은 경로(NOVA MAX 백엔드 → Google Gemini)로 보냅니다. 질문 문장도 함께 전송됩니다.</li>
+        <li><strong>남기지 않는 것:</strong> 사진 원본은 기기에 저장하지 않고 대화 기록에도 남기지 않습니다. 촬영하지 않은 영상·소리는 저장하거나 전송하지 않습니다.</li>
+        <li><strong>거부해도 되는 이유:</strong> 카메라 권한을 허용하지 않아도 채팅·브리핑·타이머 등 나머지 기능은 그대로 동작합니다.</li>
+        <li><strong>보관:</strong> 사진의 처리와 보관은 Google의 정책을 따르며, 이 앱은 따로 보관하지 않습니다.</li>
+      </ul>
+    </section>
+
+    <section class="art" id="s7">
+      <h2><span class="num">7.</span> 타이머 · 루틴 · 위젯</h2>
+      <ul>
+        <li><strong>기기 안 저장:</strong> 타이머와 루틴은 기기의 Room 데이터베이스(<code>nova_timers</code>·<code>nova_routines</code>)에만 저장됩니다. 이름·남은 시간·요일·시각을 서버로 보내지 않습니다.</li>
+        <li><strong>알람:</strong> 타이머 종료와 루틴 알림은 기기의 시스템 알람(AlarmManager)으로 울립니다. 알림을 누르면 앱의 해당 화면(타이머·브리핑·대화)이 열립니다.</li>
+        <li><strong>위젯:</strong> 바탕화면 위젯은 기기에 저장된 마지막 상태 한 줄(남은 타이머 또는 다음 루틴)만 보여 주며, 이 값은 기기 안 SharedPreferences에만 남습니다.</li>
+        <li><strong>재부팅:</strong> 기기를 재부팅하면 켜 둔 타이머와 루틴 알람을 다시 겁니다. 이 과정에서도 개인정보가 밖으로 나가지 않습니다.</li>
+        <li><strong>채팅 연동:</strong> 채팅에서 “10분 타이머 맞춰줘”라고 하면 AI를 부르지 않고 기기 안에서 타이머를 만들며, 대화 기록에는 타이머를 시작했다는 안내 한 줄만 남습니다.</li>
+      </ul>
+    </section>
+
+    <section class="art" id="s8">
+      <h2><span class="num">8.</span> NOVA PRO MAX 멤버십과 결제</h2>
+      <ul>
+        <li><strong>결제 경로:</strong> NOVA PRO MAX는 한 번 결제(₩4,900)로 평생 쓰는 멤버십입니다. 결제는 Google Play 결제(일회성 인앱 상품 <code>nova_pro_max_lifetime</code>)로만 이루어지며, 이 앱은 카드 번호·CVC 같은 결제 정보를 받거나 저장하지 않습니다.</li>
+        <li><strong>저장하는 것:</strong> 결제가 끝나면 Google Play가 주는 구매 토큰과 ‘열림’ 상태만 기기 안 DataStore에 저장합니다. 구매 복원도 Play에 남은 구매 내역을 다시 확인하는 방식입니다.</li>
+        <li><strong>배포 경로:</strong> 직접 배포판(direct) APK는 개발자 빌드로 PRO MAX가 처음부터 열려 있고, Play 스토어판(playStore)에서만 결제가 일어납니다.</li>
+        <li><strong>무료 사용량:</strong> 오늘 보낸 메시지 수·첨부 수는 기기 안 DataStore에 날짜와 함께 저장되며 자정에 새로 시작합니다. 이 숫자도 서버로 보내지 않습니다.</li>
+        <li><strong>계정:</strong> 서버에 계정을 만들지 않으므로, 기기를 바꾸면 ‘구매 복원’을 눌러 Play 계정의 구매 내역으로 다시 엽니다.</li>
+      </ul>
+    </section>
+
+    <section class="art" id="s9">
+      <h2><span class="num">9.</span> 보관 기간과 삭제</h2>
       <ul>
         <li>대화와 일정은 사용자가 지우거나 앱을 삭제할 때까지 기기에 남습니다.</li>
+        <li>타이머·루틴 기록과 위젯 상태도 기기에만 남고, 타이머 화면에서 취소·삭제하거나 앱을 삭제하면 함께 지워집니다.</li>
+        <li>NOVA VISION으로 찍은 사진은 기기에 남지 않습니다(줄여서 보낸 뒤 메모리에서 놓습니다).</li>
         <li>앱을 삭제하거나 기기 설정에서 저장 공간을 지우면 기기 안의 대화·일정·키가 함께 지워집니다.</li>
         <li>Gemini 등 외부로 보낸 내용의 보관 기간은 그 서비스의 정책을 따르며, 이 앱이 따로 보관하지 않습니다.</li>
       </ul>
@@ -312,8 +353,8 @@
       <p>기억은 Settings › 메모리 관리에서 한 건씩 또는 전부 지울 수 있고, 앱을 삭제하면 기기 안의 대화·기억·일정·키가 함께 지워집니다.</p>
     </section>
 
-    <section class="art" id="s7">
-      <h2><span class="num">7.</span> 어린이와 보호자</h2>
+    <section class="art" id="s10">
+      <h2><span class="num">10.</span> 어린이와 보호자</h2>
       <ul>
         <li>이 앱은 보호자의 지도 아래 쓰는 것을 권합니다.</li>
         <li>개발자는 만 14세 미만 아동의 개인정보를 따로 모으지 않으며, 회원 가입도 두지 않았습니다.</li>
@@ -321,8 +362,8 @@
       <p>보호자가 아동의 개인정보가 처리되었다고 판단되는 경우 아래 문의처로 알려 주시면 확인 후 조치하겠습니다.</p>
     </section>
 
-    <section class="art" id="s8">
-      <h2><span class="num">8.</span> 국외 이전</h2>
+    <section class="art" id="s11">
+      <h2><span class="num">11.</span> 국외 이전</h2>
       <p>3항에 적은 외부 서비스의 서버는 국외에 있을 수 있어, 그 처리에 따라 정보가 국외로 이전될 수 있습니다. 이전 시점은 사용자가 그 기능을 실행한 때입니다.</p>
       <div class="tbl-scroll">
         <table>
@@ -343,8 +384,8 @@
       <p>국외 이전을 원하지 않으면 온라인 AI·날씨·뉴스·모델 내려받기를 쓰지 않고, 기기 안에서 만든 일정만으로 앱을 사용할 수 있습니다.</p>
     </section>
 
-    <section class="art" id="s9">
-      <h2><span class="num">9.</span> 문의</h2>
+    <section class="art" id="s12">
+      <h2><span class="num">12.</span> 문의</h2>
       <p>개인정보 처리에 대해 궁금한 점이나 삭제 요청은 아래로 보내 주세요.</p>
       <div class="contact">
         <b>개발자</b> Jihun Jung (NOVA MAX AI)<br>
@@ -353,18 +394,18 @@
       <p>문의를 주시면 확인 후 7일 이내에 답변드립니다.</p>
     </section>
 
-    <section class="art" id="s10">
-      <h2><span class="num">10.</span> 방침의 변경</h2>
+    <section class="art" id="s13">
+      <h2><span class="num">13.</span> 방침의 변경</h2>
       <ul>
         <li>방침이 바뀌면 앱 안에서 알리고, 이 문서의 버전과 시행일을 올립니다.</li>
-        <li>지금 보고 계신 문서는 <strong>버전 1.6 · 시행일 2026년 11월 29일</strong> 입니다.</li>
+        <li>지금 보고 계신 문서는 <strong>버전 1.7 · 시행일 2026년 11월 30일</strong> 입니다.</li>
       </ul>
       <p>같은 내용을 앱 안(설정 → 정보 → 개인정보처리방침)에서도 볼 수 있습니다.</p>
-      <div class="note">이 방침은 2026년 11월 29일부터 적용됩니다. (버전 1.6 · 대상 앱 NOVA MAX AI v0.9.0)</div>
+      <div class="note">이 방침은 2026년 11월 30일부터 적용됩니다. (버전 1.7 · 대상 앱 NOVA MAX AI v1.0.0)</div>
     </section>
 
-    <section class="art" id="s11">
-      <h2><span class="num">11.</span> 웹에 공개된 방침</h2>
+    <section class="art" id="s14">
+      <h2><span class="num">14.</span> 웹에 공개된 방침</h2>
       <ul>
         <li>같은 방침을 웹에도 공개해 두었습니다: <a href="https://fingko0102.github.io/NOVA-MAX-Web/privacy.html">https://fingko0102.github.io/NOVA-MAX-Web/privacy.html</a></li>
         <li>앱이 바뀌어 이 문서가 달라지면 웹 문서도 함께 고칩니다.</li>
