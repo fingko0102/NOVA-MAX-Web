@@ -33,7 +33,9 @@
 **NOVA MAX AI의 공식 홈페이지**입니다.
 빌드 도구도, 프레임워크도 없이 `index.html` 한 장(+ `privacy.html` · `terms.html`)으로 동작하는 정적 사이트이고, GitHub Pages로 배포됩니다.
 
-- 🆓 **모든 기능 무료** (v1.1.1): 인앱 결제도, 사용 횟수 제한도 없습니다. 앱은 [최신 릴리스](https://github.com/fingko0102/NOVA-MAX-Web/releases/latest)에서 받을 수 있습니다.
+- 🆓 **모든 기능 무료** (v1.1.2): 인앱 결제도, 사용 횟수 제한도 없습니다. 앱은 [최신 릴리스](https://github.com/fingko0102/NOVA-MAX-Web/releases/latest)에서 받을 수 있습니다.
+- ☁️ **Cloudflare Workers AI** (v1.1.2): 결제 없이 매일 무료 뉴런으로 답하는 AI 경로를 추가했습니다. 코딩·추론은 Cloudflare → OpenRouter → Gemini Thinking 순서로 라우팅하고, 답마다 `☁️ Cloudflare GPT-OSS` 배지로 보여 줍니다.
+- 🎙️ **호출어 정밀화** (v1.1.2): 이제 **‘헤이 노바’에만** 반응합니다. ‘노바’ 단독·‘높았다·대로 봐·해봐’ 같은 일상 단어에는 깨어나지 않고, 부분 결과 안정화 시간도 400ms로 늘렸습니다.
 - 📄 **약관·방침**: [개인정보처리방침](https://fingko0102.github.io/NOVA-MAX-Web/privacy.html) · [이용약관](https://fingko0102.github.io/NOVA-MAX-Web/terms.html) · 삭제 요청은 [저장소 이슈](https://github.com/fingko0102/NOVA-MAX-Web/issues)
 
 - 🖥️ **웹 데모**: 실제 앱 화면을 웹으로 옮겨 표정·대화·브리핑 카드를 직접 만져 볼 수 있습니다. (실제 AI 모델·로봇과 연결되지 않는 시뮬레이션이며, 브리핑 내용은 예시 데이터입니다.)
