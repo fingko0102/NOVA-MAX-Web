@@ -222,7 +222,10 @@
         <li><strong>브리핑 요약:</strong> 날씨·일정·뉴스를 한 장으로 정리하는 일은 기기 안에서 계산합니다. AI 브리핑을 쓰지 않으면 이 정리는 외부로 나가지 않습니다.</li>
         <li><strong>일정 알림:</strong> 기기 안의 알림으로만 표시됩니다.</li>
         <li><strong>업데이트 파일:</strong> 새 버전 APK는 앱의 임시 저장 공간(<code>cacheDir/updates</code>)에만 잠시 두고, 설치 화면에 넘긴 뒤 앱이 지웁니다.</li>
-      </ul>
+              <li><strong>로컬 AI 모델:</strong> MediaPipe LLM Inference로 폰 안에서만 도는 Qwen2.5 모델을 실행합니다. 이때 대화 내용은 기기 밖으로 나가지 않습니다.</li>
+        <li><strong>선제 알림:</strong> WorkManager가 기기 안에서 일정·루틴·타이머를 주기적으로 살펴보고, 챙길 것이 있으면 기기 안 알림으로만 알려 줍니다. 점검 결과를 서버로 보내지 않습니다.</li>
+        <li><strong>통신 라이브러리:</strong> 서버 요청은 OkHttp로 3항에 적은 주소에만 보냅니다. 광고·분석 SDK는 넣지 않았습니다.</li>
+</ul>
     </section>
 
     <section class="art" id="s3">
