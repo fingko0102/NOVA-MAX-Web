@@ -7,7 +7,7 @@
 <meta name="description" content="NOVA MAX AI 공식 홈페이지. 검은 화면 위 파란 두 눈으로 대화하고, 오프라인에서도 작동하는 책상 위의 작은 Physical AI 로봇 NOVA MAX AI를 소개합니다. 표정과 대화를 웹에서 직접 만져 볼 수 있습니다.">
 <meta name="robots" content="index, follow">
 <meta name="googlebot" content="index, follow">
-<meta name="author" content="Jihun Jung">
+<meta name="author" content="@fingko0102">
 <meta name="theme-color" content="#080B12">
 <link rel="canonical" href="https://fingko0102.github.io/NOVA-MAX-Web/">
 <meta property="og:site_name" content="NOVA MAX AI">
@@ -36,7 +36,7 @@
   "inLanguage": "ko-KR",
   "publisher": {
     "@type": "Person",
-    "name": "Jihun Jung",
+    "name": "@fingko0102",
     "url": "https://github.com/fingko0102"
   }
 }
@@ -301,7 +301,7 @@
   .status-row{
     position:absolute;bottom:13px;left:50%;transform:translateX(-50%);
     display:flex;align-items:center;gap:7px;font-size:10.5px;letter-spacing:.18em;
-    color:#5C7699;font-weight:700;text-transform:uppercase;
+    color:#7E97B8;font-weight:700;text-transform:uppercase;
   }
   .status-row .live{width:5px;height:5px;border-radius:50%;background:#398BFF;box-shadow:0 0 8px #398BFF;animation:pulse 2.2s ease-in-out infinite}
 
@@ -380,7 +380,7 @@
   .chat-log::-webkit-scrollbar-thumb{background:rgba(57,139,255,.35);border-radius:999px}
   .chat-empty{
     margin:auto;padding:0 14px;text-align:center;font-size:10.5px;line-height:1.7;
-    color:#5E7391;letter-spacing:-.01em;animation:chatIn .45s ease both;
+    color:#8A9DB6;letter-spacing:-.01em;animation:chatIn .45s ease both;
   }
   .msg{
     max-width:88%;font-size:11.5px;line-height:1.52;padding:7px 11px;
@@ -686,6 +686,20 @@
     .js .reveal{opacity:1;transform:none}
     html{scroll-behavior:auto}
   }
+
+  /* v1.1.1 — 키보드만으로 모든 버튼·링크·탭을 옮겨 다닐 수 있게 포커스를 또렷하게 보여 준다 */
+  a:focus-visible,button:focus-visible,[tabindex]:focus-visible{
+    outline:3px solid #8CC1FF;outline-offset:3px;border-radius:6px;
+  }
+  .btn:focus-visible,.nav-cta:focus-visible,.quick-chip:focus-visible{
+    outline:3px solid #8CC1FF;outline-offset:3px;
+  }
+  /* 색 대비를 높인 보조 글자 — 작은 글씨도 읽기 쉽게 */
+  .demo-note,.copy,.foot-links a{color:#AAB9CC}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    *{animation-duration:.001ms !important;transition-duration:.001ms !important}
+  }
 </style>
 </head>
 <body>
@@ -694,7 +708,7 @@
 
 <header class="nav">
   <div class="wrap nav-in">
-    <a class="brand" href="./"><img class="brand-icon" src="./nova-max-icon.png" alt="" width="24" height="24" aria-hidden="true">NOVA MAX AI</a>
+    <a class="brand" href="./"><img class="brand-icon" src="./nova-max-icon.png" alt="NOVA MAX AI 앱 아이콘" width="24" height="24">NOVA MAX AI</a>
     <nav class="nav-links" aria-label="주요 메뉴">
       <a href="#demo">데모</a>
       <a href="#features">주요 기능</a>
@@ -767,7 +781,7 @@
             <div class="app-chips">
               <span class="mini-chip"><span class="dot" aria-hidden="true"></span>Bluetooth · ESP32 연결됨</span>
               <span class="chip-group">
-                <span class="mini-chip">v1.1.0</span>
+                <span class="mini-chip">v1.1.1</span>
                 <button class="chat-clear" type="button" title="대화 지우기">대화 지우기</button>
               </span>
             </div>
@@ -884,7 +898,7 @@
         <span class="sec-tag">01 · Software &amp; AI</span>
         <h2>클라우드와 기기 안,<br>두 개의 두뇌를 함께 씁니다</h2>
         <p>NOVA MAX AI는 하나의 앱 안에서 두 가지 AI를 오갑니다. 넓은 지식이 필요할 때와 인터넷이 없을 때를 스스로 판단해서, 대화가 끊기지 않습니다.</p>
-        <span class="version-pill">현재 버전 v1.1.0 · 멀티모델 자동 조합 · 선제 알림</span>
+        <span class="version-pill">현재 버전 v1.1.1 · 모든 기능 무료 · 멀티모델 자동 조합</span>
       </div>
 
       <div class="cards">
@@ -931,7 +945,7 @@
           <div class="ico" aria-hidden="true">🔀</div>
           <h3>멀티모델 자동 조합<small>v1.1.0 · 질문에 맞는 AI를 스스로</small></h3>
           <p>"자동 (스마트 조합)"을 고르면 가벼운 대화는 Groq 초고속 모델, 코딩·추론은 OpenRouter의 550B 추론 모델, 깊은 생각은 Gemini Thinking, 사진은 Gemini 비전, 오프라인이면 폰 안 로컬 AI가 답합니다. 답마다 실제로 지나간 길을 배지로 보여 줍니다.</p>
-          <p>Groq·OpenRouter는 Cloudflare 워커 중계로 키 없이도 쓸 수 있고, 중계가 막히면 즉시 Gemini로 답합니다. 무료로도 하루 5회까지 체험할 수 있습니다.</p>
+          <p>Groq·OpenRouter는 Cloudflare 워커 중계로 키 없이도 쓸 수 있고, 중계가 막히면 즉시 Gemini로 답합니다. 사용 횟수 제한 없이 언제든 이 조합을 씁니다.</p>
           <div class="tags"><span class="tag">Groq GPT-OSS</span><span class="tag">OpenRouter Nemotron</span><span class="tag">Gemini Thinking</span><span class="tag">로컬 AI</span></div>
         </article>
 
@@ -968,10 +982,10 @@
 
         <article class="card reveal">
           <div class="ico" aria-hidden="true">✨</div>
-          <h3>NOVA PRO MAX<small>v1.1.0 · ₩4,900 평생 소장</small></h3>
-          <p>한 번 결제로 멀티모델 자동 조합(무제한)·고급 모델(Thinking)·코딩 전용 모드·예약 작업 자동화·노바 커스텀 전체·무제한급 메시지와 첨부를 엽니다. 고급 모델은 답하기 전에 깊이 생각(생각 예산 4,096토큰)한 뒤 답합니다. 무료로도 코어 대화·연동 플러그인·기본 커스텀·장기 메모리 20개·스마트 조합 하루 5회 체험을 그대로 씁니다.</p>
-          <p>직접 배포판(APK)은 개발자 빌드라 PRO MAX가 처음부터 열려 있습니다.</p>
-          <div class="tags"><span class="tag">평생 소장</span><span class="tag">구매 복원</span><span class="tag">Play 일회성 결제</span></div>
+          <h3>모든 기능 무료<small>v1.1.1 · 결제도, 사용 한도도 없음</small></h3>
+          <p>멀티모델 자동 조합·고급 모델(Thinking)·코딩 전용 모드·예약 작업 자동화·노바 커스텀 6종·4종·타이머·루틴·장기 기억·위젯을 처음부터 제한 없이 씁니다. 인앱 결제 상품도, 결제 권한도 없습니다.</p>
+          <p>고급 모델은 답하기 전에 깊이 생각(생각 예산 4,096토큰)한 뒤 답합니다. 대화 횟수·첨부 수·기억 개수를 세지 않으므로 사용량 기록도 남기지 않습니다.</p>
+          <div class="tags"><span class="tag">결제 없음</span><span class="tag">사용 한도 없음</span><span class="tag">APK · Play 모두 무료</span></div>
         </article>
       </div>
     </div>
@@ -1055,7 +1069,7 @@
         <span class="sec-tag">03 · Status</span>
         <h2>지금 어디까지 왔나요</h2>
         <p>PHASE 01부터 순서대로 하나씩 만들어 왔습니다. 지금은 PHASE 04까지 구현을 마치고, PHASE 05를 준비하고 있어요.</p>
-        <span class="version-pill">앱 v1.1.0 · PHASE 08까지</span>
+        <span class="version-pill">앱 v1.1.1 · PHASE 09까지</span>
       </div>
 
       <ol class="phases reveal">
@@ -1097,14 +1111,20 @@
         </li>
         <li class="phase">
           <span class="ph-n">PHASE 07</span>
-          <b>NOVA VISION · 타이머 · 위젯 · PRO MAX</b>
-          <small>카메라 인식 · 요일 루틴 · 바탕화면 위젯 · 평생 멤버십 (v1.0.1)</small>
+          <b>NOVA VISION · 타이머 · 위젯</b>
+          <small>카메라 인식 · 요일 루틴 · 바탕화면 위젯 (v1.0.1)</small>
           <span class="ph-badge">완료</span>
         </li>
-        <li class="phase is-latest">
+        <li class="phase is-done">
           <span class="ph-n">PHASE 08</span>
           <b>멀티모델 자동 조합 · 선제 알림 · 기억 이어가기</b>
           <small>Groq · OpenRouter · Gemini Thinking 라우팅 · 백그라운드 스마트 체크 · 지난 대화 연결 (v1.1.0)</small>
+          <span class="ph-badge">완료</span>
+        </li>
+        <li class="phase is-latest">
+          <span class="ph-n">PHASE 09</span>
+          <b>순수 무료판 · 이용약관 · 접근성</b>
+          <small>모든 기능 무료 해제 · 인앱 결제 제거 · 이용약관·데이터 삭제 안내 · 웹 접근성 개선 (v1.1.1)</small>
           <span class="ph-badge">최신</span>
         </li>
       </ol>
@@ -1121,7 +1141,7 @@
             <li><b>NOVA VISION</b><span>카메라 프리뷰 · 촬영 → Gemini 멀티모달 분석 · TTS 읽기 (v1.0.0)</span></li>
             <li><b>노바 타이머 · 루틴</b><span>빠른 타이머 · 요일·시각 반복 알람 · 채팅 연동 · 재부팅 복원 (v1.0.0)</span></li>
             <li><b>바탕화면 위젯</b><span>남은 타이머·다음 루틴 한 줄 · 얼굴/음성 바로 열기 (v1.0.0)</span></li>
-            <li><b>NOVA PRO MAX</b><span>고급 모델(Thinking) · 코딩 모드 · 루틴 자동화 · 커스텀 전체 · 무제한급 한도 (v1.0.1)</span></li>
+            <li><b>모든 기능 무료</b><span>고급 모델(Thinking) · 코딩 모드 · 루틴 · 커스텀 전체 · 사용 한도 없음 (v1.1.1)</span></li>
             <li><b>멀티모델 자동 조합</b><span>Groq · OpenRouter · Gemini Thinking · 비전 · 로컬 AI 스마트 라우팅과 배지 (v1.1.0)</span></li>
             <li><b>먼저 챙겨 주는 알림</b><span>백그라운드에서 일정·루틴·타이머·최근 약속을 살펴 먼저 알림 (v1.1.0)</span></li>
             <li><b>기억 이어가기</b><span>새 대화에 지난 대화 맥락을 자연스럽게 연결 (v1.1.0)</span></li>
@@ -1158,21 +1178,24 @@
 <footer>
   <div class="wrap">
     <div class="foot">
-      <div class="foot-brand"><img class="brand-icon" src="./nova-max-icon.png" alt="" width="20" height="20" aria-hidden="true">NOVA MAX AI</div>
+      <div class="foot-brand"><img class="brand-icon" src="./nova-max-icon.png" alt="NOVA MAX AI 앱 아이콘" width="20" height="20">NOVA MAX AI</div>
       <div class="foot-links">
         <a href="#demo">데모</a>
         <a href="#features">주요 기능</a>
         <a href="#hardware">하드웨어</a>
         <a href="#progress">진행 현황</a>
         <a href="https://github.com/fingko0102/NOVA-MAX-Web" target="_blank" rel="noopener">GitHub 저장소</a>
-        <a href="mailto:yejihun10@gmail.com">문의</a>
+        <a href="./privacy.html">개인정보처리방침</a>
+        <a href="./terms.html">이용약관</a>
+        <a href="https://github.com/fingko0102/NOVA-MAX-Web/issues" target="_blank" rel="noopener">문의 · 삭제 요청</a>
       </div>
     </div>
     <div class="copy">
-      <span>© NOVA MAX AI · Built by Jihun Jung</span>
+      <span>© NOVA MAX AI · Built by <a href="https://github.com/fingko0102" target="_blank" rel="noopener">@fingko0102</a></span>
       <span class="copy-links">
-        <a href="mailto:yejihun10@gmail.com">yejihun10@gmail.com</a>
+        <a href="https://github.com/fingko0102/NOVA-MAX-Web/issues" target="_blank" rel="noopener">문의 · 삭제 요청</a>
         <a class="privacy-link" href="./privacy.html">개인정보처리방침</a>
+        <a class="privacy-link" href="./terms.html">이용약관</a>
       </span>
     </div>
   </div>

@@ -31,7 +31,10 @@
 ## 📌 이 저장소는
 
 **NOVA MAX AI의 공식 홈페이지**입니다.
-빌드 도구도, 프레임워크도 없이 `index.html` 한 장(+ `privacy.html`)으로 동작하는 정적 사이트이고, GitHub Pages로 배포됩니다.
+빌드 도구도, 프레임워크도 없이 `index.html` 한 장(+ `privacy.html` · `terms.html`)으로 동작하는 정적 사이트이고, GitHub Pages로 배포됩니다.
+
+- 🆓 **모든 기능 무료** (v1.1.1): 인앱 결제도, 사용 횟수 제한도 없습니다. 앱은 [최신 릴리스](https://github.com/fingko0102/NOVA-MAX-Web/releases/latest)에서 받을 수 있습니다.
+- 📄 **약관·방침**: [개인정보처리방침](https://fingko0102.github.io/NOVA-MAX-Web/privacy.html) · [이용약관](https://fingko0102.github.io/NOVA-MAX-Web/terms.html) · 삭제 요청은 [저장소 이슈](https://github.com/fingko0102/NOVA-MAX-Web/issues)
 
 - 🖥️ **웹 데모**: 실제 앱 화면을 웹으로 옮겨 표정·대화·브리핑 카드를 직접 만져 볼 수 있습니다. (실제 AI 모델·로봇과 연결되지 않는 시뮬레이션이며, 브리핑 내용은 예시 데이터입니다.)
 - 📱 **앱 본체**: 얼굴·AI·음성·로봇 제어를 담당하는 Android 앱(Kotlin · Jetpack Compose)은 이 저장소와 별도로 개발 중입니다.

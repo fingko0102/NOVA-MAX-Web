@@ -6,7 +6,7 @@
 <title>개인정보처리방침 — NOVA MAX AI</title>
 <meta name="description" content="NOVA MAX AI 앱의 개인정보처리방침. 수집·처리하는 정보, 기기 권한, 외부 AI API 이용, 보관 및 파기, 국외 이전, 문의처를 안내합니다.">
 <meta name="robots" content="index, follow">
-<meta name="author" content="Jihun Jung">
+<meta name="author" content="@fingko0102">
 <meta name="theme-color" content="#080B12">
 <link rel="canonical" href="https://fingko0102.github.io/NOVA-MAX-Web/privacy.html">
 <meta property="og:title" content="개인정보처리방침 — NOVA MAX AI">
@@ -138,6 +138,12 @@
       font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#7A8AA1;
     }
   }
+
+  a:focus-visible,button:focus-visible,[tabindex]:focus-visible{
+    outline:3px solid #8CC1FF;outline-offset:3px;border-radius:6px;
+  }
+  .foot{color:#93A3BA}
+  .meta{color:#8C9DB4}
 </style>
 </head>
 <body>
@@ -145,7 +151,7 @@
 
 <header class="nav">
   <div class="wrap nav-in">
-    <a class="brand" href="./"><img class="brand-icon" src="./nova-max-icon.png" alt="" width="22" height="22" aria-hidden="true">NOVA MAX AI</a>
+    <a class="brand" href="./"><img class="brand-icon" src="./nova-max-icon.png" alt="NOVA MAX AI 앱 아이콘" width="22" height="22">NOVA MAX AI</a>
     <a class="back" href="./">← 홈으로</a>
   </div>
 </header>
@@ -155,15 +161,15 @@
     <span class="tag">Privacy Policy</span>
     <h1>NOVA MAX AI 개인정보처리방침</h1>
     <div class="meta">
-      <span>버전 <b>1.7</b></span>
-      <span>시행일 <b>2026년 11월 30일</b></span>
-      <span>최종 개정 <b>2026년 11월 30일</b></span>
-      <span>대상 앱 <b>NOVA MAX AI (com.novamax.face) v1.0.0</b></span>
+      <span>버전 <b>1.8</b></span>
+      <span>시행일 <b>2026년 12월 1일</b></span>
+      <span>최종 개정 <b>2026년 12월 1일</b></span>
+      <span>대상 앱 <b>NOVA MAX AI (com.novamax.face) v1.1.1</b></span>
     </div>
     <div class="intro">
       NOVA MAX AI(패키지 이름 com.novamax.face, 이하 “앱”)는 기기 안에서 도는 개인용 AI 로봇 앱입니다.
       이 앱은 NOVA MAX AI 개발자(@fingko0102)가 직접 만들고 운영하며, <strong>개발자의 별도 서버에 사용자의 대화·일정·위치를 모으는 곳은 없습니다.</strong>
-      이 방침은 앱에 실제로 들어 있는 권한과 기능(버전 1.0.0)을 기준으로, 앱이 어떤 정보를 기기 안에서만 쓰는지, 어떤 정보가 어디로 전송되는지를 실제 동작 그대로 적은 것입니다.
+      이 방침은 앱에 실제로 들어 있는 권한과 기능(버전 1.1.1)을 기준으로, 앱이 어떤 정보를 기기 안에서만 쓰는지, 어떤 정보가 어디로 전송되는지를 실제 동작 그대로 적은 것입니다.
     </div>
   </div>
 </header>
@@ -180,13 +186,14 @@
         <li><a href="#s5">노바 컨트롤(접근성)과 연락처</a></li>
         <li><a href="#s6">카메라와 NOVA VISION</a></li>
         <li><a href="#s7">타이머 · 루틴 · 위젯</a></li>
-        <li><a href="#s8">NOVA PRO MAX 멤버십과 결제</a></li>
+        <li><a href="#s8">모든 기능 무료</a></li>
         <li><a href="#s9">보관 기간과 삭제</a></li>
         <li><a href="#s10">어린이와 보호자</a></li>
         <li><a href="#s11">국외 이전</a></li>
-        <li><a href="#s12">문의</a></li>
-        <li><a href="#s13">방침의 변경</a></li>
-        <li><a href="#s14">웹에 공개된 방침</a></li>
+        <li><a href="#s12">데이터 삭제 요청 방법</a></li>
+        <li><a href="#s13">문의</a></li>
+        <li><a href="#s14">방침의 변경</a></li>
+        <li><a href="#s15">웹에 공개된 방침</a></li>
       </ol>
     </nav>
 
@@ -330,13 +337,12 @@
     </section>
 
     <section class="art" id="s8">
-      <h2><span class="num">8.</span> NOVA PRO MAX 멤버십과 결제</h2>
+      <h2><span class="num">8.</span> 모든 기능 무료</h2>
       <ul>
-        <li><strong>결제 경로:</strong> NOVA PRO MAX는 한 번 결제(₩4,900)로 평생 쓰는 멤버십입니다. 결제는 Google Play 결제(일회성 인앱 상품 <code>nova_pro_max_lifetime</code>)로만 이루어지며, 이 앱은 카드 번호·CVC 같은 결제 정보를 받거나 저장하지 않습니다.</li>
-        <li><strong>저장하는 것:</strong> 결제가 끝나면 Google Play가 주는 구매 토큰과 ‘열림’ 상태만 기기 안 DataStore에 저장합니다. 구매 복원도 Play에 남은 구매 내역을 다시 확인하는 방식입니다.</li>
-        <li><strong>배포 경로:</strong> 직접 배포판(direct) APK는 개발자 빌드로 PRO MAX가 처음부터 열려 있고, Play 스토어판(playStore)에서만 결제가 일어납니다.</li>
-        <li><strong>무료 사용량:</strong> 오늘 보낸 메시지 수·첨부 수는 기기 안 DataStore에 날짜와 함께 저장되며 자정에 새로 시작합니다. 이 숫자도 서버로 보내지 않습니다.</li>
-        <li><strong>계정:</strong> 서버에 계정을 만들지 않으므로, 기기를 바꾸면 ‘구매 복원’을 눌러 Play 계정의 구매 내역으로 다시 엽니다.</li>
+        <li><strong>결제 없음:</strong> 이 앱은 어떤 기능도 결제·구독으로 팔지 않습니다. 인앱 결제 상품도, 결제 권한(<code>com.android.vending.BILLING</code>)도, 구매 정보도 없습니다.</li>
+        <li><strong>전부 열려 있음:</strong> 멀티모델 자동 조합, 고급 모델(Thinking), 코딩 모드, 노바 커스텀 눈 색 6종·말투 4종, 타이머·루틴, 장기 기억, 위젯을 처음부터 제한 없이 씁니다.</li>
+        <li><strong>사용량 기록 없음:</strong> 대화 횟수·첨부 수·기억 개수를 세는 사용량 기록을 만들지 않으므로, 그 숫자도 저장하거나 보내지 않습니다.</li>
+        <li><strong>배포 경로:</strong> 직접 배포판(direct)과 Play 스토어판(playStore)의 차이는 폰 조작(접근성)과 원격 업데이트뿐이며, 둘 다 무료입니다.</li>
       </ul>
     </section>
 
@@ -351,6 +357,7 @@
       </ul>
       <p>대화 기록은 대화 화면의 기록에서 대화를 골라 지울 수 있고, 저장해 둔 API 키는 설정의 ‘저장된 API 키 삭제’로 즉시 지울 수 있습니다(대화 기록은 유지).</p>
       <p>기억은 Settings › 메모리 관리에서 한 건씩 또는 전부 지울 수 있고, 앱을 삭제하면 기기 안의 대화·기억·일정·키가 함께 지워집니다.</p>
+      <p>설정 › 정보 › 데이터 삭제 안내의 ‘저장된 데이터 모두 지우기’를 누르면 대화 기록·장기 기억·일정·타이머·루틴이 한 번에 지워집니다.</p>
     </section>
 
     <section class="art" id="s10">
@@ -385,27 +392,38 @@
     </section>
 
     <section class="art" id="s12">
-      <h2><span class="num">12.</span> 문의</h2>
-      <p>개인정보 처리에 대해 궁금한 점이나 삭제 요청은 아래로 보내 주세요.</p>
-      <div class="contact">
-        <b>개발자</b> Jihun Jung (NOVA MAX AI)<br>
-        <b>이메일</b> <a href="mailto:yejihun10@gmail.com">yejihun10@gmail.com</a>
-      </div>
-      <p>문의를 주시면 확인 후 7일 이내에 답변드립니다.</p>
+      <h2><span class="num">12.</span> 데이터 삭제 요청 방법</h2>
+      <ul>
+        <li><strong>앱 안에서 직접 지우기:</strong> 설정 › 정보 › 데이터 삭제 안내에서 ‘저장된 데이터 모두 지우기’를 누르면 대화 기록·장기 기억·일정·타이머·루틴이 한 번에 지워집니다. 대화는 대화 기록에서 한 건씩, 기억은 설정 › 메모리 관리에서 한 건씩 지울 수도 있습니다.</li>
+        <li><strong>앱을 지우면:</strong> 기기 안의 데이터도 함께 사라집니다. 이 앱은 서버에 사용자의 대화·일정·기억을 쌓아 두지 않으므로, 기기 안에서 지우는 것으로 삭제가 끝납니다.</li>
+        <li><strong>저장소를 통한 요청:</strong> 위 방법으로 지우기 어렵다면 <a href="https://github.com/fingko0102/NOVA-MAX-Web/issues" target="_blank" rel="noopener">저장소 이슈</a>에 삭제를 요청하는 글을 남겨 주세요. 개발자가 확인한 뒤 안내합니다.</li>
+        <li><strong>적어 주실 내용:</strong> 앱 이름(NOVA MAX AI)과 지우려는 내용만 적으면 됩니다. 개인 이메일·전화번호처럼 필요하지 않은 개인정보는 적지 않아도 됩니다.</li>
+      </ul>
     </section>
 
     <section class="art" id="s13">
-      <h2><span class="num">13.</span> 방침의 변경</h2>
-      <ul>
-        <li>방침이 바뀌면 앱 안에서 알리고, 이 문서의 버전과 시행일을 올립니다.</li>
-        <li>지금 보고 계신 문서는 <strong>버전 1.7 · 시행일 2026년 11월 30일</strong> 입니다.</li>
-      </ul>
-      <p>같은 내용을 앱 안(설정 → 정보 → 개인정보처리방침)에서도 볼 수 있습니다.</p>
-      <div class="note">이 방침은 2026년 11월 30일부터 적용됩니다. (버전 1.7 · 대상 앱 NOVA MAX AI v1.0.0)</div>
+      <h2><span class="num">13.</span> 문의</h2>
+      <p>개인정보 처리에 대해 궁금한 점이나 삭제 요청은 아래 창구로 보내 주세요. 개인 이메일 대신 저장소 이슈로 받습니다.</p>
+      <div class="contact">
+        <b>운영자</b> @fingko0102 (NOVA MAX AI)<br>
+        <b>문의 · 삭제 요청</b> <a href="https://github.com/fingko0102/NOVA-MAX-Web/issues" target="_blank" rel="noopener">https://github.com/fingko0102/NOVA-MAX-Web/issues</a><br>
+        <b>공개 페이지</b> <a href="https://fingko0102.github.io/NOVA-MAX-Web/" target="_blank" rel="noopener">https://fingko0102.github.io/NOVA-MAX-Web/</a>
+      </div>
+      <p>이슈를 남기시면 확인 후 7일 이내에 답변드립니다.</p>
     </section>
 
     <section class="art" id="s14">
-      <h2><span class="num">14.</span> 웹에 공개된 방침</h2>
+      <h2><span class="num">14.</span> 방침의 변경</h2>
+      <ul>
+        <li>방침이 바뀌면 앱 안에서 알리고, 이 문서의 버전과 시행일을 올립니다.</li>
+        <li>지금 보고 계신 문서는 <strong>버전 1.8 · 시행일 2026년 12월 1일</strong> 입니다.</li>
+      </ul>
+      <p>같은 내용을 앱 안(설정 → 정보 → 개인정보처리방침)에서도 볼 수 있습니다.</p>
+      <div class="note">이 방침은 2026년 12월 1일부터 적용됩니다. (버전 1.8 · 대상 앱 NOVA MAX AI v1.1.1)</div>
+    </section>
+
+    <section class="art" id="s15">
+      <h2><span class="num">15.</span> 웹에 공개된 방침</h2>
       <ul>
         <li>같은 방침을 웹에도 공개해 두었습니다: <a href="https://fingko0102.github.io/NOVA-MAX-Web/privacy.html">https://fingko0102.github.io/NOVA-MAX-Web/privacy.html</a></li>
         <li>앱이 바뀌어 이 문서가 달라지면 웹 문서도 함께 고칩니다.</li>
@@ -416,8 +434,8 @@
 
 <footer>
   <div class="wrap foot">
-    <span>© NOVA MAX AI · Built by Jihun Jung</span>
-    <span><a href="./">홈으로</a> · <a href="mailto:yejihun10@gmail.com">yejihun10@gmail.com</a></span>
+    <span>© NOVA MAX AI · Built by <a href="https://github.com/fingko0102" target="_blank" rel="noopener">@fingko0102</a></span>
+    <span><a href="./">홈으로</a> · <a href="./terms.html">이용약관</a> · <a href="https://github.com/fingko0102/NOVA-MAX-Web/issues" target="_blank" rel="noopener">문의 · 삭제 요청</a></span>
   </div>
 </footer>
 </body>
