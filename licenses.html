@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>오픈소스 고지 — NOVA MAX AI</title>
+<meta name="description" content="NOVA MAX AI 앱과 웹사이트가 쓰는 오픈소스 라이브러리·폰트·이미지의 라이선스 고지.">
+<meta name="robots" content="index, follow">
+<meta name="author" content="@fingko0102">
+<meta name="theme-color" content="#080B12">
+<link rel="canonical" href="https://fingko0102.github.io/NOVA-MAX-Web/licenses.html">
+<meta property="og:title" content="개인정보처리방침 — NOVA MAX AI">
+<meta property="og:description" content="NOVA MAX AI 앱이 어떤 정보를 어떻게 다루는지 안내합니다.">
+<meta property="og:url" content="https://fingko0102.github.io/NOVA-MAX-Web/privacy.html">
+<meta property="og:type" content="article">
+<link rel="icon" type="image/png" href="./nova-max-icon.png">
+<link rel="apple-touch-icon" href="./nova-max-icon.png">
+<style>
+  :root{
+    --bg:#080B12;
+    --card:rgba(16,23,36,.8);
+    --line:rgba(255,255,255,.08);
+    --blue:#398BFF;
+    --blue-bright:#6FB1FF;
+    --text:#E9F0FA;
+    --muted:#93A3BA;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+  body{
+    background:var(--bg);color:var(--text);
+    font-family:"Pretendard","Noto Sans KR",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Malgun Gothic",sans-serif;
+    line-height:1.78;letter-spacing:-.01em;
+    overflow-x:hidden;
+  }
+  a{color:var(--blue-bright);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .glow-bg{position:fixed;inset:0;pointer-events:none;z-index:0}
+  .glow-bg::before{
+    content:"";position:absolute;width:600px;height:600px;top:-280px;left:-150px;border-radius:50%;
+    background:radial-gradient(circle,rgba(57,139,255,.3),transparent 68%);filter:blur(100px);
+  }
+  .nav{
+    position:sticky;top:0;z-index:50;
+    background:rgba(8,11,18,.76);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line);
+  }
+  .wrap{width:100%;max-width:860px;margin:0 auto;padding:0 22px}
+  .nav-in{display:flex;align-items:center;justify-content:space-between;height:62px;gap:14px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:14px;letter-spacing:.14em;color:var(--text)}
+  .brand:hover{text-decoration:none}
+  .brand .brand-icon{
+    width:22px;height:22px;border-radius:6px;flex:0 0 auto;
+    box-shadow:0 0 0 1px rgba(57,139,255,.3),0 0 14px rgba(57,139,255,.45);
+  }
+  .back{font-size:13px;color:var(--muted);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:8px 14px}
+  .back:hover{text-decoration:none;color:var(--text);border-color:rgba(57,139,255,.55);background:rgba(57,139,255,.1)}
+
+  header.doc{position:relative;z-index:1;padding:56px 0 10px}
+  .tag{font-size:11.5px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--blue)}
+  h1{margin-top:14px;font-size:clamp(27px,4.4vw,40px);line-height:1.28;font-weight:800;letter-spacing:-.035em}
+  .meta{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px 20px;font-size:13px;color:#7D8CA3}
+  .meta b{color:#A9B8CC;font-weight:600}
+  .intro{
+    margin-top:26px;padding:18px 20px;border-left:2px solid rgba(57,139,255,.6);
+    background:rgba(57,139,255,.07);border-radius:0 12px 12px 0;font-size:14.5px;color:#B7C7DC;
+  }
+
+  main{position:relative;z-index:1;padding:14px 0 40px}
+  .toc{
+    margin:28px 0 8px;padding:20px 22px;border:1px solid var(--line);border-radius:16px;background:var(--card);
+  }
+  .toc h2{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--blue);font-weight:800}
+  .toc ol{margin:12px 0 0 18px;font-size:14px;color:#A8B8CD}
+  .toc li{margin-top:6px}
+  .toc a{color:#A8B8CD}
+  .toc a:hover{color:var(--blue-bright)}
+
+  section.art{margin-top:38px;scroll-margin-top:80px}
+  section.art > h2{
+    font-size:clamp(18px,2.4vw,21px);font-weight:800;letter-spacing:-.02em;
+    padding-bottom:10px;border-bottom:1px solid var(--line);
+  }
+  section.art > h2 .num{color:var(--blue);margin-right:8px}
+  section.art h3{margin-top:22px;font-size:15.5px;font-weight:700;color:#D3E2F5}
+  section.art p{margin-top:12px;font-size:14.5px;color:#B3C2D6}
+  section.art ul{margin:12px 0 0 20px;font-size:14.5px;color:#B3C2D6}
+  section.art li{margin-top:7px}
+  strong{color:#E9F0FA;font-weight:650}
+
+  table{
+    width:100%;border-collapse:collapse;margin-top:16px;font-size:13.5px;
+    border:1px solid var(--line);border-radius:12px;overflow:hidden;
+  }
+  th,td{padding:11px 13px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line);color:#B3C2D6}
+  th{background:rgba(57,139,255,.1);color:#D6E7FF;font-weight:700;font-size:12.5px;letter-spacing:.02em}
+  tr:last-child td{border-bottom:none}
+  code{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:12.5px;color:#C7DBF4;background:rgba(255,255,255,.05);
+    border:1px solid rgba(255,255,255,.07);border-radius:5px;padding:1px 5px;
+  }
+  .tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+  .note{
+    margin-top:16px;padding:14px 16px;border:1px solid rgba(57,139,255,.26);border-radius:12px;
+    background:rgba(57,139,255,.07);font-size:13.5px;color:#C0D3EA;
+  }
+  .contact{
+    margin-top:16px;padding:20px 22px;border:1px solid var(--line);border-radius:16px;background:var(--card);
+    font-size:14.5px;color:#B3C2D6;
+  }
+  .contact b{color:#E9F0FA}
+
+  footer{position:relative;z-index:1;border-top:1px solid var(--line);margin-top:26px;padding:26px 0 40px;background:rgba(6,9,15,.5)}
+  .foot{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;font-size:13px;color:#6E7D93}
+  .foot a{color:#8FA5C4}
+
+  @media (max-width:560px){
+    .wrap{padding:0 18px}
+    header.doc{padding-top:40px}
+    table{font-size:12.5px}
+    th,td{padding:9px 10px}
+  }
+
+  /* ── 좁은 화면: 표를 세로 카드로 ── */
+  @media (max-width:620px){
+    .tbl-scroll{overflow-x:visible}
+    table{display:block;border:0;border-radius:0;overflow:visible;margin-top:10px}
+    thead{display:none}
+    tbody{display:block}
+    tr{display:block;margin-top:10px;padding:13px 15px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.025)}
+    td{display:block;border:0;padding:3px 0;font-size:13px}
+    td+td{margin-top:9px}
+    td::before{
+      content:attr(data-label);display:block;margin-bottom:3px;
+      font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#7A8AA1;
+    }
+  }
+
+  a:focus-visible,button:focus-visible,[tabindex]:focus-visible{
+    outline:3px solid #8CC1FF;outline-offset:3px;border-radius:6px;
+  }
+  .foot{color:#93A3BA}
+  .meta{color:#8C9DB4}
+</style>
+</head>
+<body>
+<div class="glow-bg" aria-hidden="true"></div>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="./"><img class="brand-icon" src="./nova-max-icon.png" alt="NOVA MAX AI 앱 아이콘" width="22" height="22">NOVA MAX AI</a>
+    <a class="back" href="./">← 홈으로</a>
+  </div>
+</header>
+
+<header class="doc">
+  <div class="wrap">
+    <span class="tag">Open Source Notices</span>
+    <h1>오픈소스 고지</h1>
+    <div class="meta">
+      <span>버전 <b>1.0</b></span>
+      <span>기준 앱 <b>NOVA MAX AI v1.1.1</b></span>
+      <span>정리일 <b>2026년 12월 1일</b></span>
+    </div>
+    <div class="intro">
+      NOVA MAX AI 앱과 이 웹사이트가 쓰는 오픈소스 라이브러리, 폰트, 이미지의 라이선스를 적은 문서입니다.
+      모든 항목은 상업적 이용이 가능한 무료 오픈소스이거나 개발자가 직접 만든 것입니다.
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <section class="art" id="l1">
+      <h2><span class="num">1.</span> 라이브러리와 자원</h2>
+      <div class="tbl-scroll">
+        <table>
+          <thead>
+            <tr><th>이름</th><th>라이선스</th><th>쓰는 곳</th></tr>
+          </thead>
+          <tbody>
+            <tr><td data-label="이름">AndroidX · Jetpack Compose · Navigation</td><td data-label="라이선스">Apache-2.0</td><td data-label="쓰는 곳">화면 UI, 상태 관리, 화면 이동</td></tr>
+            <tr><td data-label="이름">Room</td><td data-label="라이선스">Apache-2.0</td><td data-label="쓰는 곳">대화·기억·일정·타이머를 기기 안 SQLite에 저장</td></tr>
+            <tr><td data-label="이름">DataStore</td><td data-label="라이선스">Apache-2.0</td><td data-label="쓰는 곳">설정 값 저장</td></tr>
+            <tr><td data-label="이름">OkHttp</td><td data-label="라이선스">Apache-2.0</td><td data-label="쓰는 곳">AI·날씨·뉴스·GitHub 서버 통신</td></tr>
+            <tr><td data-label="이름">WorkManager</td><td data-label="라이선스">Apache-2.0</td><td data-label="쓰는 곳">선제 알림 백그라운드 점검</td></tr>
+            <tr><td data-label="이름">AndroidX Security (EncryptedSharedPreferences)</td><td data-label="라이선스">Apache-2.0</td><td data-label="쓰는 곳">API 키·연동 자격증명 암호화</td></tr>
+            <tr><td data-label="이름">CameraX</td><td data-label="라이선스">Apache-2.0</td><td data-label="쓰는 곳">NOVA VISION 카메라 프리뷰</td></tr>
+            <tr><td data-label="이름">Vosk (com.alphacephei:vosk-android)</td><td data-label="라이선스">Apache-2.0</td><td data-label="쓰는 곳">‘헤이 노바’ 오프라인 음성 인식</td></tr>
+            <tr><td data-label="이름">Vosk 한국어 소형 모델</td><td data-label="라이선스">Apache-2.0</td><td data-label="쓰는 곳">기기 안 호출어 인식 모델</td></tr>
+            <tr><td data-label="이름">MediaPipe LLM Inference (tasks-genai)</td><td data-label="라이선스">Apache-2.0</td><td data-label="쓰는 곳">폰 안에서 도는 로컬 AI 실행</td></tr>
+            <tr><td data-label="이름">Qwen2.5 0.5B · 1.5B 모델</td><td data-label="라이선스">Apache-2.0</td><td data-label="쓰는 곳">오프라인 대화 모델 (기기에서 실행)</td></tr>
+            <tr><td data-label="이름">자비스·NOVA 아이콘과 눈 그래픽</td><td data-label="라이선스">자체 제작</td><td data-label="쓰는 곳">CSS·SVG·도형으로 직접 그림</td></tr>
+            <tr><td data-label="이름">웹 데모 글꼴</td><td data-label="라이선스">시스템 글꼴</td><td data-label="쓰는 곳">웹폰트를 내려받지 않고 기기 기본 글꼴 사용</td></tr>
+            <tr><td data-label="이름">이모지 아이콘</td><td data-label="라이선스">시스템 이모지</td><td data-label="쓰는 곳">별도 이미지 파일 없이 OS 이모지 사용</td></tr>
+            <tr><td data-label="이름">웹 화면 이미지(docs/*.png, nova-max-icon.png)</td><td data-label="라이선스">자체 제작</td><td data-label="쓰는 곳">개발자가 직접 캡처·제작</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="art" id="l2">
+      <h2><span class="num">2.</span> 지키는 것</h2>
+      <ul>
+        <li>Apache-2.0 라이브러리는 저작권 고지와 라이선스 문구를 그대로 유지합니다.</li>
+        <li>광고·분석·추적 SDK는 넣지 않았습니다. 웹사이트도 외부 스크립트·쿠키·추적 픽셀을 쓰지 않습니다.</li>
+        <li>웹 데모의 폰트 이름(Pretendard·Noto Sans KR)은 설치된 기기에서만 쓰이고, 웹폰트 파일을 내려받지 않습니다.</li>
+        <li>이미지·아이콘은 개발자가 직접 만들었고, 다른 서비스의 로고나 캐릭터를 쓰지 않습니다.</li>
+      </ul>
+    </section>
+
+    <section class="art" id="l3">
+      <h2><span class="num">3.</span> 문의</h2>
+      <p>라이선스 고지에 빠진 항목이나 문제가 있다고 생각되면 <a href="https://github.com/fingko0102/NOVA-MAX-Web/issues" target="_blank" rel="noopener">저장소 이슈</a>에 알려 주세요.</p>
+    </section>
+
+  </div>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span>© NOVA MAX AI · Built by <a href="https://github.com/fingko0102" target="_blank" rel="noopener">@fingko0102</a></span>
+    <span><a href="./">홈으로</a> · <a href="./privacy.html">개인정보처리방침</a> · <a href="./terms.html">이용약관</a> · <a href="https://github.com/fingko0102/NOVA-MAX-Web/issues" target="_blank" rel="noopener">문의 · 삭제 요청</a></span>
+  </div>
+</footer>
+</body>
+</html>
