@@ -23,5 +23,5 @@
 ## 검증
 - directDebug 단위 테스트 1,314개 전부 통과 (실패 0 · 오류 0)
 - playStoreDebug 단위 테스트 1,314개 전부 통과 (실패 0 · 오류 0)
-- APK: debug 서명 유지(덮어쓰기 업데이트 가능) · versionCode 30 · versionName 1.1.4
+- APK: debug 서명 유지(덮어쓰기 업데이트 가능) · versionCode 30 · versionName 1.1.4 · 56,395,640 B
 - AAB: release 키 서명 `jarsigner -verify` 통과 · 접근성·설치 패키지·블루투스·결제 권한 0건
