@@ -54,6 +54,7 @@
     width:22px;height:22px;border-radius:6px;flex:0 0 auto;
     box-shadow:0 0 0 1px rgba(57,139,255,.3),0 0 14px rgba(57,139,255,.45);
   }
+  .brand .brand-wordmark{height:26px;width:auto;flex:0 0 auto;display:block}
   .back{font-size:13px;color:var(--muted);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:8px 14px}
   .back:hover{text-decoration:none;color:var(--text);border-color:rgba(57,139,255,.55);background:rgba(57,139,255,.1)}
 
@@ -119,6 +120,7 @@
 
   @media (max-width:560px){
     .wrap{padding:0 18px}
+    .brand .brand-wordmark{height:23px}
     header.doc{padding-top:40px}
     table{font-size:12.5px}
     th,td{padding:9px 10px}
@@ -151,7 +153,7 @@
 
 <header class="nav">
   <div class="wrap nav-in">
-    <a class="brand" href="./"><img class="brand-icon" src="./nova-max-icon.png" alt="NOVA MAX AI 앱 아이콘" width="22" height="22">NOVA MAX AI</a>
+    <a class="brand" href="./"><img class="brand-wordmark" src="./assets/nova-max-wordmark.png" alt="NOVA MAX" width="1439" height="246"></a>
     <a class="back" href="./">← 홈으로</a>
   </div>
 </header>

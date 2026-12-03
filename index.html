@@ -100,6 +100,8 @@
     width:24px;height:24px;border-radius:7px;flex:0 0 auto;
     box-shadow:0 0 0 1px rgba(57,139,255,.35),0 0 16px rgba(57,139,255,.5);
   }
+  /* 텍스트 로고(워드마크) — 파란 두 눈이 브랜드 표식이라 별도 아이콘 없이 얹는다 */
+  .brand .brand-wordmark{height:32px;width:auto;flex:0 0 auto;display:block}
   .nav-links{display:flex;align-items:center;gap:26px;font-size:14px;color:var(--muted)}
   .nav-links a:hover{color:var(--text)}
   .nav-cta{
@@ -620,6 +622,7 @@
   .foot{display:flex;flex-wrap:wrap;gap:22px;justify-content:space-between;align-items:center}
   .foot-brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:14px;letter-spacing:.12em}
   .foot-brand .brand-icon{width:20px;height:20px;border-radius:5px;box-shadow:0 0 0 1px rgba(57,139,255,.3),0 0 12px rgba(57,139,255,.45)}
+  .foot-brand .brand-wordmark{height:19px;width:auto;display:block}
   .foot-links{display:flex;flex-wrap:wrap;gap:20px;font-size:13.5px;color:var(--muted)}
   .foot-links a:hover{color:var(--blue-bright)}
   .copy{margin-top:26px;padding-top:20px;border-top:1px solid rgba(255,255,255,.06);font-size:12px;color:#61708A;display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-between;align-items:center}
@@ -664,6 +667,7 @@
     .phases{grid-template-columns:repeat(2,minmax(0,1fr))}
     .status-grid{grid-template-columns:1fr}
     .nav-links{display:none}
+    .brand .brand-wordmark{height:28px}
   }
   @media (max-width:520px){
     .wrap{padding:0 18px}
@@ -680,6 +684,7 @@
     .demo-phone{max-width:318px}
     .demo-panel{padding:18px}
     .status-cta{padding:20px 18px}
+    .brand .brand-wordmark{height:24px}
   }
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation:none!important;transition:none!important}
@@ -708,7 +713,7 @@
 
 <header class="nav">
   <div class="wrap nav-in">
-    <a class="brand" href="./"><img class="brand-icon" src="./nova-max-icon.png" alt="NOVA MAX AI 앱 아이콘" width="24" height="24">NOVA MAX AI</a>
+    <a class="brand" href="./"><img class="brand-wordmark" src="./assets/nova-max-wordmark.png" alt="NOVA MAX" width="1439" height="246"></a>
     <nav class="nav-links" aria-label="주요 메뉴">
       <a href="#demo">데모</a>
       <a href="#features">주요 기능</a>
@@ -1210,7 +1215,7 @@
 <footer>
   <div class="wrap">
     <div class="foot">
-      <div class="foot-brand"><img class="brand-icon" src="./nova-max-icon.png" alt="NOVA MAX AI 앱 아이콘" width="20" height="20">NOVA MAX AI</div>
+      <div class="foot-brand"><img class="brand-wordmark" src="./assets/nova-max-wordmark.png" alt="NOVA MAX" width="1439" height="246"></div>
       <div class="foot-links">
         <a href="#demo">데모</a>
         <a href="#features">주요 기능</a>
