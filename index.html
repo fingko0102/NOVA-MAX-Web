@@ -766,7 +766,7 @@
       <div class="sec-head reveal">
         <span class="sec-tag">Try it</span>
         <h2>지금 바로, 노바를 만져 보세요</h2>
-        <p>실제 NOVA MAX AI 앱 화면을 웹으로 옮긴 데모입니다. 표정을 바꾸고, 말을 걸고, 브리핑 카드까지 직접 눌러 볼 수 있어요.</p>
+        <p>실제 NOVA MAX AI 앱 화면을 웹으로 옮긴 데모입니다. 표정을 바꾸고, 말을 걸면 실제 AI 모델이 답하고, 브리핑 카드까지 직접 눌러 볼 수 있어요.</p>
       </div>
 
       <div class="demo-grid reveal">
@@ -777,13 +777,13 @@
 
             <div class="app-bar">
               <span class="app-name">NOVA</span>
-              <span class="engine-badge" data-engine="cloud">Gemini 3.5 Flash Lite</span>
+              <span class="engine-badge" data-engine="cloud">실시간 AI 연결</span>
             </div>
 
             <div class="app-chips">
               <span class="mini-chip"><span class="dot" aria-hidden="true"></span>Bluetooth · ESP32 연결됨</span>
               <span class="chip-group">
-                <span class="mini-chip">v1.1.4</span>
+                <span class="mini-chip">v1.1.6</span>
                 <button class="chat-clear" type="button" title="대화 지우기">대화 지우기</button>
               </span>
             </div>
@@ -886,7 +886,7 @@
           </div>
 
           <p class="demo-note">
-            실제 앱 화면을 웹으로 옮긴 시뮬레이션입니다. 실제 AI 모델이나 로봇과 연결되지는 않고, 날씨·일정 같은 브리핑 내용은 예시로 만든 데이터예요.
+            실제 AI 모델과 연결되어 대화할 수 있습니다. 입력한 내용은 답변을 만들기 위해서만 NOVA MAX 백엔드(Cloudflare Worker)로 전송됩니다. 로봇 하드웨어 제어와 브리핑 카드의 날씨·일정은 웹 시뮬레이션과 예시 데이터예요.
           </p>
         </div>
       </div>
@@ -1071,7 +1071,7 @@
       <div class="sec-head reveal">
         <span class="sec-tag">03 · Status</span>
         <h2>지금 어디까지 왔나요</h2>
-        <p>부터 순서대로 하나씩 만들어 왔습니다. 지금은 (순수 무료판)까지 구현을 마쳤고, 로봇 움직임을 다듬는 중입니다.</p>
+        <p>NOVA FACE부터 순서대로 하나씩 만들어 왔습니다. 지금은 v1.1.6(로컬 AI 모델을 원할 때만 받기 · 용량·이어받기 안내)까지 구현을 마쳤고, 이어서 로봇 움직임을 다듬고 있습니다.</p>
         <span class="version-pill">앱 v1.1.6</span>
       </div>
 
@@ -1292,13 +1292,23 @@
     sleep: '절전'
   };
   var MODE_BADGE = {
-    chat: 'Gemini 3.5 Flash Lite',
+    chat: '실시간 AI 연결',
     local: '로컬 AI · Qwen2.5 1.5B',
-    brief: 'Gemini 3.5 Flash Lite'
+    brief: '실시간 AI 연결'
   };
+  /* #demo 채팅은 워커(nova-max-api)의 /web-demo 로 실제 AI 답변을 받는다 */
+  var DEMO_API = 'https://nova-max-api.fingko.workers.dev/web-demo';
+  var MOOD_FACE = { smile: 'smile', curious: 'curious', happy: 'happy', think: 'think', sleep: 'sleep' };
+  var MODEL_LABEL = {
+    '@cf/openai/gpt-oss-120b': 'Workers AI · gpt-oss-120b',
+    '@cf/meta/llama-3.3-70b-instruct-fp8-fast': 'Workers AI · llama-3.3-70b',
+    'gemini-3-flash-preview': 'Gemini 3 Flash',
+    'groq/openai/gpt-oss-120b': 'Groq · gpt-oss-120b'
+  };
+  var MAX_HISTORY = 8;
   var MODE_ENGINE = { chat: 'cloud', local: 'local', brief: 'cloud' };
   var MODE_SYS = {
-    chat: '클라우드 AI · Gemini 연결됨',
+    chat: '실시간 AI · 서버 연결됨',
     local: '오프라인 모드 · 기기 안 AI가 답합니다',
     brief: ''
   };
@@ -1306,6 +1316,8 @@
   var mode = 'chat';
   var fallbackIndex = 0;
   var timers = [];
+  var history = [];      /* 서버로 보내는 최근 대화(질문·답변) */
+  var runId = 0;         /* 대화를 지우면 늦게 온 답변을 버리기 위한 번호 */
 
   function scrollLog() {
     if (log && !log.hidden) log.scrollTop = log.scrollHeight;
@@ -1329,6 +1341,8 @@
 
   /* 대화·대기 중인 답변을 모두 비우고 빈 상태로 되돌린다 */
   function clearChat() {
+    runId += 1;
+    history = [];
     timers.forEach(function (t) { clearTimeout(t); });
     timers.length = 0;
     if (phone) phone.classList.remove('is-move');
@@ -1408,9 +1422,8 @@
 
     if (/브리핑|날씨|미세먼지|일정|뉴스|아침/.test(t)) {
       return {
-        text: '오늘 브리핑 정리했어. 날씨·일정·메모·새 소식 네 가지를 카드로 모아 뒀어.',
-        face: 'smile',
-        showBrief: true
+        text: '지금은 정해진 예시로만 브리핑을 보여 줄 수 있어. 날씨·일정·메모·새 소식 네 가지를 카드로 모아 뒀어.',
+        face: 'smile'
       };
     }
 
@@ -1440,7 +1453,7 @@
 
     if (/누구|소개|뭐야|만들|정체/.test(t)) {
       return {
-        text: '나는 갤럭시 A53이 얼굴과 두뇌를, ESP32가 몸을 맡은 데스크톱 로봇이야. 지금은 v1.1.0으로 너랑 놀고 있어. 폰 화면도 대신 눌러 줄 수 있어!',
+        text: '나는 갤럭시 A53이 얼굴과 두뇌를, ESP32가 몸을 맡은 데스크톱 로봇이야. 지금은 v1.1.6으로 너랑 놀고 있어. 폰 화면도 대신 눌러 줄 수 있어!',
         face: 'curious'
       };
     }
@@ -1476,6 +1489,67 @@
     return { text: picked, face: offline ? 'think' : 'smile' };
   }
 
+  function showTyping() {
+    var typing = document.createElement('div');
+    typing.className = 'msg bot typing';
+    typing.innerHTML = '<span></span><span></span><span></span>';
+    log.appendChild(typing);
+    scrollLog();
+    return typing;
+  }
+
+  function removeTyping(el) {
+    if (el && el.parentNode) el.parentNode.removeChild(el);
+  }
+
+  function pushHistory(userText, botText) {
+    history.push({ role: 'user', content: userText });
+    history.push({ role: 'assistant', content: botText });
+    if (history.length > MAX_HISTORY) history = history.slice(-MAX_HISTORY);
+  }
+
+  /* 워커(nova-max-api)의 /web-demo 로 질문을 보내고 실제 AI 답변을 받는다 */
+  function askAi(text) {
+    return new Promise(function (resolve, reject) {
+      var controller = typeof AbortController === 'function' ? new AbortController() : null;
+      var settled = false;
+      var timer = window.setTimeout(function () {
+        if (settled) return;
+        settled = true;
+        if (controller) controller.abort();
+        reject('net');
+      }, 20000);
+
+      fetch(DEMO_API, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: text, history: history.slice(-MAX_HISTORY) }),
+        signal: controller ? controller.signal : undefined
+      }).then(function (res) {
+        return res.json().catch(function () { return { ok: false }; }).then(function (data) {
+          if (settled) return;
+          settled = true;
+          window.clearTimeout(timer);
+          if (res.ok && data && data.ok && data.reply) {
+            resolve({
+              text: data.reply,
+              face: MOOD_FACE[data.mood] || 'smile',
+              model: data.model,
+              move: /로봇|움직|바퀴|모터|이동/.test(text)
+            });
+          } else {
+            reject(res.status === 429 ? 'rate' : 'net');
+          }
+        });
+      }).catch(function () {
+        if (settled) return;
+        settled = true;
+        window.clearTimeout(timer);
+        reject('net');
+      });
+    });
+  }
+
   function send(raw) {
     var text = String(raw || '').replace(/\s+/g, ' ').trim();
     if (!text) return;
@@ -1483,31 +1557,44 @@
 
     addMsg('user', text);
     if (input) input.value = '';
+    var wantBrief = /브리핑|날씨|미세먼지|일정|뉴스|아침/.test(text);
 
-    var typing = document.createElement('div');
-    typing.className = 'msg bot typing';
-    typing.innerHTML = '<span></span><span></span><span></span>';
-    log.appendChild(typing);
-    scrollLog();
+    /* 오프라인 모드: 서버를 부르지 않고 기기 안 AI 역할의 예시 답변으로 이어 간다 */
+    if (mode === 'local') {
+      var local = replyFor(text);
+      var localTyping = showTyping();
+      timers.push(window.setTimeout(function () {
+        removeTyping(localTyping);
+        addMsg('bot', local.text);
+        if (local.face) setFace(local.face, true);
+        if (wantBrief) addSys('예시 브리핑 카드는 위 ☀️ NOVA BRIEF 탭에서 볼 수 있어');
+      }, 520 + Math.min(text.length * 10, 380)));
+      return;
+    }
 
-    var answer = replyFor(text);
-    var delay = 620 + Math.min(text.length * 14, 480);
+    var myRun = runId;
+    var typing = showTyping();
+    setFace('think', true);
+    if (stateEl) stateEl.textContent = '생각 중 · 답을 만들고 있어';
 
-    timers.push(window.setTimeout(function () {
-      if (typing.parentNode) typing.parentNode.removeChild(typing);
-
-      if (answer.showBrief) {
-        if (briefLead) briefLead.textContent = '노바 · ' + answer.text + ' (예시 데이터)';
-        setFace(answer.face, true);
-        setMode('brief', { silent: true });
-        return;
-      }
-
+    askAi(text).then(function (answer) {
+      if (myRun !== runId) return;
+      removeTyping(typing);
       addMsg('bot', answer.text);
-      if (answer.face) setFace(answer.face, true);
-      if (answer.mode) setMode(answer.mode, { silent: !!answer.quiet });
+      setFace(answer.face, true);
+      if (answer.model && MODEL_LABEL[answer.model]) badge.textContent = MODEL_LABEL[answer.model];
+      pushHistory(text, answer.text);
       if (answer.move) wiggle();
-    }, delay));
+      if (wantBrief) addSys('예시 브리핑 카드는 위 ☀️ NOVA BRIEF 탭에서 볼 수 있어');
+    }).catch(function (reason) {
+      if (myRun !== runId) return;
+      removeTyping(typing);
+      addSys(reason === 'rate' ? '잠깐 요청이 몰려서 · 예시 답변으로 이어 갈게' : '실시간 연결이 끊겨 · 예시 답변으로 이어 갈게');
+      var fallback = replyFor(text);
+      addMsg('bot', fallback.text);
+      setFace(fallback.face || 'smile', true);
+      if (wantBrief) addSys('예시 브리핑 카드는 위 ☀️ NOVA BRIEF 탭에서 볼 수 있어');
+    });
   }
 
   Array.prototype.forEach.call(faceBtns, function (btn) {
