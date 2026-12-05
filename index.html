@@ -186,8 +186,8 @@
     color:var(--text);
   }
   .btn-ghost:hover{border-color:rgba(57,139,255,.55);background:rgba(57,139,255,.1);transform:translateY(-2px)}
-  .hero-note{margin-top:22px;font-size:13px;color:#6F7F96;display:flex;align-items:center;gap:8px}
-  .hero-note::before{content:"";width:20px;height:1px;background:rgba(57,139,255,.6);flex:0 0 auto}
+  .hero-note{margin-top:22px;font-size:13px;color:#7F8FA6;position:relative;padding-left:28px;line-height:1.7}
+  .hero-note::before{content:"";position:absolute;left:0;top:.78em;width:20px;height:1px;background:rgba(57,139,255,.6)}
 
   /* ── 얼굴(두 눈) ── */
   .nova-face{
@@ -2030,19 +2030,20 @@
     if (!tabsEl || !indEl || !sIndX) return;
     var on = tabsEl.querySelector('.mode-tab.is-on');
     if (!on) return;
-    var box = tabsEl.getBoundingClientRect();
-    var tab = on.getBoundingClientRect();
-    if (!tab.width) return;                     /* 화면에 없을 때는 재지 않는다 */
-    var cs = window.getComputedStyle(tabsEl);
-    var x = tab.left - (box.left + parseFloat(cs.borderLeftWidth || 0));
-    var y = tab.top - (box.top + parseFloat(cs.borderTopWidth || 0));
+    if (!on.offsetWidth) return;              /* 화면에 없을 때는 재지 않는다 */
+    /* getBoundingClientRect는 조상의 등장 애니메이션(scale)에 흔들린다.
+       layout 값인 offset*만 쓰면 어떤 변형에도 정확하다. */
+    var x = on.offsetLeft - indEl.offsetLeft;
+    var y = on.offsetTop - indEl.offsetTop;
+    var w = on.offsetWidth;
+    var h = on.offsetHeight;
     if (!animate) {
-      sIndX.jump(x); sIndY.jump(y); sIndW.jump(tab.width); sIndH.jump(tab.height);
+      sIndX.jump(x); sIndY.jump(y); sIndW.jump(w); sIndH.jump(h);
       return;
     }
     /* 기본은 흔들림 없이(damping 1) — 손가락이 튕긴 것이 아니니까 */
     var opt = { response: 0.34, damping: 1 };
-    sIndX.set(x, opt); sIndY.set(y, opt); sIndW.set(tab.width, opt); sIndH.set(tab.height, opt);
+    sIndX.set(x, opt); sIndY.set(y, opt); sIndW.set(w, opt); sIndH.set(h, opt);
   }
   window.addEventListener('resize', function () { measureTabs(false); });
   window.addEventListener('load', function () { measureTabs(false); });
