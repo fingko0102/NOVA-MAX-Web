@@ -1,0 +1,44 @@
+name: NOVA Cloud Run
+
+on:
+  workflow_dispatch:
+    inputs:
+      command:
+        description: '실행할 명령 (셸 · 파이썬)'
+        required: true
+        default: 'uname -a'
+      language:
+        description: 'bash 또는 python'
+        required: false
+        default: 'bash'
+      app_name:
+        description: '작업 이름'
+        required: false
+        default: 'nova-cloud'
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Show environment
+        run: |
+          echo "NOVA CLOUD · ${{ inputs.app_name }}"
+          uname -a
+          python3 --version
+      - name: Run command
+        shell: bash
+        env:
+          NOVA_COMMAND: ${{ inputs.command }}
+          NOVA_LANGUAGE: ${{ inputs.language }}
+        run: |
+          set -o pipefail
+          if [ "$NOVA_LANGUAGE" = "python" ]; then
+            python3 - <<< "$NOVA_COMMAND"
+          else
+            bash -lc "$NOVA_COMMAND"
+          fi
