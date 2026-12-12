@@ -15,7 +15,7 @@
 <img src="https://img.shields.io/badge/Android-10%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android 10+" />
 <img src="https://img.shields.io/badge/Kotlin-2.0-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white" alt="Kotlin 2.0" />
 <img src="https://img.shields.io/badge/ESP32-DevKit_V1-E7352C?style=for-the-badge&logo=espressif&logoColor=white" alt="ESP32 DevKit V1" />
-<img src="https://img.shields.io/badge/PHASE_05-NOVA_ROBOT-398BFF?style=for-the-badge" alt="Phase 05 — NOVA ROBOT" />
+<img src="https://img.shields.io/badge/v1.4.0-NOVA_MAX_AI-398BFF?style=for-the-badge" alt="NOVA MAX AI v1.4.0" />
 
 [라이브 데모](https://fingko0102.github.io/NOVA-MAX-Web/) ·
 [미리보기](#-미리보기) ·
@@ -33,9 +33,11 @@
 **NOVA MAX AI의 공식 홈페이지**입니다.
 빌드 도구도, 프레임워크도 없이 `index.html` 한 장(+ `privacy.html` · `terms.html`)으로 동작하는 정적 사이트이고, GitHub Pages로 배포됩니다.
 
-- 🆓 **모든 기능 무료** (v1.1.2): 인앱 결제도, 사용 횟수 제한도 없습니다. 앱은 [최신 릴리스](https://github.com/fingko0102/NOVA-MAX-Web/releases/latest)에서 받을 수 있습니다.
-- ☁️ **Cloudflare Workers AI** (v1.1.2): 결제 없이 매일 무료 뉴런으로 답하는 AI 경로를 추가했습니다. 코딩·추론은 Cloudflare → OpenRouter → Gemini Thinking 순서로 라우팅하고, 답마다 `☁️ Cloudflare GPT-OSS` 배지로 보여 줍니다.
-- 🎙️ **호출어 정밀화** (v1.1.2): 이제 **‘헤이 노바’에만** 반응합니다. ‘노바’ 단독·‘높았다·대로 봐·해봐’ 같은 일상 단어에는 깨어나지 않고, 부분 결과 안정화 시간도 400ms로 늘렸습니다.
+- 🆓 **모든 기능 무료** (v1.1.1~): 인앱 결제·구독·인앱 상품이 없고, 기능을 잠그거나 횟수로 막지 않습니다. 무료 AI 제공자의 하루 호출 한도(모델별 80회)는 기기 안에서만 세어 다른 무료 모델로 넘어가는 데 씁니다.
+- ☁️ **Cloudflare Workers AI** (v1.1.3): 결제 없이 매일 무료 뉴런으로 답하는 AI 경로를 추가했습니다. 코딩·추론은 Cloudflare → OpenRouter → Gemini Thinking 순서로 라우팅하고, 답마다 `☁️ Cloudflare GPT-OSS` 배지로 보여 줍니다.
+- 🎙️ **호출어 정밀화** (v1.1.3): **‘헤이 노바’에만** 반응합니다. ‘노바’ 단독·‘높았다·대로 봐·해봐’ 같은 일상 단어에는 깨어나지 않고, 부분 결과 안정화 시간도 400ms로 늘렸습니다.
+- 📲 **지금 써보기 — Google Play 비공개 테스트**: [테스트 참여](https://play.google.com/apps/testing/com.novamax.face) · [테스터 그룹](https://groups.google.com/g/nova-max-ai). 2026-12-03 시작해 14일을 채우면 **2026-12-17부터 정식 출시(프로덕션) 신청**이 열립니다.
+- 🔐 **APK는 이 저장소에 없습니다**: 공개 저장소에는 앱 바이너리를 올리지 않고, 직접 설치용 APK는 비공개 저장소에서 관리합니다.
 - 📄 **약관·방침**: [개인정보처리방침](https://fingko0102.github.io/NOVA-MAX-Web/privacy.html) · [이용약관](https://fingko0102.github.io/NOVA-MAX-Web/terms.html) · 삭제 요청은 [저장소 이슈](https://github.com/fingko0102/NOVA-MAX-Web/issues)
 
 - 🖥️ **웹 데모**: 실제 앱 화면을 웹으로 옮겼습니다. 표정·대화·브리핑 카드를 직접 만질 수 있고, 대화는 사이트의 데모 전용 주소(`POST /web-demo`)로 보내져 **실제 AI 모델**이 답합니다. 로봇 하드웨어 제어와 브리핑 내용은 웹 시뮬레이션·예시 데이터입니다.
@@ -152,7 +154,7 @@ Galaxy A53 ↔ **Bluetooth SPP** ↔ ESP32로 이어져 실제로 움직입니�
 
 ## 🗺 프로젝트 로드맵
 
-PHASE 01부터 하나씩 쌓아 왔습니다. 지금은 PHASE 05까지 구현을 마치고 실기기에서 다듬는 중입니다.
+PHASE 01부터 하나씩 쌓아 왔습니다. 지금은 앱 **v1.4.0**(화면 읽어 주기 연동 · BBC micro:bit BLE · NOVA CORE/BUILDER)까지 나왔고, 실물 1호기는 배선을 마친 뒤 전원·주행을 시험하는 단계입니다.
 
 | PHASE | 이름 | 내용 | 상태 |
 | :---: | --- | --- | :---: |

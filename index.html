@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>NOVA MAX AI — 책상 위의 작은 Physical AI 파트너</title>
-<meta name="description" content="NOVA MAX AI 공식 홈페이지. 검은 화면 위 파란 두 눈으로 대화하고, 오프라인에서도 작동하는 책상 위의 작은 Physical AI 로봇 NOVA MAX AI를 소개합니다. 표정과 대화를 웹에서 직접 만져 볼 수 있습니다.">
+<meta name="description" content="NOVA MAX AI 공식 홈페이지. 검은 화면 위 파란 두 눈으로 대화하고, 오프라인에서도 작동하는 책상 위의 작은 Physical AI 로봇 NOVA MAX AI를 소개합니다. 표정과 대화를 웹에서 직접 만져 볼 수 있고, 지금은 Google Play 비공개 테스트로 먼저 써볼 수 있습니다.">
 <meta name="robots" content="index, follow">
 <meta name="googlebot" content="index, follow">
 <meta name="author" content="@fingko0102">
@@ -402,6 +402,8 @@
     border-radius:999px;padding:3px 7px;white-space:nowrap;
   }
   .mini-chip .dot{width:4px;height:4px;border-radius:50%;background:#398BFF;box-shadow:0 0 7px #398BFF;animation:pulse 2.2s ease-in-out infinite}
+  .mini-chip-sim{border-style:dashed;color:#A9BAD0}
+  .mini-chip-sim .dot{background:#8496AE;box-shadow:none;animation:none}
   .chip-group{display:inline-flex;align-items:center;gap:5px;flex:0 0 auto}
   .chat-clear{
     font-family:inherit;font-size:9px;font-weight:700;letter-spacing:.02em;white-space:nowrap;
@@ -611,6 +613,51 @@
   }
   .philo strong{display:block;color:var(--text);font-size:14px;margin-bottom:3px}
 
+  /* ── 출시 안내 — 지금 할 수 있는 다음 행동과 D-day ── */
+  .release{padding-top:0}
+  .release-card{
+    display:grid;grid-template-columns:1.12fr .88fr;gap:28px;align-items:center;
+    border:1px solid rgba(57,139,255,.26);border-radius:24px;
+    background:linear-gradient(125deg,rgba(57,139,255,.13),rgba(12,18,30,.72) 58%);
+    padding:30px 30px;box-shadow:0 26px 62px -36px rgba(57,139,255,.55);
+  }
+  .release h2{margin-top:12px;font-size:clamp(22px,3vw,30px);line-height:1.26;letter-spacing:-.03em;text-wrap:balance}
+  .release-lede{margin-top:12px;font-size:14.5px;line-height:1.7;color:#AEC2DA;max-width:40em}
+  .release-lede b{color:#fff;font-weight:700}
+  .release-meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+  .release-meta .rm{
+    flex:1 1 0;min-width:116px;padding:12px 14px;border-radius:14px;
+    background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);
+  }
+  .release-meta b{display:block;font-size:15px;font-weight:800;color:#EAF2FF;letter-spacing:-.01em}
+  .release-meta span{display:block;margin-top:3px;font-size:11.5px;color:#8FA3BD;line-height:1.45}
+  .release-meta .rm-dday{border-color:rgba(57,139,255,.4);background:rgba(57,139,255,.13)}
+  .release-meta .rm-dday b{font-size:clamp(24px,3.4vw,30px);color:#CFE3FF;letter-spacing:-.03em}
+  .release-side{display:grid;gap:9px}
+  .release-side .btn{width:100%;justify-content:space-between;padding:13px 18px;font-size:14px;text-align:left}
+  .release-side .btn-primary{background:linear-gradient(135deg,#4E9CFF,#1F63D6)}
+  .release-steps{margin-top:4px;font-size:11.5px;line-height:1.7;color:#8FA3BD}
+  .release-steps b{color:#C7DAF2;font-weight:700}
+  .release-foot{margin-top:14px;text-align:center;font-size:12px;color:#7F8FA6;line-height:1.6}
+  .dday-chip{
+    display:inline-flex;align-items:center;gap:7px;margin-bottom:9px;
+    font-size:12.5px;font-weight:700;color:#CFE3FF;
+    border:1px solid rgba(57,139,255,.36);border-radius:999px;
+    padding:5px 12px;background:rgba(57,139,255,.1);
+  }
+  .dday-chip .live{width:6px;height:6px;border-radius:50%;background:var(--blue);box-shadow:0 0 9px var(--blue);animation:pulse 2.4s ease-in-out infinite}
+  .dday-chip b{color:#fff;font-weight:800}
+  .dday-chip:hover{border-color:rgba(57,139,255,.7);background:rgba(57,139,255,.18)}
+
+  /* v1.1.7 이후 새 기능 — 카드를 더 늘리지 않고 한 줄 목록으로 */
+  .since{margin-top:22px;border:1px solid var(--line);border-radius:18px;background:rgba(12,18,30,.6);padding:20px 22px}
+  .since-title{font-size:11px;font-weight:800;letter-spacing:.16em;color:#5E9AE0;text-transform:uppercase}
+  .since-list{list-style:none;margin-top:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px}
+  .since-list li{position:relative;padding-left:14px}
+  .since-list li::before{content:"";position:absolute;left:0;top:.62em;width:5px;height:5px;border-radius:50%;background:rgba(57,139,255,.8)}
+  .since-list b{display:block;font-size:13px;font-weight:700;color:#E2EDFA}
+  .since-list span{display:block;margin-top:2px;font-size:12px;line-height:1.55;color:#8599B3;word-break:keep-all}
+
   /* ── 개발 현황 ── */
   .phases{list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:22px}
   .phase{
@@ -637,6 +684,9 @@
   .phase.is-next .ph-n{color:#7B8AA0}
   .phase.is-next b{color:#CFDCEB}
   .phase.is-next .ph-badge{color:#A8B6C9;background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.14)}
+  .phase.is-doing{border-color:rgba(95,168,255,.3)}
+  .phase.is-doing .ph-n{color:#8FC2FF}
+  .phase.is-doing .ph-badge{color:#8FC2FF;background:rgba(95,168,255,.12);border-color:rgba(95,168,255,.3)}
   .status-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
   .stat{
     background:linear-gradient(160deg,rgba(18,27,43,.9),rgba(10,15,25,.9));
@@ -721,6 +771,8 @@
     .philo{grid-template-columns:1fr}
     .phases{grid-template-columns:repeat(2,minmax(0,1fr))}
     .status-grid{grid-template-columns:1fr}
+    .release-card{grid-template-columns:1fr;gap:22px;padding:24px 20px}
+    .since-list{grid-template-columns:1fr}
     .nav-links{display:none}
     .brand .brand-wordmark{height:28px}
   }
@@ -824,7 +876,7 @@
   @media (prefers-contrast: more){
     :root{--line:rgba(255,255,255,.22);--muted:#C6D3E5}
     .nav{background:#080B12;backdrop-filter:none;-webkit-backdrop-filter:none}
-    .card,.part,.phase,.stat,.demo-panel,.mode-tabs{border-color:rgba(255,255,255,.24);background:#0D1420}
+    .card,.part,.phase,.stat,.demo-panel,.mode-tabs,.release-card,.since,.release-meta .rm{border-color:rgba(255,255,255,.24);background:#0D1420}
     .toast{background:#111926;border-color:rgba(255,255,255,.34)}
   }
   @supports not ((backdrop-filter:blur(2px)) or (-webkit-backdrop-filter:blur(2px))){
@@ -851,13 +903,14 @@
     <a class="brand" href="./"><img class="brand-wordmark" src="./assets/nova-max-wordmark.png" alt="NOVA MAX" width="1439" height="246"></a>
     <nav class="nav-links" aria-label="주요 메뉴">
       <a href="#demo">데모</a>
+      <a href="#release">출시 안내</a>
       <a href="#features">주요 기능</a>
       <a href="#hardware">하드웨어</a>
       <a href="#progress">진행 현황</a>
       <a href="https://github.com/fingko0102/NOVA-MAX-Web" target="_blank" rel="noopener">GitHub</a>
       <a href="./terms.html">이용약관</a>
     </nav>
-    <a class="nav-cta" href="https://github.com/fingko0102/NOVA-MAX-Web" target="_blank" rel="noopener">GitHub 저장소</a>
+    <a class="nav-cta" href="#release">비공개 테스트 참여</a>
   </div>
 </header>
 
@@ -873,12 +926,15 @@
           인터넷이 끊겨도 기기 안의 AI가 이어받는 하이브리드 구조로, 혼자서 만들고 함께 자라나는 프로젝트입니다.
         </p>
         <div class="cta-row">
-          <a class="btn btn-primary" href="#progress">출시 준비 안내 <span aria-hidden="true">→</span></a>
+          <a class="btn btn-primary" href="#release">출시 전 미리 써보기 <span aria-hidden="true">→</span></a>
           <a class="btn btn-ghost" href="#demo">데모 직접 만져보기 <span aria-hidden="true">→</span></a>
           <a class="btn btn-ghost" href="https://github.com/fingko0102/NOVA-MAX-Web" target="_blank" rel="noopener">GitHub 저장소 <span aria-hidden="true">↗</span></a>
           <a class="btn btn-ghost" href="#features">주요 기능</a>
         </div>
-        <p class="hero-note">온디바이스 AI · 오프라인 호출어 · 3D 프린팅 차체<br>앱은 Google Play 출시를 준비하고 있으며, 이 사이트에서는 APK 파일을 직접 배포하지 않습니다.</p>
+        <p class="hero-note">
+          <a class="dday-chip" href="#release"><span class="live" aria-hidden="true"></span><b id="hero-dday">D-4</b> · <span id="hero-dday-label">정식 출시 신청까지 (12월 17일)</span></a><br>
+          온디바이스 AI · 오프라인 호출어 · 3D 프린팅 차체 · 이 사이트에서는 APK 파일을 직접 배포하지 않습니다.
+        </p>
       </div>
 
       <div class="face-stage">
@@ -922,9 +978,9 @@
             </div>
 
             <div class="app-chips">
-              <span class="mini-chip"><span class="dot" aria-hidden="true"></span>Bluetooth · ESP32 연결됨</span>
+              <span class="mini-chip mini-chip-sim" title="웹 데모에서는 실제 로봇과 연결하지 않습니다"><span class="dot" aria-hidden="true"></span>ESP32 로봇 · 웹 시뮬레이션</span>
               <span class="chip-group">
-                <span class="mini-chip">v1.1.6</span>
+                <span class="mini-chip" title="앱 화면을 웹으로 옮긴 데모">v1.4.0</span>
                 <button class="chat-clear" type="button" title="대화 지우기">대화 지우기</button>
               </span>
             </div>
@@ -1028,10 +1084,35 @@
           </div>
 
           <p class="demo-note">
-            실제 AI 모델과 연결되어 대화할 수 있습니다. 입력한 내용은 답변을 만들기 위해서만 NOVA MAX 백엔드(Cloudflare Worker)로 전송됩니다. 로봇 하드웨어 제어와 브리핑 카드의 날씨·일정은 웹 시뮬레이션과 예시 데이터예요.
+            실제 AI 모델과 연결되어 대화할 수 있습니다. 입력한 내용은 답변을 만들기 위해서만 NOVA MAX 백엔드(Cloudflare Worker)로 전송됩니다. 로봇 하드웨어 제어와 브리핑 카드의 날씨·일정은 웹 시뮬레이션과 예시 데이터예요. 위 화면의 ‘ESP32 로봇’ 표시는 실제 로봇과 연결된 것이 아니라 웹 시뮬레이션이라는 뜻입니다.
           </p>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- 출시 안내 — 지금 할 수 있는 다음 행동 -->
+  <section id="release" class="release">
+    <div class="wrap">
+      <div class="release-card reveal">
+        <div>
+          <span class="sec-tag">Release · Google Play</span>
+          <h2>Google Play 정식 출시를<br>준비하고 있어요</h2>
+          <p class="release-lede" id="release-lede">지금은 <b>비공개 테스트</b> 기간입니다. 12월 3일에 시작해 14일을 채우면 <b>12월 17일</b>부터 정식 출시(프로덕션) 신청이 열립니다. 테스트에 참여하면 지금 바로 설치해 볼 수 있고, 출시 소식도 먼저 받습니다.</p>
+          <div class="release-meta">
+            <div class="rm rm-dday"><b id="release-dday">D-4</b><span id="release-dday-label">정식 출시 신청까지</span></div>
+            <div class="rm"><b>12.03 → 12.17</b><span>비공개 테스트 14일</span></div>
+            <div class="rm"><b>무료</b><span>결제·광고·인앱 상품 없음</span></div>
+          </div>
+        </div>
+        <div class="release-side">
+          <a class="btn btn-primary" href="https://play.google.com/apps/testing/com.novamax.face" target="_blank" rel="noopener">비공개 테스트 참여하기 <span aria-hidden="true">↗</span></a>
+          <a class="btn btn-ghost" href="https://groups.google.com/g/nova-max-ai" target="_blank" rel="noopener">테스터 그룹 가입 <span aria-hidden="true">↗</span></a>
+          <a class="btn btn-ghost" href="https://github.com/fingko0102/NOVA-MAX-Web" target="_blank" rel="noopener">GitHub에서 출시 소식 받기 <span aria-hidden="true">↗</span></a>
+          <p class="release-steps"><b>참여 순서</b> — ① 테스터 그룹 가입(테스트할 Google 계정으로) → ② ‘테스트 참여’에서 <b>수락</b> → ③ Play에서 <b>NOVA MAX AI</b> 설치. 정식 출시 전까지는 테스트 참여자만 받을 수 있습니다.</p>
+        </div>
+      </div>
+      <p class="release-foot reveal">출시 소식은 이 사이트와 테스터 그룹, GitHub에 올립니다. 이메일 주소 같은 개인정보를 받지 않고, 이 페이지는 방문 기록을 저장하지 않습니다.</p>
     </div>
   </section>
 
@@ -1042,7 +1123,7 @@
         <span class="sec-tag">01 · Software &amp; AI</span>
         <h2>클라우드와 기기 안,<br>두 개의 두뇌를 함께 씁니다</h2>
         <p>NOVA MAX AI는 하나의 앱 안에서 두 가지 AI를 오갑니다. 넓은 지식이 필요할 때와 인터넷이 없을 때를 스스로 판단해서, 대화가 끊기지 않습니다.</p>
-        <span class="version-pill">현재 버전 v1.1.6 · 모든 기능 무료 · 로컬 AI 모델을 원할 때만 받기 · 무료 웹 검색 · 6개 언어 · 모델별 하루 80회</span>
+        <span class="version-pill">현재 버전 v1.4.0 · 모든 기능 무료 · 결제 없음 · 로컬 AI 모델은 원할 때만 받기 · 무료 웹 검색 · 6개 언어</span>
       </div>
 
       <div class="cards">
@@ -1058,7 +1139,7 @@
           <div class="ico" aria-hidden="true">🧠</div>
           <h3>하이브리드 AI<small>클라우드 + 온디바이스</small></h3>
           <p>평소에는 Gemini 3.5 Flash Lite가 넓은 지식으로 답하고, 네트워크가 끊기거나 느려지면 기기 안의 Qwen2.5 1.5B(가벼운 0.5B 모델도 함께)로 자동 전환합니다.</p>
-          <p>전환이 빠르기 때문에 사용자는 기다리거나 같은 말을 다시 할 필요가 없습니다.</p>
+          <p>네트워크가 끊기면 앱이 기기 안 AI로 자동으로 넘어가고, 지금 어느 쪽이 답하는지는 화면 배지로 보여 줍니다.</p>
           <div class="tags"><span class="tag">Gemini 3.5 Flash Lite</span><span class="tag">Qwen2.5 1.5B · 0.5B</span><span class="tag">자동 폴백</span></div>
         </article>
 
@@ -1127,11 +1208,22 @@
 
         <article class="card reveal">
           <div class="ico" aria-hidden="true">✨</div>
-          <h3>모든 기능 무료<small>v1.1.3 · 결제도, 사용 한도도 없음</small></h3>
-          <p>멀티모델 자동 조합·고급 모델(Thinking)·코딩 전용 모드·예약 작업 자동화·노바 커스텀 6종·4종·타이머·루틴·장기 기억·위젯을 처음부터 제한 없이 씁니다. 인앱 결제 상품도, 결제 권한도 없습니다.</p>
-          <p>고급 모델은 답하기 전에 깊이 생각(생각 예산 4,096토큰)한 뒤 답합니다. 대화 횟수·첨부 수·기억 개수를 세지 않으므로 사용량 기록도 남기지 않습니다.</p>
-          <div class="tags"><span class="tag">결제 없음</span><span class="tag">사용 한도 없음</span><span class="tag">모든 기능 무료</span></div>
+          <h3>모든 기능 무료<small>v1.1.1~ · 결제도, 기능 제한도 없음</small></h3>
+          <p>멀티모델 자동 조합·고급 모델(Thinking)·코딩 전용 모드·예약 작업 자동화·노바 커스텀 6종·4종·타이머·루틴·장기 기억·위젯을 처음부터 제한 없이 씁니다. 인앱 결제 상품도 결제 권한도 없습니다.</p>
+          <p>고급 모델은 답하기 전에 깊이 생각(생각 예산 4,096토큰)한 뒤 답합니다. 무료 API 제공자가 정한 하루 호출 한도(모델별 80회)는 앱이 기기 안에서만 세어, 그 모델이 쉬면 다른 무료 모델로 넘어가는 데 씁니다 — 사용자를 막지 않고, 설정 › 사용량에서 확인·초기화할 수 있으며 기기 밖으로 나가지 않습니다.</p>
+          <div class="tags"><span class="tag">결제 없음</span><span class="tag">기능 제한 없음</span><span class="tag">모든 기능 무료</span></div>
         </article>
+      </div>
+
+      <div class="since reveal">
+        <p class="since-title">v1.1.7 이후에 더해진 것</p>
+        <ul class="since-list">
+          <li><b>NOVA SELECT</b><span>화면·사진에서 고른 부분만 AI에게 (v1.1.9)</span></li>
+          <li><b>NOVA CALL</b><span>손 대지 않고 계속하는 실시간 음성 통화 (v1.2.0)</span></li>
+          <li><b>NOVA CORE · BUILDER</b><span>노트·기억·동기화·생활·스킬·보안 금고를 한 곳에, 실행·웹 배포·APK 빌드 (v1.3.0)</span></li>
+          <li><b>화면 읽어 주기 · BBC micro:bit</b><span>다른 앱의 답변을 노바 목소리로 읽고 화면 위 마이크로 입력, micro:bit를 BLE로 연결해 5×5 LED·UART (v1.4.0 · 직접 배포판)</span></li>
+          <li><b>워치4 · 런처 · 데스크톱</b><span>같은 두뇌를 갤럭시 워치4·홈 런처·Windows 앱으로 확장</span></li>
+        </ul>
       </div>
     </div>
   </section>
@@ -1159,7 +1251,7 @@
             <li><span class="cn">04</span><div><b>TB6612FNG</b><small>듀얼 모터 드라이버</small></div></li>
             <li><span class="cn">05</span><div><b>DC 모터 ×2</b><small>바퀴 · 이동 구동</small></div></li>
             <li><span class="cn">06</span><div><b>서보 모터</b><small>고개 · 표정 움직임</small></div></li>
-            <li><span class="cn">07</span><div><b>배터리 전원 시스템</b><small>전체 전원 공급</small></div></li>
+            <li><span class="cn">07</span><div><b>18650 + XL6009 승압</b><small>3.7V → 5.0V 전원 (모터·서보)</small></div></li>
           </ol>
         </div>
       </div>
@@ -1192,12 +1284,12 @@
         </div>
         <div class="part reveal">
           <div class="role">전원 · 차체</div>
-          <div class="name">배터리 팩 + 3D 프린팅 바디</div>
-          <div class="desc">Ender-3 V3 SE로 출력한 마운트와 프레임에 부품을 얹고, 배터리로 스마트폰과 모터에 전원을 공급합니다.</div>
+          <div class="name">18650 1셀 + XL6009 승압 · 3D 프린팅 바디</div>
+          <div class="desc">Ender-3 V3 SE로 출력한 차체에 부품을 얹었습니다. 18650 한 셀(3.7V)을 XL6009로 5V로 올려 ESP32·모터·서보에 공급하고, 스마트폰은 자기 배터리로 움직이며 GND만 함께 씁니다. 승압 모듈 발열을 확인하는 동안 배터리 연결은 분리해 두었습니다.</div>
         </div>
       </div>
 
-      <p class="hw-note reveal"><b>참고</b> 시제품을 만들면서 부품 구성은 조금씩 바뀔 수 있습니다. 초음파 센서처럼 주변을 살피는 센서는 필요할 때 더해 갈 계획입니다. 로봇 연결·제어 화면은 ESP32를 직접 만드는 <b>직접 배포판(APK)</b>에 들어 있고, 일반 사용자를 위한 <b>플레이 스토어판</b>에는 로봇 메뉴와 블루투스 권한이 포함되지 않습니다.</p>
+      <p class="hw-note reveal"><b>참고</b> 실물 1호기는 3D 프린팅 차체·배선·ESP32 펌웨어 업로드까지 마쳤고, 지금은 승압 모듈 발열을 분리해 확인하면서 주행과 서보 움직임을 시험하는 단계입니다. 초음파 센서(HC-SR04)는 배선을 마쳤고 주행하면서 거리 반응을 볼 예정입니다. 로봇 연결·제어 화면은 ESP32를 직접 만드는 <b>직접 배포판(APK)</b>에 들어 있고, 일반 사용자를 위한 <b>플레이 스토어판</b>에는 로봇 메뉴와 블루투스 권한이 포함되지 않습니다.</p>
 
       <div class="philo">
         <div class="reveal"><strong>작게 시작하기</strong>이미 가진 부품을 먼저 쓰고, 필요한 것만 더합니다.</div>
@@ -1213,88 +1305,70 @@
       <div class="sec-head reveal">
         <span class="sec-tag">03 · Status</span>
         <h2>지금 어디까지 왔나요</h2>
-        <p>NOVA FACE부터 순서대로 하나씩 만들어 왔습니다. 지금은 v1.1.6(로컬 AI 모델을 원할 때만 받기 · 용량·이어받기 안내)까지 구현을 마쳤고, 이어서 로봇 움직임을 다듬고 있습니다.</p>
-        <span class="version-pill">앱 v1.1.6</span>
+        <p>NOVA FACE부터 하나씩 만들어 왔습니다. 앱은 v1.4.0(화면 읽어 주기 연동 · micro:bit BLE)까지 나왔고, 실물 1호기는 배선을 마친 뒤 전원과 주행을 시험하는 단계입니다.</p>
+        <span class="version-pill">앱 v1.4.0 · Google Play 비공개 테스트 진행 중</span>
       </div>
 
       <ol class="phases reveal">
         <li class="phase is-done">
-          <span class="ph-n"></span>
+          <span class="ph-n">v0.5</span>
           <b>NOVA FACE</b>
-          <small>앱 뼈대와 파란 두 눈 얼굴 UI · 표정·수면 모드</small>
+          <small>파란 두 눈 얼굴 UI · 표정·수면 모드</small>
           <span class="ph-badge">완료</span>
         </li>
         <li class="phase is-done">
-          <span class="ph-n"></span>
-          <b>NOVA CHAT</b>
-          <small>Gemini 대화 연결 · 클라우드와 로컬 AI 자동 전환</small>
+          <span class="ph-n">v0.6 ~ v0.7</span>
+          <b>NOVA CHAT · VOICE</b>
+          <small>Gemini 대화 · ‘헤이 노바’ 오프라인 호출어 · TTS</small>
           <span class="ph-badge">완료</span>
         </li>
         <li class="phase is-done">
-          <span class="ph-n"></span>
-          <b>NOVA VOICE</b>
-          <small>‘헤이 노바’ 오프라인 호출어 · 음성 대화와 TTS</small>
+          <span class="ph-n">v0.9 ~ v1.0</span>
+          <b>BRIEF · VISION · 타이머 · 위젯</b>
+          <small>날씨·일정·뉴스 브리핑 · 카메라 인식 · 루틴 · 바탕화면 위젯</small>
+          <span class="ph-badge">완료</span>
+        </li>
+        <li class="phase is-done">
+          <span class="ph-n">v1.1.0</span>
+          <b>멀티모델 · 선제 알림 · 기억</b>
+          <small>Groq·OpenRouter·Gemini 라우팅 · 백그라운드 스마트 체크 · 지난 대화 연결</small>
+          <span class="ph-badge">완료</span>
+        </li>
+        <li class="phase is-done">
+          <span class="ph-n">v1.1.1 ~ v1.1.6</span>
+          <b>순수 무료판 · 웹 검색 · 로컬 모델</b>
+          <small>결제·인앱 상품 제거 · 약관 동의 · 무료 웹 검색 · 로컬 AI 모델 선택</small>
+          <span class="ph-badge">완료</span>
+        </li>
+        <li class="phase is-done">
+          <span class="ph-n">v1.1.9 ~ v1.2.0</span>
+          <b>NOVA SELECT · CALL</b>
+          <small>고른 부분만 AI에게 · 손 대지 않는 실시간 음성 통화</small>
+          <span class="ph-badge">완료</span>
+        </li>
+        <li class="phase is-done">
+          <span class="ph-n">v1.3.0</span>
+          <b>NOVA CORE · BUILDER</b>
+          <small>노트·기억·동기화·생활·스킬·보안 금고 · 실행·웹 배포·APK 빌드</small>
           <span class="ph-badge">완료</span>
         </li>
         <li class="phase is-latest">
-          <span class="ph-n"></span>
-          <b>NOVA BRIEF</b>
-          <small>날씨 · 일정 · 뉴스 · AI 브리핑 카드</small>
-          <span class="ph-badge">구현 완료</span>
-        </li>
-        <li class="phase is-done">
-          <span class="ph-n"></span>
-          <b>NOVA ROBOT</b>
-          <small>ESP32 Bluetooth 연결 · 로봇 제어 및 상태 확인</small>
-          <span class="ph-badge">완료</span>
-        </li>
-        <li class="phase is-done">
-          <span class="ph-n"></span>
-          <b>NOVA CONTROL · 커스텀 · 레이더</b>
-          <small>화면을 읽고 대신 누르기 · 눈 색 6종 말투 4종 · SF 레이더</small>
-          <span class="ph-badge">완료</span>
-        </li>
-        <li class="phase">
-          <span class="ph-n"></span>
-          <b>NOVA VISION · 타이머 · 위젯</b>
-          <small>카메라 인식 · 요일 루틴 · 바탕화면 위젯 (v1.0.1)</small>
-          <span class="ph-badge">완료</span>
-        </li>
-        <li class="phase is-done">
-          <span class="ph-n"></span>
-          <b>멀티모델 자동 조합 · 선제 알림 · 기억 이어가기</b>
-          <small>Groq · OpenRouter · Gemini Thinking 라우팅 · 백그라운드 스마트 체크 · 지난 대화 연결 (v1.1.0)</small>
-          <span class="ph-badge">완료</span>
-        </li>
-        <li class="phase is-done">
-          <span class="ph-n"></span>
-          <b>순수 무료판 · 이용약관 · 접근성</b>
-          <small>모든 기능 무료 해제 · 인앱 결제 제거 · 이용약관·데이터 삭제 안내 · 웹 접근성 개선 (v1.1.1)</small>
-          <span class="ph-badge">완료</span>
-        </li>
-        <li class="phase is-done">
-          <span class="ph-n">v1.1.3</span>
-          <b>Cloudflare Workers AI · 호출어 정밀화</b>
-          <small>실측 호출어 반영 · 모든 AI 직접 선택 · 원터치 플러그인 · 대화 자동 기억 · 채팅 화면 정리 (v1.1.3)</small>
-          <span class="ph-badge">완료</span>
-        </li>
-        <li class="phase is-done">
-          <span class="ph-n">v1.1.4</span>
-          <b>처음 안내 복구 · 6개 언어 · 모델별 사용량</b>
-          <small>온보딩(환영·호칭·권한) 복구 · 6개 언어와 목소리 스타일 · 설정 검색 · 모델별 하루 80회 · 말풍선 삭제·답장 · 새 공지 알림 · 로봇 메뉴 토글 (v1.1.4)</small>
-          <span class="ph-badge">완료</span>
-        </li>
-        <li class="phase is-done">
-          <span class="ph-n">v1.1.5</span>
-          <b>약관 동의 온보딩 · 무료 웹 검색 확장</b>
-          <small>온보딩 [필수] 약관·개인정보처리방침 동의 · 스토어판 불필요 권한 숨김 · 위치 권한 선택 안내 · 뉴스 밖 일반 지식·정보 검색(DuckDuckGo HTML + 위키백과 + Google News) · 플레이 콘솔 발견 항목(구버전 fragment · DEX 최적화 · 16KB 정렬) 정리 (v1.1.5)</small>
-          <span class="ph-badge">완료</span>
-        </li>
-        <li class="phase is-latest">
-          <span class="ph-n">v1.1.6</span>
-          <b>로컬 AI 모델을 원할 때만 받기 · 용량·이어받기 안내</b>
-          <small>앱을 열어도 1.6GB 모델을 저절로 받지 않음(자동 받기 기본 꺼짐) · 홈 배너에 전체 용량·오프라인 대화 용도·Wi-Fi 안내와 [지금 받기]·[나중에] · 받다 멈추면 받은 양·남은 양과 [이어받기]·[나중에] · 6개 언어 (v1.1.6)</small>
+          <span class="ph-n">v1.4.0</span>
+          <b>화면 읽어 주기 · micro:bit</b>
+          <small>다른 앱 답변을 노바 목소리로 · BBC micro:bit BLE(LED·UART)</small>
           <span class="ph-badge">최신</span>
+        </li>
+        <li class="phase is-doing">
+          <span class="ph-n">Play</span>
+          <b>비공개 테스트</b>
+          <small>12월 3일 시작 · 14일 유지 · 12월 17일 정식 출시 신청</small>
+          <span class="ph-badge">진행 중</span>
+        </li>
+        <li class="phase is-doing">
+          <span class="ph-n">Robot</span>
+          <b>실물 로봇 주행</b>
+          <small>승압 모듈 발열 분리 확인 → 모터·바퀴 주행과 서보 움직임 시험</small>
+          <span class="ph-badge">진행 중</span>
         </li>
       </ol>
 
@@ -1302,48 +1376,42 @@
         <div class="stat done reveal">
           <h3>완료 <span class="pill">DONE</span></h3>
           <ul>
-            <li><b>NOVA FACE</b><span>검은 화면 위 파란 두 눈, 표정·수면 모드</span></li>
-            <li><b>하이브리드 AI</b><span>클라우드 + 오프라인 로컬 AI 자동 전환</span></li>
-            <li><b>NOVA VOICE</b><span>‘헤이 노바’ 호출어와 음성 대화 · TTS · 남성/여성 목소리 (v1.1.4)</span></li>
-            <li><b>6개 언어</b><span>한국어 · English · 中文 · 日本語 · Tiếng Việt · Русский (v1.1.4)</span></li>
-            <li><b>모델별 하루 80회</b><span>제공자·모델별 사용량 · 자정 초기화 · 설정에서 확인 (v1.1.4)</span></li>
-            <li><b>무료 웹 검색</b><span>뉴스·일반 지식·정보·사이트 검색 — DuckDuckGo · 위키백과 · Google News, API 키 없이 (v1.1.5)</span></li>
-            <li><b>로컬 AI 모델 선택</b><span>동의 없이 받지 않음 — 전체 용량·Wi-Fi 안내와 [지금 받기]·[나중에], 받다 멈추면 [이어받기] (v1.1.6)</span></li>
-            <li><b>NOVA BRIEF</b><span>날씨 · 일정 · 뉴스 · AI 브리핑 (v0.5.x)</span></li>
-            <li><b>노바 커스텀 · 비트 댄스 · SF 레이더</b><span>눈 색 6종 · 말투 4종 · 박수 비트 댄스 · 주변 기기 레이더 (v0.9.0)</span></li>
-            <li><b>NOVA VISION</b><span>카메라 프리뷰 · 촬영 → Gemini 멀티모달 분석 · TTS 읽기 (v1.0.0)</span></li>
-            <li><b>노바 타이머 · 루틴</b><span>빠른 타이머 · 요일·시각 반복 알람 · 채팅 연동 · 재부팅 복원 (v1.0.0)</span></li>
-            <li><b>바탕화면 위젯</b><span>남은 타이머·다음 루틴 한 줄 · 얼굴/음성 바로 열기 (v1.0.0)</span></li>
-            <li><b>모든 기능 무료</b><span>고급 모델(Thinking) · 코딩 모드 · 루틴 · 커스텀 전체 · 사용 한도 없음 (v1.1.1)</span></li>
-            <li><b>멀티모델 자동 조합</b><span>Groq · OpenRouter · Gemini Thinking · 비전 · 로컬 AI 스마트 라우팅과 배지 (v1.1.0)</span></li>
-            <li><b>먼저 챙겨 주는 알림</b><span>백그라운드에서 일정·루틴·타이머·최근 약속을 살펴 먼저 알림 (v1.1.0)</span></li>
-            <li><b>기억 이어가기</b><span>새 대화에 지난 대화 맥락을 자연스럽게 연결 (v1.1.0)</span></li>
-            <li><b>Cloudflare Workers AI</b><span>결제 없이 매일 무료 뉴런으로 답하는 AI 경로 · 코딩·추론 라우팅에 먼저 사용 (v1.1.3)</span></li>
-            <li><b>호출어 정밀화</b><span>‘헤이 노바’에만 반응 · ‘노바’ 단독·일상 단어(높았다·대로 봐·해봐) 헛발동 제거 · 안정화 400ms (v1.1.3)</span></li>
-            <li><b>Bluetooth SPP 기초 통신</b><span>Galaxy A53 ↔ ESP32 기초 통신 테스트 완료 · 앱 내 로봇 제어·상태 연동은 </span></li>
+            <li><b>NOVA FACE</b><span>파란 두 눈, 표정·수면 모드</span></li>
+            <li><b>하이브리드 AI</b><span>클라우드 + 기기 안 로컬 AI 자동 전환</span></li>
+            <li><b>NOVA VOICE</b><span>‘헤이 노바’ 호출어 · TTS · 6개 언어 목소리</span></li>
+            <li><b>NOVA BRIEF</b><span>날씨 · 일정 · 뉴스 · AI 브리핑</span></li>
+            <li><b>NOVA VISION · SELECT</b><span>카메라 분석 · 고른 부분만 AI에게</span></li>
+            <li><b>NOVA CALL</b><span>손 대지 않고 이어지는 실시간 음성 통화</span></li>
+            <li><b>NOVA CORE · BUILDER</b><span>노트·기억·동기화·생활·스킬·보안 금고 · 실행·웹 배포·APK 빌드</span></li>
+            <li><b>타이머 · 루틴 · 위젯</b><span>앱을 꺼도 울리는 알람 · 바탕화면 한 줄</span></li>
+            <li><b>무료 웹 검색</b><span>DuckDuckGo · 위키백과 · Google News, API 키 없이</span></li>
+            <li><b>순수 무료판</b><span>결제·인앱 상품·결제 권한 없이 모든 기능</span></li>
           </ul>
         </div>
 
         <div class="stat doing reveal">
           <h3>진행 중 <span class="pill">IN PROGRESS</span></h3>
           <ul>
-            <li><b>모터 제어 안정화</b><span>방향·속도 명령을 부드럽고 정확하게</span></li>
-            <li><b>3D 프린팅 외형 하우징 설계</b><span>부품이 들어갈 차체를 직접 모델링</span></li>
+            <li><b>Google Play 비공개 테스트</b><span>12월 3일 시작 · 14일 유지 · 12월 17일 정식 출시 신청</span></li>
+            <li><b>실물 로봇 전원·주행</b><span>XL6009 승압 모듈 발열을 분리해 확인 중 · 모터·바퀴 주행 시험</span></li>
+            <li><b>ESP32 펌웨어 · 배선</b><span>TB6612FNG·초음파·서보 배선과 펌웨어 업로드 완료 · 명령별 동작 확인 중</span></li>
+            <li><b>서보 표정 기구</b><span>고개·표정 움직임을 얼굴 표정과 맞추는 중</span></li>
           </ul>
         </div>
 
         <div class="stat todo reveal">
           <h3>예정 <span class="pill">NEXT</span></h3>
           <ul>
-            <li><b>서보 모터 감정 표현</b><span>물리적 움직임과 얼굴 표정 동기화</span></li>
+            <li><b>정식 출시 신청</b><span>12월 17일 이후 프로덕션 액세스 신청 · 심사를 거쳐 스토어 공개</span></li>
+            <li><b>거리 반응 주행</b><span>초음파(HC-SR04)로 앞을 살피며 움직이는 주행</span></li>
             <li><b>통합 데스크톱 경험</b><span>책상 위에서 하루를 함께 보내는 로봇으로</span></li>
           </ul>
         </div>
       </div>
 
       <div class="status-cta reveal">
-        <p><b>표정과 대화는 이미 웹에서 만져볼 수 있어요.</b><br>설치 없이 위 데모에서 바로 확인해 보세요.</p>
-        <a class="btn btn-primary" href="#demo">데모로 가기 <span aria-hidden="true">→</span></a>
+        <p><b>지금은 비공개 테스트로 먼저 써볼 수 있어요.</b><br>테스트에 참여하면 설치해 보고, 정식 출시 소식도 먼저 받습니다.</p>
+        <a class="btn btn-primary" href="#release">테스트 참여 안내 <span aria-hidden="true">→</span></a>
       </div>
     </div>
   </section>
@@ -1559,6 +1627,51 @@
     }, { rootMargin: '-45% 0px -50% 0px' });
     navTargets.forEach(function (t) { spy.observe(t); });
   }
+
+  /* ── Google Play 출시 D-day — 한국 시간(Asia/Seoul) 날짜 기준 ──────
+     비공개 테스트는 2026-12-03에 시작해 14일을 채우고,
+     2026-12-17부터 정식 출시(프로덕션) 액세스 '신청'이 열린다.
+     그날 스토어에 공개되는 것이 아니므로 '출시'가 아니라 '신청'으로 적는다. */
+  (function () {
+    var OPEN = '2026-12-17';
+    function seoulDate() {
+      try {
+        return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+      } catch (err) {
+        var d = new Date(Date.now() + 9 * 60 * 60 * 1000);
+        return d.getUTCFullYear() + '-' + ('0' + (d.getUTCMonth() + 1)).slice(-2) + '-' + ('0' + d.getUTCDate()).slice(-2);
+      }
+    }
+    function utc(s) {
+      var a = String(s).split('-');
+      return Date.UTC(Number(a[0]), Number(a[1]) - 1, Number(a[2]));
+    }
+    var days = Math.round((utc(OPEN) - utc(seoulDate())) / 86400000);
+    var state = days > 0 ? 'before' : (days === 0 ? 'today' : 'after');
+    var HEAD = {
+      before: ['D-' + days, '정식 출시 신청까지 (12월 17일)'],
+      today: ['D-DAY', '오늘부터 정식 출시 신청'],
+      after: ['신청 진행 중', '정식 출시 신청이 열렸어요']
+    };
+    var META = {
+      before: ['D-' + days, '정식 출시 신청까지'],
+      today: ['D-DAY', '오늘부터 신청 가능'],
+      after: ['신청 중', '심사·스토어 공개 진행']
+    };
+    var LEDE = {
+      today: '오늘로 Google Play 비공개 테스트 14일을 채웠습니다. 오늘부터 <b>정식 출시(프로덕션) 신청</b>이 열립니다. 테스트 참여는 계속 열려 있으니 먼저 설치해 볼 수 있습니다.',
+      after: '비공개 테스트 14일을 마쳤고, 지금은 <b>정식 출시 신청·심사 단계</b>입니다. 심사가 끝나면 Google Play에서 누구나 설치할 수 있고, 그때까지는 테스트 참여로 먼저 써볼 수 있습니다.'
+    };
+    function txt(id, v) { var el = document.getElementById(id); if (el) el.textContent = v; }
+    txt('hero-dday', HEAD[state][0]);
+    txt('hero-dday-label', HEAD[state][1]);
+    txt('release-dday', META[state][0]);
+    txt('release-dday-label', META[state][1]);
+    if (LEDE[state]) {
+      var lede = document.getElementById('release-lede');
+      if (lede) lede.innerHTML = LEDE[state];
+    }
+  })();
 
   /* 데모 */
   var demo = document.getElementById('demo');
@@ -1832,7 +1945,7 @@
 
     if (/누구|소개|뭐야|만들|정체/.test(t)) {
       return {
-        text: '나는 갤럭시 A53이 얼굴과 두뇌를, ESP32가 몸을 맡은 데스크톱 로봇이야. 지금은 v1.1.6으로 너랑 놀고 있어. 폰 화면도 대신 눌러 줄 수 있어!',
+        text: '나는 갤럭시 A53이 얼굴과 두뇌를, ESP32가 몸을 맡은 데스크톱 로봇이야. 지금은 v1.4.0으로 너랑 놀고 있어. 폰 화면도 대신 눌러 줄 수 있어!',
         face: 'curious'
       };
     }
