@@ -14,7 +14,7 @@
 </a>
 <img src="https://img.shields.io/badge/Android-10%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android 10+" />
 <img src="https://img.shields.io/badge/Kotlin-2.0-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white" alt="Kotlin 2.0" />
-<img src="https://img.shields.io/badge/ESP32-DevKit_V1-E7352C?style=for-the-badge&logo=espressif&logoColor=white" alt="ESP32 DevKit V1" />
+<img src="https://img.shields.io/badge/ESP32-WROOM--32-E7352C?style=for-the-badge&logo=espressif&logoColor=white" alt="ESP32-WROOM-32" />
 <img src="https://img.shields.io/badge/v1.4.0-NOVA_MAX_AI-398BFF?style=for-the-badge" alt="NOVA MAX AI v1.4.0" />
 
 [라이브 데모](https://fingko0102.github.io/NOVA-MAX-Web/) ·
@@ -104,7 +104,7 @@ Galaxy A53 ↔ **Bluetooth SPP** ↔ ESP32로 이어져 실제로 움직입니�
 | --- | --- | --- |
 | **상위 두뇌 · 얼굴** | Samsung Galaxy A53 5G (6.5") | 앱 실행, 파란 두 눈 UI, AI 대화, 음성 입출력 |
 | **연결** | Bluetooth Classic **SPP** (`00001101-…`) | 앱 ↔ ESP32 양방향 무선 시리얼 (개행 구분 JSON) |
-| **하위 제어** | ESP32 DevKit V1 | 명령 해석, 모터·센서·서보 실시간 제어 |
+| **하위 제어** | ESP32-WROOM-32 (USB-C · CH340) | 명령 해석, 모터·센서·서보 실시간 제어 |
 | **구동** | TB6612FNG + DC 모터 ×2 | 좌우 차동 주행 (전진·후진·제자리 회전) |
 | **감지** | HC-SR04 초음파 센서 | 전방 장애물 거리 측정 |
 | **표정** | SG90 서보 모터 | 고개 끄덕임 · 표정 기구 |
@@ -227,7 +227,7 @@ python3 -m http.server 8000   # → http://localhost:8000
 
 The 6.5" Galaxy A53 screen shows a pair of glowing blue eyes that blink, look around, and express five moods (calm · curious · thinking · excited · sleepy). A hybrid AI keeps the conversation alive — **Gemini 3.5 Flash Lite** in the cloud, automatically falling back to an **on-device Qwen2.5 1.5B** model when the network drops. An offline **"Hey NOVA"** wake word (Vosk) starts a hands-free voice conversation, and **NOVA BRIEF** collects weather, calendar events, and news into one spoken morning card.
 
-The robot layer talks to an **ESP32 DevKit V1** over **Bluetooth SPP**: differential drive through a TB6612FNG, an HC-SR04 for obstacle distance, and an SG90 servo for head motion — with the chassis 3D-printed on an Ender-3 V3 SE.
+The robot layer talks to an **ESP32-WROOM-32** (USB-C · CH340) over **Bluetooth SPP**: differential drive through a TB6612FNG, an HC-SR04 for obstacle distance, and an SG90 servo for head motion — with the chassis 3D-printed on an Ender-3 V3 SE.
 
 This repository is the **official website** (a single static page, no build step, deployed with GitHub Pages) including an interactive web demo of the app's face and chat UI.
 
