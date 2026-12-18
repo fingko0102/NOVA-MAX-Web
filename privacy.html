@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>개인정보처리방침 — NOVA MAX AI</title>
-<meta name="description" content="NOVA MAX AI 앱의 개인정보처리방침. 기기에만 저장되는 정보와 AI 답변을 위해 HTTPS로 일시 전송되는 정보, 기기 권한, 보관 및 파기, 국외 이전, 문의처를 안내합니다.">
+<meta name="description" content="NOVA MAX AI 앱의 개인정보처리방침. 기기에만 저장되는 정보와 AI 답변·선택 기능(외부 AI, NOVA SYNC)으로 전송되는 정보, 기기 권한, 보관 및 파기, 국외 이전, 문의처를 안내합니다.">
 <meta name="robots" content="index, follow">
 <meta name="author" content="@fingko0102">
 <meta name="theme-color" content="#080B12">
@@ -125,6 +125,9 @@
   .glance ul{margin:8px 0 0 18px;font-size:13.5px;color:#B3C2D6}
   .glance li{margin-top:5px}
   .glance .g-unit{display:block;margin-top:6px;font-size:12px;font-weight:700;letter-spacing:.04em;color:#7A8AA1}
+  .glance .g-opt{grid-column:1/-1;padding:12px 16px;border:1px dashed rgba(255,211,122,.32);border-radius:12px;background:rgba(255,211,122,.04);font-size:13px;color:#B3C2D6;line-height:1.7}
+  .glance .g-opt .g-title2{display:block;margin-bottom:4px;font-size:12px;font-weight:800;letter-spacing:.04em;color:#FFD37A}
+  .glance .g-opt b{color:#E9F0FA}
 
   footer{position:relative;z-index:1;border-top:1px solid var(--line);margin-top:26px;padding:26px 0 40px;background:rgba(6,9,15,.5)}
   .foot{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;font-size:13px;color:#6E7D93}
@@ -184,6 +187,7 @@
       NOVA MAX AI(패키지 이름 com.novamax.face, 이하 “앱”)는 기기 안에서 도는 개인용 AI 로봇 앱입니다.
       이 앱은 NOVA MAX AI 개발자(@fingko0102)가 직접 만들고 운영하며, <strong>대화 기록·장기 기억·설정은 사용자 기기 내부에만 저장되고 개발자 서버에 수집·보관하지 않습니다.</strong>
       AI 답변을 만들기 위해 사용자가 입력한 질문·음성 텍스트와 첨부 내용만 <strong>HTTPS 암호화 통신</strong>으로 AI 처리 중계(Cloudflare Worker)와 AI 모델 제공자(Google Gemini 등)에 <strong>일시 전달</strong>되며, 개발자 서버와 중계 서버에는 저장하지 않습니다.
+      외부 무료 AI(Groq · OpenRouter · Cloudflare Workers AI)와 NOVA SYNC 원격 동기화는 <strong>기본적으로 꺼져 있으며</strong>, 사용자가 설정에서 직접 켜거나 ‘올리기’를 실행할 때만 해당 서비스로 전송됩니다.
       이 방침은 앱에 실제로 들어 있는 권한과 기능(버전 1.4.0)을 기준으로, 앱이 어떤 정보를 기기 안에서만 쓰는지, 어떤 정보가 어디로 전송되는지를 실제 동작 그대로 적은 것입니다.
     </div>
   </div>
@@ -208,6 +212,11 @@
           <li><strong>HTTPS 암호화 통신</strong>으로 AI 처리 중계(Cloudflare Worker) → AI 모델 제공자(Google Gemini 등)에 일시 전달</li>
         </ul>
         <span class="g-unit">개발자 서버에는 수집·보관하지 않으며, 중계 서버에도 저장하지 않습니다</span>
+      </div>
+      <div class="g-opt">
+        <span class="g-title2">선택 기능 · 기본은 꺼짐 (사용자가 직접 켜거나 실행할 때만 전송)</span>
+        <b>외부 무료 AI</b>(Groq · OpenRouter · Cloudflare Workers AI) — 설정 › 외부 무료 AI에서 직접 켠 경우에만 질문·음성 텍스트·첨부 내용이 그 제공자로 전달됩니다.<br>
+        <b>NOVA SYNC</b>(GitHub Gist · 직접 입력한 Cloudflare Worker) — ‘올리기’를 누를 때만 노트·장기 기억·설정 스냅샷을 전송하며, <b>API 키·토큰은 스냅샷에 넣지 않습니다.</b>
       </div>
     </div>
 
@@ -239,6 +248,7 @@
         <li>이 앱은 NOVA MAX AI 개발자(@fingko0102)가 직접 만들고 운영하며, 개발자의 별도 서버에 사용자의 대화·일정·위치를 모으는 곳은 없습니다.</li>
         <li><strong>대화 기록·장기 기억·설정은 사용자 기기 내부에만 저장되며 개발자 서버에 수집·보관되지 않습니다.</strong></li>
         <li>AI 답변 생성을 위해서만, 사용자가 입력한 질문·음성 텍스트와 첨부 내용이 HTTPS 암호화 통신으로 AI 처리 중계(Cloudflare Worker)와 AI 모델 제공자(Google Gemini 등)에 일시 전달됩니다.</li>
+        <li><strong>선택 기능은 기본적으로 꺼져 있습니다.</strong> 외부 무료 AI(Groq · OpenRouter · Cloudflare Workers AI)와 원격 동기화 NOVA SYNC(GitHub Gist · Cloudflare Worker)는 사용자가 설정에서 직접 켜거나 ‘올리기’를 실행할 때만 동작하며, 그 전에는 어디로도 전송되지 않습니다.</li>
         <li>아래 내용은 이 앱이 어떤 정보를 기기 안에서만 쓰는지, 어떤 정보가 어디로 전송되는지를 실제 동작 그대로 적은 것입니다.</li>
       </ul>
       <p>회원 가입 절차가 없고, 앱이 운영하는 계정도 두지 않습니다. 이름·주민등록번호·연락처 같은 개인 식별 정보를 모으지 않으며, 광고 ID도 쓰지 않습니다.</p>
@@ -255,6 +265,7 @@
         <li><strong>일정:</strong> 기기 데이터베이스에 저장하고, 캘린더 권한을 허용한 경우에만 기기의 캘린더 앱에 기록합니다.</li>
         <li><strong>API 키·연동 자격증명:</strong> Gemini API 키와 GitHub Personal Access Token, 네이버 메일 아이디·애플리케이션 비밀번호는 기기의 Android Keystore로 암호화해 보관합니다. 화면에는 가린 값만 표시합니다.</li>
         <li><strong>자동 백업:</strong> 꺼 두었습니다(<code>android:allowBackup="false"</code>). 대화·일정·키가 클라우드나 새 기기로 자동 복사되지 않습니다.</li>
+        <li><strong>NOVA SYNC 스냅샷(기기 안):</strong> NOVA SYNC의 ‘스냅샷 만들기’와 ‘복사’는 기기 안에서만 JSON을 만들고 클립보드에 넣을 뿐 외부로 전송하지 않습니다. ‘올리기’(GitHub Gist · Cloudflare Worker)를 사용자가 직접 누를 때만 3항과 같이 HTTPS로 전송되며, API 키·토큰은 스냅샷에 넣지 않습니다.</li>
         <li><strong>호출어 “헤이 노바”:</strong> Vosk 오프라인 모델로 기기 안에서만 알아듣습니다. 마이크 소리를 서버로 보내지 않습니다.</li>
         <li><strong>브리핑 요약:</strong> 날씨·일정·뉴스를 한 장으로 정리하는 일은 기기 안에서 계산합니다. AI 브리핑을 쓰지 않으면 이 정리는 외부로 나가지 않습니다.</li>
         <li><strong>일정 알림:</strong> 기기 안의 알림으로만 표시됩니다.</li>
@@ -271,12 +282,14 @@
       <ul>
         <li><strong>NOVA MAX 백엔드(Cloudflare Worker):</strong> AI 대화는 기본으로 <code>https://nova-max-api.fingko.workers.dev</code>로 HTTPS 전송되어 Google Gemini(<code>generativelanguage.googleapis.com</code>)로 중계됩니다. 이 워커는 요청을 AI 모델 제공자에게 넘겨주기만 하며 질문·음성 텍스트·첨부 내용을 저장하지 않습니다. <strong>Gemini 키는 이 서버의 Secret에만 있고 앱 안에는 들어 있지 않습니다.</strong> 설정에서 다른 Backend Endpoint 주소를 직접 넣으면 그 주소로 전송되고, 그 서버의 처리와 보관은 사용자가 고른 서버의 정책을 따릅니다.</li>
         <li><strong>Gemini API(Google):</strong> 위 경로로 전달된 사용자의 질문·음성 텍스트(음성 인식 결과)와 대화 맥락, 첨부 내용이 답변을 만들기 위해 Google의 <code>generativelanguage.googleapis.com</code>으로 전송됩니다. AI 브리핑을 켜 두면 도시 이름, 오늘 날씨, 오늘 일정의 제목과 시간, 뉴스 제목이 요약을 위해 함께 전송됩니다. 노바 커스텀에서 고른 말투 지시문도 답변 태도를 정하기 위해 함께 전송됩니다. 이 내용의 처리와 보관은 Google의 정책을 따릅니다.</li>
-        <li><strong>다른 AI 모델 제공자(선택):</strong> 설정에서 외부 무료 AI(Groq · OpenRouter · Cloudflare Workers AI)를 직접 켠 경우에만, 사용자가 고른 모델의 제공자에게 같은 질문·음성 텍스트와 첨부 내용이 위 경로(Cloudflare Worker 중계 또는 직접 넣은 주소)로 HTTPS 전송됩니다. 기본 설정에서는 꺼져 있으며, 켜지 않으면 전송되지 않습니다. 이 내용의 처리와 보관은 해당 제공자의 정책을 따릅니다.</li>
+        <li><strong>다른 AI 모델 제공자(선택 — 기본 꺼짐):</strong> 설정 › 외부 무료 AI에서 Groq · OpenRouter · Cloudflare Workers AI를 직접 켠 경우에만, 사용자가 고른 모델의 제공자에게 같은 질문·음성 텍스트와 첨부 내용이 HTTPS로 전송됩니다(직접 넣은 API 키가 있으면 그 제공자 API로, 없으면 Cloudflare Worker 중계로 전송). 기본 설정에서는 꺼져 있으며, 켜지 않으면 전송되지 않습니다. 이 내용의 처리와 보관은 해당 제공자의 정책을 따릅니다.</li>
         <li><strong>API 키:</strong> 직접 넣은 키가 있으면 그 키를 우선 쓰고, 없으면 기본 백엔드가 자기 키로 중계합니다. 키는 전송 요청의 인증에만 쓰입니다.</li>
         <li><strong>채팅 첨부 파일:</strong> 채팅에서 사용자가 직접 고른 사진·PDF·텍스트 파일은 답변을 만들기 위해 위와 같은 경로(Cloudflare 백엔드 → Google Gemini)로 전송됩니다. 사진은 긴 변 1280px JPEG로 줄여 보내고, 텍스트 파일은 앞부분만 보냅니다. 실행·설치·압축 파일은 보낼 수 없으며, 첨부한 파일의 실제 내용은 기기에 저장하지 않고 대화 기록에는 파일 이름·종류·크기만 남깁니다.</li>
         <li><strong>노바 컨트롤(NOVA CONTROL · 접근성):</strong> 사용자가 켠 경우에만, 지금 화면의 버튼·글자·위치를 읽어 만든 <strong>화면 요약</strong>이 다음 동작을 고르기 위해 위와 같은 경로(Cloudflare 백엔드 → Google Gemini)로 전송됩니다. 읽은 화면 자체는 기기에 저장하지 않습니다.</li>
         <li><strong>GitHub 연결 테스트:</strong> Settings › 연동 관리에서 ‘연결 테스트’를 누르면 저장한 토큰을 <code>api.github.com/user</code>로 보내 계정을 확인합니다. 토큰은 기기 밖 다른 곳으로 전송되지 않습니다.</li>
         <li><strong>GitHub 업데이트 확인:</strong> 새 버전이 있는지 확인할 때 <code>api.github.com</code>에서 저장소(<code>fingko0102/NOVA-MAX-Web</code>)의 최신 발매작 정보를 받아 옵니다. 이때 보내는 개인정보는 없으며, 설치된 앱 버전과 발매작 버전을 비교하는 데만 씁니다. 새 버전을 내려받을 때는 <code>github.com</code>·<code>objects.githubusercontent.com</code>에서 APK 파일만 받아 옵니다.</li>
+        <li><strong>NOVA SYNC — GitHub Gist(선택 · 기본 꺼짐 · 직접 실행):</strong> NOVA BUILDER에서 GitHub 토큰을 넣은 상태에서 NOVA SYNC 화면의 ‘올리기’를 누를 때만, 노트·장기 기억·설정(동기화 대상 항목)을 JSON 스냅샷으로 묶어 <code>api.github.com/gists</code>에 비밀(secret) Gist 하나를 만들어 HTTPS로 올립니다. ‘내리기’를 누르면 같은 Gist에서 내려받습니다. 자동으로 올리거나 내리는 일은 없습니다. <strong>API 키·GitHub 토큰·비밀번호 같은 비밀 값은 스냅샷에 넣지 않으며</strong>, 토큰은 요청 인증에만 쓰입니다. Gist에 올라간 스냅샷의 보관·삭제는 사용자의 GitHub 계정 설정을 따릅니다.</li>
+        <li><strong>NOVA SYNC — Cloudflare Worker(선택 · 기본 꺼짐 · 직접 실행):</strong> 사용자가 NOVA SYNC 화면에 Worker 주소와 동기화 이름을 직접 입력한 뒤 ‘올리기’를 누를 때만, 그 주소의 <code>/{동기화 이름}</code> 경로로 같은 스냅샷을 HTTPS PUT으로 올리고, ‘내리기’를 누르면 GET으로 내려받습니다. 사용자가 주소를 직접 입력해야만 동작하며 자동 전송은 없습니다. 이 Worker와 저장소의 처리·보관·삭제는 사용자가 지정한 해당 Worker의 정책을 따릅니다.</li>
         <li><strong>Open-Meteo:</strong> 현재 위치 날씨를 볼 때 좌표(위도·경도)를 보내고 날씨·미세먼지 값을 받습니다. API 키를 쓰지 않으며, 좌표를 저장하지 않습니다.</li>
         <li><strong>Google News RSS:</strong> 고른 카테고리의 뉴스 목록을 받아 옵니다. 보내는 개인정보는 없습니다.</li>
         <li><strong>음성 인식:</strong> 소리를 글자로 바꿀 때 기기의 음성 인식 엔진(예: Google 음성 인식 서비스)을 씁니다. 기기 안에서만 처리하는지는 그 엔진이 정하며, 엔진에 따라 녹음이 제공자에게 전송될 수 있습니다. 설정에서 ‘직접 녹음’(호환 마이크) 방식을 쓰면 녹음한 소리가 대화와 같은 경로(Cloudflare Worker → Google Gemini)로 전송되어 글자로 받아써집니다.</li>
@@ -291,8 +304,10 @@
           <tbody>
             <tr><td data-label="외부 서비스">NOVA MAX 백엔드<br><span style="font-size:12.5px;color:#8C9DB4">nova-max-api.fingko.workers.dev</span></td><td data-label="이용 기능">AI 대화·음성 받아쓰기 중계</td><td data-label="전송되는 정보">질문·음성 텍스트·첨부 내용(기본 연결 시, 중계만 하고 저장 안 함). 키는 서버 Secret에만 있음</td></tr>
             <tr><td data-label="외부 서비스">Google Gemini API<br><span style="font-size:12.5px;color:#8C9DB4">generativelanguage.googleapis.com</span></td><td data-label="이용 기능">AI 대화, 음성 받아쓰기, AI 브리핑 요약</td><td data-label="전송되는 정보">질문·음성 텍스트·첨부 내용, 브리핑을 켠 경우 도시 이름·날씨·일정 제목과 시간·뉴스 제목</td></tr>
-            <tr><td data-label="외부 서비스">Groq · OpenRouter · Cloudflare Workers AI<br><span style="font-size:12.5px;color:#8C9DB4">설정에서 직접 켠 경우에만</span></td><td data-label="이용 기능">외부 무료 AI 대화</td><td data-label="전송되는 정보">질문·음성 텍스트·첨부 내용(켠 경우에만, 중계)</td></tr>
+            <tr><td data-label="외부 서비스">Groq · OpenRouter · Cloudflare Workers AI<br><span style="font-size:12.5px;color:#8C9DB4">설정에서 직접 켠 경우에만(기본 꺼짐)</span></td><td data-label="이용 기능">외부 무료 AI 대화</td><td data-label="전송되는 정보">질문·음성 텍스트·첨부 내용(켠 경우에만, 중계 또는 직접)</td></tr>
             <tr><td data-label="외부 서비스">GitHub Releases<br><span style="font-size:12.5px;color:#8C9DB4">api.github.com · github.com · objects.githubusercontent.com</span></td><td data-label="이용 기능">새 버전 확인, APK 내려받기</td><td data-label="전송되는 정보">없음(발매작 정보 조회와 파일 내려받기만)</td></tr>
+            <tr><td data-label="외부 서비스">GitHub Gist · NOVA SYNC<br><span style="font-size:12.5px;color:#8C9DB4">api.github.com/gists · 선택(기본 꺼짐), ‘올리기/내리기’를 직접 누를 때만</span></td><td data-label="이용 기능">노트·장기 기억·설정 스냅샷 동기화</td><td data-label="전송되는 정보">노트·장기 기억·설정 스냅샷(API 키·토큰 등 비밀 값 제외). 토큰은 인증에만 사용</td></tr>
+            <tr><td data-label="외부 서비스">직접 입력한 Cloudflare Worker · NOVA SYNC<br><span style="font-size:12.5px;color:#8C9DB4">사용자가 입력한 Worker 주소 · 선택(기본 꺼짐), ‘올리기/내리기’를 직접 누를 때만</span></td><td data-label="이용 기능">노트·장기 기억·설정 스냅샷 동기화</td><td data-label="전송되는 정보">노트·장기 기억·설정 스냅샷(API 키·토큰 등 비밀 값 제외)</td></tr>
             <tr><td data-label="외부 서비스">사용자 지정 Backend Endpoint (선택)</td><td data-label="이용 기능">AI 대화</td><td data-label="전송되는 정보">질문·음성 텍스트·첨부 내용(사용자가 주소를 넣은 경우에만)</td></tr>
             <tr><td data-label="외부 서비스">Open-Meteo<br><span style="font-size:12.5px;color:#8C9DB4">api.open-meteo.com · air-quality-api.open-meteo.com</span></td><td data-label="이용 기능">날씨·대기질 조회</td><td data-label="전송되는 정보">좌표(위도·경도). API 키를 쓰지 않으며 좌표를 저장하지 않음</td></tr>
             <tr><td data-label="외부 서비스">Google News RSS</td><td data-label="이용 기능">NOVA BRIEF 뉴스 목록</td><td data-label="전송되는 정보">없음(고른 분류의 뉴스 목록 요청)</td></tr>
@@ -397,6 +412,7 @@
         <li>NOVA VISION으로 찍은 사진은 기기에 남지 않습니다(줄여서 보낸 뒤 메모리에서 놓습니다).</li>
         <li>앱을 삭제하거나 기기 설정에서 저장 공간을 지우면 기기 안의 대화·일정·키가 함께 지워집니다.</li>
         <li>Gemini 등 외부로 보낸 내용의 보관 기간은 그 서비스의 정책을 따르며, 이 앱이 따로 보관하지 않습니다.</li>
+        <li>NOVA SYNC로 GitHub Gist나 직접 입력한 Cloudflare Worker에 올린 스냅샷은 사용자가 해당 Gist·Worker에서 지우기 전까지 남습니다. ‘올리기’를 직접 누르면 그때 올리며 쓰지 않으면 아무것도 올라가지 않습니다. 앱을 삭제해도 이미 올린 스냅샷은 따로 남습니다.</li>
       </ul>
       <p>대화 기록은 대화 화면의 기록에서 대화를 골라 지울 수 있고, 저장해 둔 API 키는 설정의 ‘저장된 API 키 삭제’로 즉시 지울 수 있습니다(대화 기록은 유지).</p>
       <p>기억은 Settings › 메모리 관리에서 한 건씩 또는 전부 지울 수 있고, 앱을 삭제하면 기기 안의 대화·기억·일정·키가 함께 지워집니다.</p>
@@ -425,6 +441,8 @@
             <tr><td data-label="이전받는 곳">Google (Gemini API)</td><td data-label="이전 항목">질문·음성 텍스트·첨부 내용, 브리핑 자료(도시 이름·날씨·일정 제목과 시간·뉴스 제목)</td><td data-label="이전 시점">AI 대화·AI 브리핑을 요청할 때</td></tr>
             <tr><td data-label="이전받는 곳">Groq · OpenRouter · Cloudflare Workers AI</td><td data-label="이전 항목">질문·음성 텍스트·첨부 내용</td><td data-label="이전 시점">설정에서 외부 무료 AI를 켜고 대화할 때</td></tr>
             <tr><td data-label="이전받는 곳">GitHub</td><td data-label="이전 항목">없음(발매작 정보 조회·APK 내려받기)</td><td data-label="이전 시점">새 버전을 확인하거나 내려받을 때</td></tr>
+            <tr><td data-label="이전받는 곳">GitHub Gist (NOVA SYNC, 선택)</td><td data-label="이전 항목">노트·장기 기억·설정 스냅샷(API 키·토큰 등 비밀 값 제외)</td><td data-label="이전 시점">NOVA SYNC에서 ‘올리기/내리기’를 직접 누를 때만</td></tr>
+            <tr><td data-label="이전받는 곳">사용자가 입력한 Cloudflare Worker (NOVA SYNC, 선택)</td><td data-label="이전 항목">노트·장기 기억·설정 스냅샷(API 키·토큰 등 비밀 값 제외)</td><td data-label="이전 시점">NOVA SYNC에서 ‘올리기/내리기’를 직접 누를 때만</td></tr>
             <tr><td data-label="이전받는 곳">Open-Meteo</td><td data-label="이전 항목">좌표(위도·경도)</td><td data-label="이전 시점">날씨·대기질을 조회할 때</td></tr>
             <tr><td data-label="이전받는 곳">Google News</td><td data-label="이전 항목">없음(뉴스 목록 요청만)</td><td data-label="이전 시점">브리핑 뉴스를 불러올 때</td></tr>
             <tr><td data-label="이전받는 곳">huggingface.co · alphacephei.com</td><td data-label="이전 항목">없음(모델 파일 내려받기만)</td><td data-label="이전 시점">모델을 내려받을 때</td></tr>
@@ -432,7 +450,7 @@
           </tbody>
         </table>
       </div>
-      <p>국외 이전을 원하지 않으면 온라인 AI·날씨·뉴스·모델 내려받기를 쓰지 않고, 기기 안에서 만든 일정만으로 앱을 사용할 수 있습니다.</p>
+      <p>국외 이전을 원하지 않으면 온라인 AI·날씨·뉴스·모델 내려받기를 쓰지 않고, 기기 안에서 만든 일정만으로 앱을 사용할 수 있습니다. 선택 기능(외부 무료 AI · NOVA SYNC)은 켜지 않거나 실행하지 않으면 해당 전송이 일어나지 않습니다.</p>
     </section>
 
     <section class="art" id="s12">
@@ -441,6 +459,7 @@
         <li><strong>앱 안에서 직접 지우기:</strong> 설정 › 정보 › 데이터 삭제 안내에서 ‘저장된 데이터 모두 지우기’를 누르면 대화 기록·장기 기억·일정·타이머·루틴이 한 번에 지워집니다. 대화는 대화 기록에서 한 건씩, 기억은 설정 › 메모리 관리에서 한 건씩 지울 수도 있습니다.</li>
         <li><strong>앱을 지우면:</strong> 기기 안의 데이터도 함께 사라집니다. 이 앱은 서버에 사용자의 대화·일정·기억을 쌓아 두지 않으므로, 기기 안에서 지우는 것으로 삭제가 끝납니다.</li>
         <li><strong>저장소를 통한 요청:</strong> 위 방법으로 지우기 어렵다면 <a href="https://github.com/fingko0102/NOVA-MAX-Web/issues" target="_blank" rel="noopener">저장소 이슈</a>에 삭제를 요청하는 글을 남겨 주세요. 개발자가 확인한 뒤 안내합니다.</li>
+        <li><strong>NOVA SYNC로 올린 사본:</strong> GitHub Gist에 올린 스냅샷은 GitHub의 해당 비밀 Gist를 삭제하고, 직접 입력한 Cloudflare Worker에 올린 스냅샷은 그 Worker의 해당 경로 데이터를 지우면 됩니다. 기본으로 제공되는 백엔드에는 NOVA SYNC 사본이 저장되지 않습니다.</li>
         <li><strong>적어 주실 내용:</strong> 앱 이름(NOVA MAX AI)과 지우려는 내용만 적으면 됩니다. 개인 이메일·전화번호처럼 필요하지 않은 개인정보는 적지 않아도 됩니다.</li>
       </ul>
     </section>
@@ -463,7 +482,7 @@
         <li>지금 보고 계신 문서는 <strong>버전 1.9 · 시행일 2026년 12월 18일</strong> 입니다.</li>
       </ul>
       <p>같은 내용을 앱 안(설정 → 정보 → 개인정보처리방침)에서도 볼 수 있습니다.</p>
-      <div class="note">이 방침은 2026년 12월 18일부터 적용됩니다. 2026년 12월 18일 앱 v1.4.0의 권한·기능과 대조하고, 기기에만 저장되는 정보와 AI 답변을 위해 전송되는 정보의 구분을 보완했습니다. (버전 1.9 · 대상 앱 NOVA MAX AI v1.4.0)</div>
+      <div class="note">이 방침은 2026년 12월 18일부터 적용됩니다. 2026년 12월 18일 앱 v1.4.0의 권한·기능과 대조하고, 기기에만 저장되는 정보, AI 답변을 위해 전송되는 정보, 선택형 AI 제공자(Groq·OpenRouter·Cloudflare Workers AI)와 선택형 원격 동기화(NOVA SYNC — GitHub Gist·Cloudflare Worker)의 구분을 보완했습니다. (버전 1.9 · 대상 앱 NOVA MAX AI v1.4.0)</div>
     </section>
 
     <section class="art" id="s15">
