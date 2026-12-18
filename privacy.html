@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>개인정보처리방침 — NOVA MAX AI</title>
-<meta name="description" content="NOVA MAX AI 앱의 개인정보처리방침. 수집·처리하는 정보, 기기 권한, 외부 AI API 이용, 보관 및 파기, 국외 이전, 문의처를 안내합니다.">
+<meta name="description" content="NOVA MAX AI 앱의 개인정보처리방침. 기기에만 저장되는 정보와 AI 답변을 위해 HTTPS로 일시 전송되는 정보, 기기 권한, 보관 및 파기, 국외 이전, 문의처를 안내합니다.">
 <meta name="robots" content="index, follow">
 <meta name="author" content="@fingko0102">
 <meta name="theme-color" content="#080B12">
@@ -114,6 +114,18 @@
   }
   .contact b{color:#E9F0FA}
 
+  .glance{
+    margin:26px 0 6px;padding:18px 20px;border:1px solid rgba(57,139,255,.28);border-radius:16px;
+    background:var(--card);display:grid;gap:12px;
+  }
+  @media (min-width:640px){.glance{grid-template-columns:1fr 1fr}}
+  .glance .g-box{padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.025)}
+  .glance .g-title{font-size:12.5px;font-weight:800;letter-spacing:.02em;color:var(--blue-bright)}
+  .glance .g-box.local .g-title{color:#7FE3B4}
+  .glance ul{margin:8px 0 0 18px;font-size:13.5px;color:#B3C2D6}
+  .glance li{margin-top:5px}
+  .glance .g-unit{display:block;margin-top:6px;font-size:12px;font-weight:700;letter-spacing:.04em;color:#7A8AA1}
+
   footer{position:relative;z-index:1;border-top:1px solid var(--line);margin-top:26px;padding:26px 0 40px;background:rgba(6,9,15,.5)}
   .foot{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;font-size:13px;color:#6E7D93}
   .foot a{color:#8FA5C4}
@@ -163,14 +175,15 @@
     <span class="tag">Privacy Policy</span>
     <h1>NOVA MAX AI 개인정보처리방침</h1>
     <div class="meta">
-      <span>버전 <b>1.8</b></span>
-      <span>시행일 <b>2026년 12월 1일</b></span>
-      <span>최종 개정 <b>2026년 12월 1일</b></span>
+      <span>버전 <b>1.9</b></span>
+      <span>시행일 <b>2026년 12월 18일</b></span>
+      <span>최종 개정 <b>2026년 12월 18일</b></span>
       <span>대상 앱 <b>NOVA MAX AI (com.novamax.face) v1.4.0</b></span>
     </div>
     <div class="intro">
       NOVA MAX AI(패키지 이름 com.novamax.face, 이하 “앱”)는 기기 안에서 도는 개인용 AI 로봇 앱입니다.
-      이 앱은 NOVA MAX AI 개발자(@fingko0102)가 직접 만들고 운영하며, <strong>개발자의 별도 서버에 사용자의 대화·일정·위치를 모으는 곳은 없습니다.</strong>
+      이 앱은 NOVA MAX AI 개발자(@fingko0102)가 직접 만들고 운영하며, <strong>대화 기록·장기 기억·설정은 사용자 기기 내부에만 저장되고 개발자 서버에 수집·보관하지 않습니다.</strong>
+      AI 답변을 만들기 위해 사용자가 입력한 질문·음성 텍스트와 첨부 내용만 <strong>HTTPS 암호화 통신</strong>으로 AI 처리 중계(Cloudflare Worker)와 AI 모델 제공자(Google Gemini 등)에 <strong>일시 전달</strong>되며, 개발자 서버와 중계 서버에는 저장하지 않습니다.
       이 방침은 앱에 실제로 들어 있는 권한과 기능(버전 1.4.0)을 기준으로, 앱이 어떤 정보를 기기 안에서만 쓰는지, 어떤 정보가 어디로 전송되는지를 실제 동작 그대로 적은 것입니다.
     </div>
   </div>
@@ -178,6 +191,26 @@
 
 <main>
   <div class="wrap">
+    <div class="glance" aria-label="한눈에 보기">
+      <div class="g-box local">
+        <div class="g-title">기기에만 저장 · 개발자 서버에 수집·보관 안 함</div>
+        <ul>
+          <li>대화 기록</li>
+          <li>장기 기억</li>
+          <li>설정(노바 커스텀 눈 색·말투, 타이머·루틴, 일정, 사용량 횟수, 연동 자격증명)</li>
+        </ul>
+      </div>
+      <div class="g-box">
+        <div class="g-title">AI 답변을 만들 때만 잠시 전송 · 저장 안 함</div>
+        <ul>
+          <li>사용자가 입력한 질문·음성 텍스트(음성 인식 결과)</li>
+          <li>채팅에 첨부한 사진·PDF·텍스트 파일, 카메라로 찍은 사진 한 장</li>
+          <li><strong>HTTPS 암호화 통신</strong>으로 AI 처리 중계(Cloudflare Worker) → AI 모델 제공자(Google Gemini 등)에 일시 전달</li>
+        </ul>
+        <span class="g-unit">개발자 서버에는 수집·보관하지 않으며, 중계 서버에도 저장하지 않습니다</span>
+      </div>
+    </div>
+
     <nav class="toc" aria-label="목차">
       <h2>목차</h2>
       <ol>
@@ -204,6 +237,8 @@
       <ul>
         <li>NOVA MAX AI(패키지 이름 <code>com.novamax.face</code>)는 기기 안에서 도는 개인용 AI 로봇 앱입니다.</li>
         <li>이 앱은 NOVA MAX AI 개발자(@fingko0102)가 직접 만들고 운영하며, 개발자의 별도 서버에 사용자의 대화·일정·위치를 모으는 곳은 없습니다.</li>
+        <li><strong>대화 기록·장기 기억·설정은 사용자 기기 내부에만 저장되며 개발자 서버에 수집·보관되지 않습니다.</strong></li>
+        <li>AI 답변 생성을 위해서만, 사용자가 입력한 질문·음성 텍스트와 첨부 내용이 HTTPS 암호화 통신으로 AI 처리 중계(Cloudflare Worker)와 AI 모델 제공자(Google Gemini 등)에 일시 전달됩니다.</li>
         <li>아래 내용은 이 앱이 어떤 정보를 기기 안에서만 쓰는지, 어떤 정보가 어디로 전송되는지를 실제 동작 그대로 적은 것입니다.</li>
       </ul>
       <p>회원 가입 절차가 없고, 앱이 운영하는 계정도 두지 않습니다. 이름·주민등록번호·연락처 같은 개인 식별 정보를 모으지 않으며, 광고 ID도 쓰지 않습니다.</p>
@@ -211,7 +246,7 @@
 
     <section class="art" id="s2">
       <h2><span class="num">2.</span> 기기 안에서만 처리하는 정보</h2>
-      <p>아래 정보는 <strong>기기 밖으로 나가지 않습니다.</strong> 앱을 지우거나 저장 공간을 지우면 함께 지워집니다.</p>
+      <p><strong>대화 기록·장기 기억·설정은 사용자 기기 내부에만 저장되며 개발자 서버에 수집·보관되지 않습니다.</strong> 아래 정보는 기기 밖으로 나가지 않습니다. 앱을 지우거나 저장 공간을 지우면 함께 지워집니다.</p>
       <ul>
         <li><strong>대화 기록:</strong> 기기의 Room 데이터베이스에만 저장됩니다. 앱 밖으로 나가지 않으며, 대화 화면의 기록에서 대화를 지우면 함께 지워집니다.</li>
         <li><strong>장기 기억:</strong> 대화에서 기억해 달라고 한 내용이나 직접 추가한 기억은 기기의 Room 데이터베이스(<code>memories</code>)에만 저장됩니다. 다음 대화부터 AI가 참고하도록 시스템 프롬프트에 요약으로 들어가며, Settings › 메모리 관리에서 보거나 고치고 지울 수 있습니다.</li>
@@ -232,10 +267,11 @@
 
     <section class="art" id="s3">
       <h2><span class="num">3.</span> 외부로 전송되는 정보와 받는 곳</h2>
-      <p>아래 기능을 실행할 때만, 그 기능에 필요한 내용이 아래 서비스로 전송됩니다.</p>
+      <p>AI 답변을 만들기 위해서만, 사용자가 입력한 질문·음성 텍스트와 첨부 내용(답변에 필요한 직전 대화 맥락 포함)이 <strong>HTTPS 암호화 통신</strong>으로 AI 처리 중계(Cloudflare Worker)와 AI 모델 제공자(Google Gemini 등)에 <strong>일시 전달</strong>됩니다. 대화 기록·장기 기억·설정 파일 자체가 전송되거나 개발자 서버에 보관되지는 않습니다. 아래 기능을 실행할 때만, 그 기능에 필요한 내용이 아래 서비스로 전송됩니다.</p>
       <ul>
-        <li><strong>NOVA MAX 백엔드(Cloudflare Worker):</strong> 대화는 기본으로 <code>https://nova-max-api.fingko.workers.dev</code>로 보내져 Google Gemini(<code>generativelanguage.googleapis.com</code>)로 중계됩니다. <strong>Gemini 키는 이 서버의 Secret에만 있고 앱 안에는 들어 있지 않습니다.</strong> 설정에서 다른 Backend Endpoint 주소를 직접 넣으면 그 주소로 전송되고, 그 서버의 처리와 보관은 사용자가 고른 서버의 정책을 따릅니다.</li>
-        <li><strong>Gemini API(Google):</strong> 위 경로로 전달된 사용자의 메시지와 대화 맥락이 답변을 만들기 위해 Google의 <code>generativelanguage.googleapis.com</code>으로 전송됩니다. AI 브리핑을 켜 두면 도시 이름, 오늘 날씨, 오늘 일정의 제목과 시간, 뉴스 제목이 요약을 위해 함께 전송됩니다. 노바 커스텀에서 고른 말투 지시문도 답변 태도를 정하기 위해 함께 전송됩니다. 이 내용의 처리와 보관은 Google의 정책을 따릅니다.</li>
+        <li><strong>NOVA MAX 백엔드(Cloudflare Worker):</strong> AI 대화는 기본으로 <code>https://nova-max-api.fingko.workers.dev</code>로 HTTPS 전송되어 Google Gemini(<code>generativelanguage.googleapis.com</code>)로 중계됩니다. 이 워커는 요청을 AI 모델 제공자에게 넘겨주기만 하며 질문·음성 텍스트·첨부 내용을 저장하지 않습니다. <strong>Gemini 키는 이 서버의 Secret에만 있고 앱 안에는 들어 있지 않습니다.</strong> 설정에서 다른 Backend Endpoint 주소를 직접 넣으면 그 주소로 전송되고, 그 서버의 처리와 보관은 사용자가 고른 서버의 정책을 따릅니다.</li>
+        <li><strong>Gemini API(Google):</strong> 위 경로로 전달된 사용자의 질문·음성 텍스트(음성 인식 결과)와 대화 맥락, 첨부 내용이 답변을 만들기 위해 Google의 <code>generativelanguage.googleapis.com</code>으로 전송됩니다. AI 브리핑을 켜 두면 도시 이름, 오늘 날씨, 오늘 일정의 제목과 시간, 뉴스 제목이 요약을 위해 함께 전송됩니다. 노바 커스텀에서 고른 말투 지시문도 답변 태도를 정하기 위해 함께 전송됩니다. 이 내용의 처리와 보관은 Google의 정책을 따릅니다.</li>
+        <li><strong>다른 AI 모델 제공자(선택):</strong> 설정에서 외부 무료 AI(Groq · OpenRouter · Cloudflare Workers AI)를 직접 켠 경우에만, 사용자가 고른 모델의 제공자에게 같은 질문·음성 텍스트와 첨부 내용이 위 경로(Cloudflare Worker 중계 또는 직접 넣은 주소)로 HTTPS 전송됩니다. 기본 설정에서는 꺼져 있으며, 켜지 않으면 전송되지 않습니다. 이 내용의 처리와 보관은 해당 제공자의 정책을 따릅니다.</li>
         <li><strong>API 키:</strong> 직접 넣은 키가 있으면 그 키를 우선 쓰고, 없으면 기본 백엔드가 자기 키로 중계합니다. 키는 전송 요청의 인증에만 쓰입니다.</li>
         <li><strong>채팅 첨부 파일:</strong> 채팅에서 사용자가 직접 고른 사진·PDF·텍스트 파일은 답변을 만들기 위해 위와 같은 경로(Cloudflare 백엔드 → Google Gemini)로 전송됩니다. 사진은 긴 변 1280px JPEG로 줄여 보내고, 텍스트 파일은 앞부분만 보냅니다. 실행·설치·압축 파일은 보낼 수 없으며, 첨부한 파일의 실제 내용은 기기에 저장하지 않고 대화 기록에는 파일 이름·종류·크기만 남깁니다.</li>
         <li><strong>노바 컨트롤(NOVA CONTROL · 접근성):</strong> 사용자가 켠 경우에만, 지금 화면의 버튼·글자·위치를 읽어 만든 <strong>화면 요약</strong>이 다음 동작을 고르기 위해 위와 같은 경로(Cloudflare 백엔드 → Google Gemini)로 전송됩니다. 읽은 화면 자체는 기기에 저장하지 않습니다.</li>
@@ -243,7 +279,7 @@
         <li><strong>GitHub 업데이트 확인:</strong> 새 버전이 있는지 확인할 때 <code>api.github.com</code>에서 저장소(<code>fingko0102/NOVA-MAX-Web</code>)의 최신 발매작 정보를 받아 옵니다. 이때 보내는 개인정보는 없으며, 설치된 앱 버전과 발매작 버전을 비교하는 데만 씁니다. 새 버전을 내려받을 때는 <code>github.com</code>·<code>objects.githubusercontent.com</code>에서 APK 파일만 받아 옵니다.</li>
         <li><strong>Open-Meteo:</strong> 현재 위치 날씨를 볼 때 좌표(위도·경도)를 보내고 날씨·미세먼지 값을 받습니다. API 키를 쓰지 않으며, 좌표를 저장하지 않습니다.</li>
         <li><strong>Google News RSS:</strong> 고른 카테고리의 뉴스 목록을 받아 옵니다. 보내는 개인정보는 없습니다.</li>
-        <li><strong>음성 인식:</strong> 소리를 글자로 바꿀 때 기기의 음성 인식 엔진(예: Google 음성 인식 서비스)을 씁니다. 기기 안에서만 처리하는지는 그 엔진이 정하며, 엔진에 따라 녹음이 제공자에게 전송될 수 있습니다.</li>
+        <li><strong>음성 인식:</strong> 소리를 글자로 바꿀 때 기기의 음성 인식 엔진(예: Google 음성 인식 서비스)을 씁니다. 기기 안에서만 처리하는지는 그 엔진이 정하며, 엔진에 따라 녹음이 제공자에게 전송될 수 있습니다. 설정에서 ‘직접 녹음’(호환 마이크) 방식을 쓰면 녹음한 소리가 대화와 같은 경로(Cloudflare Worker → Google Gemini)로 전송되어 글자로 받아써집니다.</li>
         <li><strong>모델 내려받기:</strong> 로컬 AI 모델(Qwen2.5 0.5B·1.5B)은 <code>huggingface.co</code>에서, 호출어 모델은 <code>alphacephei.com</code>에서 파일만 받아 옵니다. 이때 보내는 개인정보는 없습니다.</li>
         <li><strong>그 밖의 광고·분석·추적 도구는 넣지 않았습니다.</strong> 광고 ID를 쓰지 않습니다.</li>
       </ul>
@@ -253,10 +289,11 @@
             <tr><th>외부 서비스</th><th>이용 기능</th><th>전송되는 정보</th></tr>
           </thead>
           <tbody>
-            <tr><td data-label="외부 서비스">NOVA MAX 백엔드<br><span style="font-size:12.5px;color:#8C9DB4">nova-max-api.fingko.workers.dev</span></td><td data-label="이용 기능">AI 대화 중계</td><td data-label="전송되는 정보">대화 텍스트(기본 연결 시). 키는 서버 Secret에만 있음</td></tr>
-            <tr><td data-label="외부 서비스">Google Gemini API<br><span style="font-size:12.5px;color:#8C9DB4">generativelanguage.googleapis.com</span></td><td data-label="이용 기능">AI 대화, AI 브리핑 요약</td><td data-label="전송되는 정보">대화 텍스트, 브리핑을 켠 경우 도시 이름·날씨·일정 제목과 시간·뉴스 제목</td></tr>
+            <tr><td data-label="외부 서비스">NOVA MAX 백엔드<br><span style="font-size:12.5px;color:#8C9DB4">nova-max-api.fingko.workers.dev</span></td><td data-label="이용 기능">AI 대화·음성 받아쓰기 중계</td><td data-label="전송되는 정보">질문·음성 텍스트·첨부 내용(기본 연결 시, 중계만 하고 저장 안 함). 키는 서버 Secret에만 있음</td></tr>
+            <tr><td data-label="외부 서비스">Google Gemini API<br><span style="font-size:12.5px;color:#8C9DB4">generativelanguage.googleapis.com</span></td><td data-label="이용 기능">AI 대화, 음성 받아쓰기, AI 브리핑 요약</td><td data-label="전송되는 정보">질문·음성 텍스트·첨부 내용, 브리핑을 켠 경우 도시 이름·날씨·일정 제목과 시간·뉴스 제목</td></tr>
+            <tr><td data-label="외부 서비스">Groq · OpenRouter · Cloudflare Workers AI<br><span style="font-size:12.5px;color:#8C9DB4">설정에서 직접 켠 경우에만</span></td><td data-label="이용 기능">외부 무료 AI 대화</td><td data-label="전송되는 정보">질문·음성 텍스트·첨부 내용(켠 경우에만, 중계)</td></tr>
             <tr><td data-label="외부 서비스">GitHub Releases<br><span style="font-size:12.5px;color:#8C9DB4">api.github.com · github.com · objects.githubusercontent.com</span></td><td data-label="이용 기능">새 버전 확인, APK 내려받기</td><td data-label="전송되는 정보">없음(발매작 정보 조회와 파일 내려받기만)</td></tr>
-            <tr><td data-label="외부 서비스">사용자 지정 Backend Endpoint (선택)</td><td data-label="이용 기능">AI 대화</td><td data-label="전송되는 정보">대화 텍스트(사용자가 주소를 넣은 경우에만)</td></tr>
+            <tr><td data-label="외부 서비스">사용자 지정 Backend Endpoint (선택)</td><td data-label="이용 기능">AI 대화</td><td data-label="전송되는 정보">질문·음성 텍스트·첨부 내용(사용자가 주소를 넣은 경우에만)</td></tr>
             <tr><td data-label="외부 서비스">Open-Meteo<br><span style="font-size:12.5px;color:#8C9DB4">api.open-meteo.com · air-quality-api.open-meteo.com</span></td><td data-label="이용 기능">날씨·대기질 조회</td><td data-label="전송되는 정보">좌표(위도·경도). API 키를 쓰지 않으며 좌표를 저장하지 않음</td></tr>
             <tr><td data-label="외부 서비스">Google News RSS</td><td data-label="이용 기능">NOVA BRIEF 뉴스 목록</td><td data-label="전송되는 정보">없음(고른 분류의 뉴스 목록 요청)</td></tr>
             <tr><td data-label="외부 서비스">huggingface.co</td><td data-label="이용 기능">기기 내 AI 모델 내려받기(Qwen2.5 0.5B·1.5B)</td><td data-label="전송되는 정보">없음(모델 파일 내려받기만)</td></tr>
@@ -384,8 +421,9 @@
             <tr><th>이전받는 곳</th><th>이전 항목</th><th>이전 시점</th></tr>
           </thead>
           <tbody>
-            <tr><td data-label="이전받는 곳">NOVA MAX 백엔드(Cloudflare)</td><td data-label="이전 항목">대화 텍스트(중계)</td><td data-label="이전 시점">AI 대화를 보낼 때</td></tr>
-            <tr><td data-label="이전받는 곳">Google (Gemini API)</td><td data-label="이전 항목">대화 텍스트, 브리핑 자료(도시 이름·날씨·일정 제목과 시간·뉴스 제목)</td><td data-label="이전 시점">AI 대화·AI 브리핑을 요청할 때</td></tr>
+            <tr><td data-label="이전받는 곳">NOVA MAX 백엔드(Cloudflare)</td><td data-label="이전 항목">질문·음성 텍스트·첨부 내용(중계)</td><td data-label="이전 시점">AI 대화를 보낼 때</td></tr>
+            <tr><td data-label="이전받는 곳">Google (Gemini API)</td><td data-label="이전 항목">질문·음성 텍스트·첨부 내용, 브리핑 자료(도시 이름·날씨·일정 제목과 시간·뉴스 제목)</td><td data-label="이전 시점">AI 대화·AI 브리핑을 요청할 때</td></tr>
+            <tr><td data-label="이전받는 곳">Groq · OpenRouter · Cloudflare Workers AI</td><td data-label="이전 항목">질문·음성 텍스트·첨부 내용</td><td data-label="이전 시점">설정에서 외부 무료 AI를 켜고 대화할 때</td></tr>
             <tr><td data-label="이전받는 곳">GitHub</td><td data-label="이전 항목">없음(발매작 정보 조회·APK 내려받기)</td><td data-label="이전 시점">새 버전을 확인하거나 내려받을 때</td></tr>
             <tr><td data-label="이전받는 곳">Open-Meteo</td><td data-label="이전 항목">좌표(위도·경도)</td><td data-label="이전 시점">날씨·대기질을 조회할 때</td></tr>
             <tr><td data-label="이전받는 곳">Google News</td><td data-label="이전 항목">없음(뉴스 목록 요청만)</td><td data-label="이전 시점">브리핑 뉴스를 불러올 때</td></tr>
@@ -422,10 +460,10 @@
       <h2><span class="num">14.</span> 방침의 변경</h2>
       <ul>
         <li>방침이 바뀌면 앱 안에서 알리고, 이 문서의 버전과 시행일을 올립니다.</li>
-        <li>지금 보고 계신 문서는 <strong>버전 1.8 · 시행일 2026년 12월 1일</strong> 입니다.</li>
+        <li>지금 보고 계신 문서는 <strong>버전 1.9 · 시행일 2026년 12월 18일</strong> 입니다.</li>
       </ul>
       <p>같은 내용을 앱 안(설정 → 정보 → 개인정보처리방침)에서도 볼 수 있습니다.</p>
-      <div class="note">이 방침은 2026년 12월 1일부터 적용됩니다. 2026년 12월 13일 앱 v1.4.0의 권한·기능과 대조해 확인했습니다. (버전 1.9 · 대상 앱 NOVA MAX AI v1.4.0)</div>
+      <div class="note">이 방침은 2026년 12월 18일부터 적용됩니다. 2026년 12월 18일 앱 v1.4.0의 권한·기능과 대조하고, 기기에만 저장되는 정보와 AI 답변을 위해 전송되는 정보의 구분을 보완했습니다. (버전 1.9 · 대상 앱 NOVA MAX AI v1.4.0)</div>
     </section>
 
     <section class="art" id="s15">
