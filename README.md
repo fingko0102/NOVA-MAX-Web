@@ -9,6 +9,9 @@
 검은 화면 위 파란 두 눈으로 대화하고, 감정을 표현하고, 주변을 살피는 개인용 데스크톱 로봇.<br />
 인터넷이 끊겨도 기기 안의 AI가 이어받는 하이브리드 구조로, 혼자서 만들고 함께 자라나는 프로젝트입니다.
 
+<a href="https://play.google.com/store/apps/details?id=com.novamax.face">
+  <img src="https://img.shields.io/badge/Google_Play-정식_출시_받기-3DDC84?style=for-the-badge&logo=googleplay&logoColor=white" alt="Google Play에서 NOVA MAX AI 받기" />
+</a>
 <a href="https://fingko0102.github.io/NOVA-MAX-Web/">
   <img src="https://img.shields.io/badge/LIVE_DEMO-데모_바로_보기-398BFF?style=for-the-badge&logo=githubpages&logoColor=white" alt="라이브 데모 바로 보기" />
 </a>
@@ -17,6 +20,7 @@
 <img src="https://img.shields.io/badge/ESP32-WROOM--32-E7352C?style=for-the-badge&logo=espressif&logoColor=white" alt="ESP32-WROOM-32" />
 <img src="https://img.shields.io/badge/v1.4.0-NOVA_MAX_AI-398BFF?style=for-the-badge" alt="NOVA MAX AI v1.4.0" />
 
+[Google Play](https://play.google.com/store/apps/details?id=com.novamax.face) ·
 [라이브 데모](https://fingko0102.github.io/NOVA-MAX-Web/) ·
 [미리보기](#-미리보기) ·
 [주요 기능](#-주요-기능) ·
@@ -36,7 +40,7 @@
 - 🆓 **모든 기능 무료** (v1.1.1~): 인앱 결제·구독·인앱 상품이 없고, 기능을 잠그거나 횟수로 막지 않습니다. 무료 AI 제공자의 하루 호출 한도(모델별 80회)는 기기 안에서만 세어 다른 무료 모델로 넘어가는 데 씁니다.
 - ☁️ **Cloudflare Workers AI** (v1.1.3): 결제 없이 매일 무료 뉴런으로 답하는 AI 경로를 추가했습니다. 코딩·추론은 Cloudflare → OpenRouter → Gemini Thinking 순서로 라우팅하고, 답마다 `☁️ Cloudflare GPT-OSS` 배지로 보여 줍니다.
 - 🎙️ **호출어 정밀화** (v1.1.3): **‘헤이 노바’에만** 반응합니다. ‘노바’ 단독·‘높았다·대로 봐·해봐’ 같은 일상 단어에는 깨어나지 않고, 부분 결과 안정화 시간도 400ms로 늘렸습니다.
-- 📲 **지금 써보기 — Google Play 비공개 테스트**: [테스트 참여](https://play.google.com/apps/testing/com.novamax.face) · [테스터 그룹](https://groups.google.com/g/nova-max-ai). 2026-12-03 시작해 14일을 채우면 **2026-12-17부터 정식 출시(프로덕션) 신청**이 열립니다.
+- 📲 **Google Play 정식 출시**: [Google Play에서 NOVA MAX AI 받기](https://play.google.com/store/apps/details?id=com.novamax.face). 비공개 테스트를 마치고 **정식 출시**되어, 테스터 가입 없이 누구나 무료로 설치할 수 있습니다.
 - 🔐 **APK는 이 저장소에 없습니다**: 공개 저장소에는 앱 바이너리를 올리지 않고, 직접 설치용 APK는 비공개 저장소에서 관리합니다.
 - 📄 **약관·방침**: [개인정보처리방침](https://fingko0102.github.io/NOVA-MAX-Web/privacy.html) · [이용약관](https://fingko0102.github.io/NOVA-MAX-Web/terms.html) · 삭제 요청은 [저장소 이슈](https://github.com/fingko0102/NOVA-MAX-Web/issues)
 
