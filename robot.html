@@ -226,8 +226,8 @@
       <button class="stop-big" id="stopBig" title="안전 정지">■ 정지 · STOP</button>
       <div class="sliders">
         <label class="slider-row">
-          <span class="sl-label">속도 <small>80–255</small></span>
-          <input type="range" id="speedRange" min="80" max="255" value="180" step="1" aria-label="속도">
+          <span class="sl-label">속도 <small>60–255</small></span>
+          <input type="range" id="speedRange" min="60" max="255" value="180" step="1" aria-label="속도">
           <span class="sl-val" id="speedVal">180</span>
         </label>
         <label class="slider-row">
@@ -267,7 +267,7 @@
         <div class="bb-lead">아래 3가지를 확인해 주세요:</div>
         <ol class="bb-checks">
           <li>로봇(ESP32) 전원이 켜져 있는지</li>
-          <li>옛날 v1.0.0(Classic SPP)이 아니라 <b>BLE v2.0.0 (nova_max_esp32_ble.ino)</b> 펌웨어가 올라가 있는지</li>
+          <li>옛날 v1.0.0(Classic SPP)이 아니라 <b>BLE v2.1.0 (nova_max_esp32_ble.ino)</b> 펌웨어가 올라가 있는지</li>
           <li>안드로이드 Chrome의 <b>위치(GPS)·근처 기기</b> 권한이 켜져 있는지</li>
         </ol>
         <div class="bb-actions">
@@ -296,7 +296,7 @@
         <div class="tile">
           <small>서보 각도</small>
           <b><span id="servoNow">90</span><i>°</i></b>
-          <span class="tile-sub" id="fwVal">ESP32 v2.0.0</span>
+          <span class="tile-sub" id="fwVal">ESP32 v2.1.0</span>
         </div>
       </div>
 
@@ -308,6 +308,7 @@
         <div><i>⚠️</i><span>전진 중 초음파가 15cm 이내 장애물을 보면 스스로 멈춰요 (빠져나오려면 후진·회전!)</span></div>
         <div><i>🔵</i><span><b>블루투스 연결</b> 한 번 누르면 포트·케이블 없이 바로 연결! (Chrome·Edge PC/안드로이드)</span></div>
         <div><i>🔌</i><span>USB/COM 보조 = USB-C 직결 · 115200 baud · 키보드 <b>WASD·방향키</b>, <kbd>Esc</kbd> 정지</span></div>
+        <div><i>⚡</i><span>주행 중 <b>속도 슬라이더</b>를 움직이면 방향은 그대로, 속도만 즉시 바뀌어요 (1kHz PWM · 60–255)</span></div>
       </div>
     </section>
 
@@ -315,7 +316,7 @@
 
   <footer class="foot">
     <span>NOVA MAX AI · NOVA Lab · @fingko0102</span>
-    <span>BLE NUS <code>6E400001…</code> · 0.9초 ping · 펌웨어 v2.0.0 · <a href="https://fingko0102.github.io/NOVA-MAX-Web/">공식 사이트</a></span>
+    <span>BLE NUS <code>6E400001…</code> · 0.9초 ping · 펌웨어 v2.1.0 · <a href="https://fingko0102.github.io/NOVA-MAX-Web/">공식 사이트</a></span>
   </footer>
 
 </div>
@@ -325,12 +326,13 @@
   'use strict';
 
   /* ════════════ ROBOT CONSOLE ════════════
-     BLE Nordic UART Service — nova_max_esp32_ble.ino v2.0.0 과 UUID·프로토콜 일치
+     BLE Nordic UART Service — nova_max_esp32_ble.ino v2.1.0 과 UUID·프로토콜 일치
        Service 6E400001-B5A3-F393-E0A9-E50E24DCCA9E
        RX(Write, 앱→로봇) 6E400002-B5A3-F393-E0A9-E50E24DCCA9E
        TX(Notify, 로봇→앱) 6E400003-B5A3-F393-E0A9-E50E24DCCA9E
      JSON 한 줄(\n 종료):
        {"type":"command","action":"forward|backward|left|right|stop","speed":180}
+       {"type":"speed","speed":180}          ← 주행 중 슬라이더 실시간 속도 변경 (v2.1.0)
        {"type":"servo","angle":90}
        {"type":"ping"}                       ← 0.9초마다 (펌웨어 워치독 1.5초)
      로봇 → 앱: status / sensor / motor / ack
@@ -347,9 +349,10 @@
   var serialSupported = ('serial' in navigator);
   var port=null, writer=null, reader=null, connected=false, connMode=null, demo=true;
   var bleDevice=null, bleServer=null, bleTx=null, bleRx=null, bleBuf='', bleWriteQueue=Promise.resolve();
-  var firmware='2.0.0', motorState='stop', dist=-1, speed=180;
+  var firmware='2.1.0', motorState='stop', dist=-1, speed=180;
   var demoMoving=null, demoDist=72, demoBlocked=false;
   var pingTimer=null, wq=Promise.resolve(), servoThrottle=null, lastServoSent=-1;
+  var speedThrottle=null, lastSpeedSentMs=0;
   var kbControl=false;
   var enc=new TextEncoder(), dec=new TextDecoder();
 
@@ -818,7 +821,7 @@
     demo=!demo;
     if(demo){
       demoDist=Math.max(demoDist,72); demoBlocked=false; demoMoving=null;
-      el.fwVal.textContent='ESP32 v2.0.0'; setDist(demoDist); setMotor('stop'); setFace('default');
+      el.fwVal.textContent='ESP32 v2.1.0'; setDist(demoDist); setMotor('stop'); setFace('default');
       say('데모 모드예요. 버튼을 눌러 가상 로봇을 움직여 보세요!');
     } else {
       setDist(-1); setFace('default');
@@ -831,8 +834,28 @@
     if(kbControl){ say('키보드 조종 모드! 방향키·WASD로 움직이고, Esc로 정지·종료해요.'); }
     else { say('키보드 조종 모드를 껐어요.'); }
   });
+  /* 속도 슬라이더 — 주행 중이면 끄는 동안 ~60ms 간격으로 {"type":"speed"} 실시간 전송 */
+  function sendSpeedLive(){
+    if(!(connected && motorState!=='stop')) return;
+    sendJSON({type:'speed', speed:Number(speed)});
+    lastSpeedSentMs=Date.now();
+    logLast('speed · '+speed);
+  }
   el.speedRange.addEventListener('input', function(){
     speed=Number(el.speedRange.value); el.speedVal.textContent=String(speed);
+    if(!(connected && motorState!=='stop')) return;
+    var wait=60-(Date.now()-lastSpeedSentMs);
+    if(wait<=0){
+      if(speedThrottle){ clearTimeout(speedThrottle); speedThrottle=null; }
+      sendSpeedLive();
+    } else if(!speedThrottle){
+      speedThrottle=setTimeout(function(){ speedThrottle=null; sendSpeedLive(); }, wait);
+    }
+  });
+  el.speedRange.addEventListener('change', function(){
+    speed=Number(el.speedRange.value); el.speedVal.textContent=String(speed);
+    if(speedThrottle){ clearTimeout(speedThrottle); speedThrottle=null; }
+    if(connected && motorState!=='stop') sendSpeedLive();   /* 손을 뗀 최종값은 항상 전송 */
   });
   el.servoRange.addEventListener('input', function(){
     var a=Number(el.servoRange.value);
