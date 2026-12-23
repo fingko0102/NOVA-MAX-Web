@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0A0E17">
+<meta name="description" content="NOVA MAX AI 1호기 로봇 조종 콘솔 — Web Bluetooth(BLE NUS) · USB/COM 보조 · 15cm 초음파 자동 정지">
+<title>NOVA MAX AI — 로봇 조종 콘솔</title>
+<style>
+  :root{
+    --bg:#0A0E17; --bg2:#070B13; --panel:#0F1727; --panel2:#0C1322;
+    --line:rgba(120,170,255,.2); --line2:rgba(120,170,255,.34);
+    --blue:#398BFF; --blue2:#6FB1FF; --blue3:#9FD2FF; --cyan:#4FE3D8;
+    --text:#EAF2FF; --body:#CBD8EC; --muted:#96ABC8; --dim:#6F86A5;
+    --green:#58E0A7; --amber:#FFD98A; --red:#FF5B5B;
+    --font:"Pretendard","Noto Sans KR","Noto Sans CJK KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,"Segoe UI",sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{background:var(--bg);color:var(--text);font-family:var(--font);letter-spacing:-.01em}
+  html{-webkit-text-size-adjust:100%}
+  body{min-height:100dvh;line-height:1.4;background:radial-gradient(1100px 520px at 88% -10%,rgba(57,139,255,.13),transparent 62%),radial-gradient(900px 480px at -8% 110%,rgba(29,95,209,.11),transparent 64%),var(--bg);overflow-x:hidden}
+  button{font-family:inherit;color:inherit}
+  kbd{font-family:inherit;font-size:.82em;font-weight:800;padding:1px 6px;border-radius:6px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.18);color:#CFE1FA}
+
+  .wrap{max-width:1180px;margin:0 auto;padding:14px 18px 26px}
+
+  /* ── top bar ── */
+  .top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 2px 12px}
+  .brand{display:flex;align-items:center;gap:10px;min-width:0}
+  .brand .mark{width:10px;height:10px;border-radius:50%;background:var(--blue);box-shadow:0 0 12px rgba(57,139,255,.9);flex:0 0 auto}
+  .brand b{font-size:16px;font-weight:900;letter-spacing:-.01em;white-space:nowrap}
+  .brand span{font-size:12.5px;font-weight:800;color:var(--muted);white-space:nowrap}
+  .conn-pill{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.14);font-size:13px;font-weight:800;color:#BFD4F0;white-space:nowrap}
+  .conn-dot{width:8px;height:8px;border-radius:50%;background:var(--amber);box-shadow:0 0 9px rgba(255,196,86,.75);flex:0 0 auto}
+  .conn-dot.on{background:var(--green);box-shadow:0 0 9px rgba(88,224,167,.9)}
+
+  /* ── NOVA FACE (two glowing pill eyes only — no mouth, no frame, no halo) ── */
+  .face{--u:1.55px;display:block;line-height:0;flex:0 0 auto}
+  .face .eyes{display:flex;align-items:center;gap:calc(var(--u)*24);transition:gap .3s ease,transform .3s ease}
+  .face .eye{display:block;width:calc(var(--u)*30);height:calc(var(--u)*50);border-radius:999px;
+    background:linear-gradient(180deg,#A9DBFF 0%,#4F9CFF 46%,#2A6EDF 100%);
+    box-shadow:0 0 calc(var(--u)*12) rgba(57,139,255,.55),0 0 calc(var(--u)*26) rgba(57,139,255,.22);
+    transition:width .28s ease,height .28s ease,border-radius .28s ease,transform .28s ease,opacity .28s ease}
+  .face[data-face="happy"] .eye{width:calc(var(--u)*32);height:calc(var(--u)*44)}
+  .face[data-face="curious"] .eyes{transform:rotate(-6deg) translateY(calc(var(--u)*-3));gap:calc(var(--u)*28)}
+  .face[data-face="curious"] .eye:first-child{height:calc(var(--u)*52)}
+  .face[data-face="curious"] .eye:last-child{height:calc(var(--u)*40);width:calc(var(--u)*26)}
+  .face[data-face="think"] .eyes{transform:translateY(calc(var(--u)*-4));gap:calc(var(--u)*20)}
+  .face[data-face="think"] .eye{height:calc(var(--u)*38)}
+  .face[data-face="sleep"] .eyes{gap:calc(var(--u)*16)}
+  .face[data-face="sleep"] .eye{height:calc(var(--u)*7);opacity:.62}
+
+  /* ── hero (face + NOVA reaction) ── */
+  .hero{display:flex;align-items:center;gap:22px;padding:8px 6px 16px}
+  .hero .face{--u:1.55px}
+  .say-wrap{min-width:0;flex:1}
+  .say-label{display:block;font-size:11.5px;font-weight:800;letter-spacing:.08em;color:#7FA6D8}
+  .say{font-size:19px;font-weight:800;color:#DCE9FB;line-height:1.35;margin-top:3px}
+  .last{display:block;margin-top:5px;font-size:12px;font-weight:700;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  /* ── layout ── */
+  .grid{display:grid;grid-template-columns:minmax(320px,432px) minmax(0,1fr);gap:14px;align-items:start}
+  .card{background:linear-gradient(160deg,rgba(17,28,46,.96),rgba(11,18,32,.96));border:1px solid var(--line);border-radius:22px;box-shadow:0 20px 44px -30px rgba(0,0,0,.9)}
+  .pad{padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px}
+  .status{padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+
+  /* ── d-pad ── */
+  .dpad{display:grid;grid-template-columns:1fr 1.12fr 1fr;grid-template-rows:repeat(3,80px);gap:9px}
+  .pbtn{border-radius:18px;border:1px solid rgba(120,170,255,.32);background:linear-gradient(170deg,rgba(31,54,92,.96),rgba(13,22,38,.97));color:#E2EEFF;
+    font-size:24px;font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;line-height:1;
+    transition:transform .1s,background .14s,border-color .14s,box-shadow .14s;touch-action:manipulation;user-select:none}
+  .pbtn span{font-size:13.5px;font-weight:800;color:#A9C4E6;margin-top:5px}
+  .pbtn:hover{border-color:rgba(57,139,255,.7);background:linear-gradient(170deg,rgba(40,78,142,.98),rgba(16,28,50,.98))}
+  .pbtn:active,.pbtn.active{transform:scale(.965);background:linear-gradient(170deg,#3F8DFF,#1F5FD2);border-color:#8CC4FF;box-shadow:0 0 22px rgba(57,139,255,.5)}
+  .pbtn.active span{color:#EAF4FF}
+  .pbtn.up{grid-column:2;grid-row:1}
+  .pbtn.left{grid-column:1;grid-row:2}
+  .pbtn.center{grid-column:2;grid-row:2;border-color:rgba(255,255,255,.22);background:linear-gradient(170deg,rgba(30,38,54,.96),rgba(14,19,30,.97))}
+  .pbtn.right{grid-column:3;grid-row:2}
+  .pbtn.down{grid-column:2;grid-row:3}
+  .pbtn.center span{color:#C6D4E8}
+
+  .stop-big{height:62px;border-radius:18px;border:1px solid rgba(255,120,120,.78);background:linear-gradient(180deg,#FF5B5B,#C62828);color:#fff;font-size:24px;font-weight:900;letter-spacing:.02em;cursor:pointer;
+    box-shadow:0 10px 24px -12px rgba(255,80,80,.85),inset 0 1px 0 rgba(255,255,255,.3);transition:transform .1s;touch-action:manipulation}
+  .stop-big:active{transform:scale(.975)}
+
+  .sliders{display:grid;gap:9px;margin-top:2px}
+  .slider-row{display:grid;grid-template-columns:96px 1fr 50px;align-items:center;gap:10px;font-size:14.5px;color:#BFD4F0;font-weight:800}
+  .slider-row .sl-label small{font-size:11.5px;color:var(--dim);font-weight:700;margin-left:2px}
+  .slider-row .sl-val{text-align:right;font-size:18px;font-weight:900;color:var(--blue2);font-variant-numeric:tabular-nums}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:999px;background:rgba(255,255,255,.13);outline:none;cursor:pointer}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:linear-gradient(180deg,#8CC8FF,#398BFF);border:2px solid #DCEBFF;box-shadow:0 0 12px rgba(57,139,255,.7)}
+  input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#5AA6FF;border:2px solid #DCEBFF}
+
+  /* ── status panel ── */
+  .conn-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .conn-info{min-width:0}
+  .conn-info b{display:block;font-size:18px;font-weight:900;letter-spacing:-.02em}
+  .conn-info small{display:block;font-size:12.5px;color:#8FA5C2;line-height:1.38;margin-top:2px}
+  .conn-btns{display:flex;flex-direction:column;gap:6px;flex:0 0 auto;align-items:stretch}
+  .connect-btn{padding:11px 15px;border-radius:14px;border:1px solid rgba(57,139,255,.62);background:linear-gradient(160deg,#3F8DFF,#1F5FD2);color:#fff;font-size:15px;font-weight:900;cursor:pointer;
+    box-shadow:0 8px 20px -12px rgba(57,139,255,.85);white-space:nowrap;transition:transform .1s;touch-action:manipulation}
+  .connect-btn:active{transform:scale(.97)}
+  .connect-btn.dim{opacity:.55}
+  .connect-btn:disabled{cursor:default;opacity:.5}
+  .connect-btn.ghost{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.22);box-shadow:none;font-size:12.5px;font-weight:800;padding:7px 11px;color:#B9CCE6}
+
+  .toggle-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .toggle-btn{padding:8px 13px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.04);color:#B9CCE6;font-size:13.5px;font-weight:800;cursor:pointer;white-space:nowrap;touch-action:manipulation}
+  .toggle-btn b{font-weight:900;color:#D5E3F8;margin-left:3px}
+  .toggle-btn.on{border-color:rgba(88,224,167,.55);background:rgba(88,224,167,.13);color:#B9F5DD}
+  .toggle-btn.on b{color:#7CF0C0}
+  #kbBtn.on{border-color:rgba(57,139,255,.7);background:rgba(57,139,255,.18);color:#CFE4FF}
+  #kbBtn.on b{color:#8CC4FF}
+  .kb-hint{font-size:12px;color:#8FA5C2;margin-left:auto;white-space:nowrap;opacity:.55}
+  .kb-hint.show{opacity:1;color:var(--blue3);font-weight:800}
+
+  .tiles{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:9px}
+  .tile{padding:10px 12px;border-radius:16px;background:rgba(57,139,255,.07);border:1px solid rgba(120,170,255,.2);min-width:0}
+  .tile small{display:block;font-size:11.5px;font-weight:800;letter-spacing:.04em;color:#8FA6C4}
+  .tile b{display:flex;align-items:baseline;gap:3px;font-size:30px;font-weight:900;line-height:1.18;font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:#EAF2FF;white-space:nowrap}
+  .tile b i{font-style:normal;font-size:14px;font-weight:800;color:#8FA6C4}
+  .tile .tile-state{font-size:22px;line-height:1.42}
+  .tile .tile-sub{display:block;font-size:11.5px;color:#7E94B2;font-weight:700;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tile.warn{border-color:rgba(255,107,107,.7);background:rgba(255,107,107,.12)}
+  .tile.warn b{color:#FFB4B4}
+  .distbar{height:6px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:5px}
+  #distFill{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#58E0A7,#398BFF);transition:width .16s linear}
+  .tile.warn #distFill{background:linear-gradient(90deg,#FF9A6B,#FF5B5B)}
+
+  .obstacle{display:flex;align-items:center;gap:9px;padding:8px 13px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.1);font-size:13.5px;font-weight:800;color:#9FB4D0}
+  .obstacle.warn{border-color:rgba(255,107,107,.7);background:rgba(255,107,107,.14);color:#FFC9C9}
+  .obstacle .obs-ico{font-size:15px;flex:0 0 auto}
+
+  .tips{display:grid;gap:5px;padding:9px 12px;border-radius:15px;background:rgba(255,255,255,.03);border:1px dashed rgba(120,170,255,.25)}
+  .tips div{display:flex;gap:8px;font-size:12.5px;color:#A9BDD7;font-weight:700;line-height:1.42}
+  .tips i{font-style:normal;flex:0 0 auto}
+
+  .foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:14px;padding:0 4px;font-size:12px;color:var(--dim);font-weight:700}
+  .foot a{color:var(--blue2);text-decoration:none;font-weight:800}
+  .foot a:hover{text-decoration:underline}
+
+  /* ── mobile ── */
+  @media (max-width:820px){
+    .wrap{padding:10px 12px 22px}
+    .grid{grid-template-columns:1fr}
+    .top{padding:0 2px 8px}
+    .brand span{display:none}
+    .hero{gap:16px;padding:4px 4px 12px}
+    .hero .face{--u:1.35px}
+    .say{font-size:17px}
+    .conn-row{flex-direction:column;align-items:stretch;gap:9px}
+    .conn-btns{flex-direction:column}
+    .conn-btns .connect-btn{width:100%}
+    .conn-btns .connect-btn.ghost{padding:8px 11px}
+    .dpad{grid-template-rows:repeat(3,88px)}
+    .pbtn{font-size:26px}
+    .pbtn span{font-size:14px}
+    .stop-big{height:66px;font-size:25px}
+    .kb-hint{display:none}
+    .slider-row{grid-template-columns:112px 1fr 46px;gap:8px;font-size:14px}
+    .slider-row .sl-label small{font-size:11px}
+    .tiles{gap:6px}
+    .tile{padding:8px 9px}
+    .tile b{font-size:25px}
+    .tile .tile-state{font-size:17px}
+    .tile .tile-sub{font-size:10.5px}
+  }
+  @media (max-width:380px){
+    .hero .face{--u:1.1px}
+    .dpad{grid-template-rows:repeat(3,78px)}
+    .tile b{font-size:22px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand"><span class="mark"></span><b>NOVA MAX AI</b><span>로봇 조종 콘솔 · 1호기</span></div>
+    <div class="conn-pill" id="connPill"><span class="conn-dot" id="connDot"></span><span id="connMini">데모 모드 · 가상 로봇</span></div>
+  </header>
+
+  <section class="hero" aria-label="NOVA 반응">
+    <div class="face" id="robotFace" data-face="default" aria-hidden="true">
+      <div class="eyes"><span class="eye"></span><span class="eye"></span></div>
+    </div>
+    <div class="say-wrap">
+      <span class="say-label">NOVA의 반응</span>
+      <p class="say" id="robotSay" aria-live="polite">데모 모드예요. 방향 버튼을 눌러 가상 로봇을 움직여 보세요!</p>
+      <span class="last" id="lastLine">마지막 응답 · —</span>
+    </div>
+  </section>
+
+  <main class="grid">
+
+    <section class="card pad" aria-label="조종 패드">
+      <div class="dpad" role="group" aria-label="방향 조종">
+        <button class="pbtn up" data-move="forward" title="전진" aria-label="전진">▲<span>전진</span></button>
+        <button class="pbtn left" data-move="left" title="좌회전" aria-label="좌회전">◀<span>좌회전</span></button>
+        <button class="pbtn center" data-move="stop" title="정지" aria-label="정지">■<span>정지</span></button>
+        <button class="pbtn right" data-move="right" title="우회전" aria-label="우회전">▶<span>우회전</span></button>
+        <button class="pbtn down" data-move="backward" title="후진" aria-label="후진">▼<span>후진</span></button>
+      </div>
+      <button class="stop-big" id="stopBig" title="안전 정지">■ 정지 · STOP</button>
+      <div class="sliders">
+        <label class="slider-row">
+          <span class="sl-label">속도 <small>80–255</small></span>
+          <input type="range" id="speedRange" min="80" max="255" value="180" step="1" aria-label="속도">
+          <span class="sl-val" id="speedVal">180</span>
+        </label>
+        <label class="slider-row">
+          <span class="sl-label">서보 각도 <small>0–180°</small></span>
+          <input type="range" id="servoRange" min="0" max="180" value="90" step="1" aria-label="서보 각도">
+          <span class="sl-val" id="servoVal">90°</span>
+        </label>
+      </div>
+    </section>
+
+    <section class="card status" aria-label="연결 상태">
+      <div class="conn-row">
+        <div class="conn-info">
+          <b id="connTitle">데모 모드 · 가상 로봇</b>
+          <small id="connSub">방향 버튼을 누르면 가상 로봇이 움직여요 · 실제 로봇은 “블루투스 연결 (BLE)”로</small>
+        </div>
+        <div class="conn-btns">
+          <button class="connect-btn" id="bleBtn">🔵 블루투스 연결 (BLE · 포트 없음)</button>
+          <button class="connect-btn ghost" id="serialBtn" title="USB-C / COM 포트 보조 연결">USB/COM 보조</button>
+        </div>
+      </div>
+
+      <div class="toggle-row">
+        <button class="toggle-btn on" id="demoBtn" aria-pressed="true">🤖 데모 모드 <b>ON</b></button>
+        <button class="toggle-btn" id="kbBtn" aria-pressed="false">⌨️ 키보드 조종 <b>OFF</b></button>
+        <span class="kb-hint" id="kbHint">방향키·WASD · Esc 정지</span>
+      </div>
+
+      <div class="tiles">
+        <div class="tile" id="tileDist">
+          <small>초음파 거리</small>
+          <b><span id="distVal">--</span><i>cm</i></b>
+          <div class="distbar"><div id="distFill"></div></div>
+        </div>
+        <div class="tile">
+          <small>모터 상태</small>
+          <b class="tile-state" id="motorVal">정지</b>
+          <span class="tile-sub" id="motorRaw">stop</span>
+        </div>
+        <div class="tile">
+          <small>서보 각도</small>
+          <b><span id="servoNow">90</span><i>°</i></b>
+          <span class="tile-sub" id="fwVal">ESP32 v2.0.0</span>
+        </div>
+      </div>
+
+      <div class="obstacle" id="obstacleBox">
+        <span class="obs-ico">⚠️</span><span id="obstacleMsg">앞이 15cm 이내면 자동으로 멈춰요</span>
+      </div>
+
+      <div class="tips">
+        <div><i>⚠️</i><span>전진 중 초음파가 15cm 이내 장애물을 보면 스스로 멈춰요 (빠져나오려면 후진·회전!)</span></div>
+        <div><i>🔵</i><span><b>블루투스 연결</b> 한 번 누르면 포트·케이블 없이 바로 연결! (Chrome·Edge PC/안드로이드)</span></div>
+        <div><i>🔌</i><span>USB/COM 보조 = USB-C 직결 · 115200 baud · 키보드 <b>WASD·방향키</b>, <kbd>Esc</kbd> 정지</span></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="foot">
+    <span>NOVA MAX AI · NOVA Lab · @fingko0102</span>
+    <span>BLE NUS <code>6E400001…</code> · 0.9초 ping · 펌웨어 v2.0.0 · <a href="https://fingko0102.github.io/NOVA-MAX-Web/">공식 사이트</a></span>
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ════════════ ROBOT CONSOLE ════════════
+     BLE Nordic UART Service — nova_max_esp32_ble.ino v2.0.0 과 UUID·프로토콜 일치
+       Service 6E400001-B5A3-F393-E0A9-E50E24DCCA9E
+       RX(Write, 앱→로봇) 6E400002-B5A3-F393-E0A9-E50E24DCCA9E
+       TX(Notify, 로봇→앱) 6E400003-B5A3-F393-E0A9-E50E24DCCA9E
+     JSON 한 줄(\n 종료):
+       {"type":"command","action":"forward|backward|left|right|stop","speed":180}
+       {"type":"servo","angle":90}
+       {"type":"ping"}                       ← 0.9초마다 (펌웨어 워치독 1.5초)
+     로봇 → 앱: status / sensor / motor / ack
+  */
+  var NUS_SERVICE='6e400001-b5a3-f393-e0a9-e50e24dcca9e';
+  var NUS_RX='6e400002-b5a3-f393-e0a9-e50e24dcca9e';
+  var NUS_TX='6e400003-b5a3-f393-e0a9-e50e24dcca9e';
+  var BLE_CHUNK=20;
+  var PING_MS=900;
+  var OBSTACLE_CM=15;
+  var bleSupported = !!(navigator.bluetooth && navigator.bluetooth.requestDevice);
+  var serialSupported = ('serial' in navigator);
+  var port=null, writer=null, reader=null, connected=false, connMode=null, demo=true;
+  var bleDevice=null, bleServer=null, bleTx=null, bleRx=null, bleBuf='', bleWriteQueue=Promise.resolve();
+  var firmware='2.0.0', motorState='stop', dist=-1, speed=180;
+  var demoMoving=null, demoDist=72, demoBlocked=false;
+  var pingTimer=null, wq=Promise.resolve(), servoThrottle=null, lastServoSent=-1;
+  var kbControl=false;
+  var enc=new TextEncoder(), dec=new TextDecoder();
+
+  var el={
+    connDot:document.getElementById('connDot'), connMini:document.getElementById('connMini'),
+    connTitle:document.getElementById('connTitle'), connSub:document.getElementById('connSub'),
+    bleBtn:document.getElementById('bleBtn'), serialBtn:document.getElementById('serialBtn'),
+    demoBtn:document.getElementById('demoBtn'),
+    kbBtn:document.getElementById('kbBtn'), kbHint:document.getElementById('kbHint'),
+    tileDist:document.getElementById('tileDist'), distVal:document.getElementById('distVal'), distFill:document.getElementById('distFill'),
+    motorVal:document.getElementById('motorVal'), motorRaw:document.getElementById('motorRaw'),
+    servoNow:document.getElementById('servoNow'), servoVal:document.getElementById('servoVal'), servoRange:document.getElementById('servoRange'),
+    fwVal:document.getElementById('fwVal'), speedRange:document.getElementById('speedRange'), speedVal:document.getElementById('speedVal'),
+    obstacleBox:document.getElementById('obstacleBox'), obstacleMsg:document.getElementById('obstacleMsg'),
+    robotFace:document.getElementById('robotFace'), robotSay:document.getElementById('robotSay'), lastLine:document.getElementById('lastLine'),
+    stopBig:document.getElementById('stopBig')
+  };
+  var MOTOR_LABEL={forward:'전진',backward:'후진',left:'좌회전',right:'우회전',stop:'정지',blocked:'장애물 정지'};
+
+  function setFace(f){ if(el.robotFace && el.robotFace.dataset.face!==f) el.robotFace.dataset.face=f; }
+  function say(msg){ el.robotSay.textContent=msg; }
+  function logLast(msg){ el.lastLine.textContent='마지막 응답 · '+msg; }
+
+  function updateConnUI(){
+    var isBle=(connected && connMode==='ble'), isSer=(connected && connMode==='serial');
+    if(isBle){
+      el.connTitle.textContent='로봇 연결됨 · Bluetooth BLE';
+      el.connSub.textContent='NOVA-MAX-ESP32 · Nordic UART · 0.9초마다 ping 자동 전송';
+      el.connDot.classList.add('on'); el.connMini.textContent='로봇 연결됨 · BLE';
+    } else if(isSer){
+      el.connTitle.textContent='로봇 연결됨 · USB Serial';
+      el.connSub.textContent='NOVA-MAX-ESP32 · 115200 baud · 0.9초마다 ping 자동 전송';
+      el.connDot.classList.add('on'); el.connMini.textContent='로봇 연결됨 · USB';
+    } else if(demo){
+      el.connTitle.textContent='데모 모드 · 가상 로봇';
+      el.connSub.textContent = bleSupported
+        ? '방향 버튼을 누르면 가상 로봇이 움직여요 · 실제 로봇은 “블루투스 연결 (BLE)”로'
+        : '이 브라우저는 Web Bluetooth 미지원 · 데모 모드로 체험하세요 (Chrome/Edge + BLE 필요)';
+      el.connDot.classList.remove('on'); el.connMini.textContent='데모 모드 · 가상 로봇';
+    } else {
+      el.connTitle.textContent='연결 안 됨';
+      el.connSub.textContent='“블루투스 연결 (BLE)”을 누르거나 데모 모드를 켜 주세요';
+      el.connDot.classList.remove('on'); el.connMini.textContent='연결 안 됨';
+    }
+    el.bleBtn.textContent = isBle ? '🔵 BLE 연결 끊기' : '🔵 블루투스 연결 (BLE · 포트 없음)';
+    el.bleBtn.disabled = (!bleSupported && !isBle);
+    el.bleBtn.classList.toggle('dim', !bleSupported && !isBle);
+    if(el.serialBtn){
+      el.serialBtn.textContent = isSer ? '🔌 USB 연결 끊기' : 'USB/COM 보조';
+      var serOff = (!serialSupported && !isSer) || isBle;
+      el.serialBtn.disabled = serOff;
+      el.serialBtn.classList.toggle('dim', serOff);
+    }
+    el.demoBtn.setAttribute('aria-pressed', String(demo));
+    el.demoBtn.innerHTML='🤖 데모 모드 <b>'+(demo?'ON':'OFF')+'</b>';
+    el.demoBtn.classList.toggle('on', demo);
+  }
+
+  function setMotor(state){
+    motorState=state;
+    el.motorVal.textContent=MOTOR_LABEL[state]||state;
+    el.motorRaw.textContent=state;
+    [].slice.call(document.querySelectorAll('.pbtn')).forEach(function(b){
+      b.classList.toggle('active', b.dataset.move===state);
+    });
+  }
+
+  function setDist(d){
+    dist=d;
+    var known=(typeof d==='number' && d>=0);
+    if(!known){
+      el.distVal.textContent='--'; el.distFill.style.width='0%';
+      el.tileDist.classList.remove('warn'); el.obstacleBox.classList.remove('warn');
+      el.obstacleMsg.textContent='앞이 15cm 이내면 자동으로 멈춰요';
+      return;
+    }
+    el.distVal.textContent=String(Math.round(d));
+    var closeness=Math.max(4, Math.min(100, (1-Math.min(d,150)/150)*100));
+    el.distFill.style.width=closeness+'%';
+    var warn=(d<=OBSTACLE_CM);
+    el.tileDist.classList.toggle('warn', warn);
+    el.obstacleBox.classList.toggle('warn', warn);
+    el.obstacleMsg.textContent = warn ? '앞에 장애물! 15cm 이내 — 자동으로 멈춰요!' : '앞이 15cm 이내면 자동으로 멈춰요';
+  }
+
+  function setServoUI(a){
+    a=Math.max(0,Math.min(180,Math.round(Number(a)||0)));
+    el.servoNow.textContent=String(a); el.servoVal.textContent=a+'°'; el.servoRange.value=String(a);
+  }
+
+  /* ── 전송 (BLE = 20바이트 청크 / USB Serial = writer) ── */
+  function sendRaw(str){
+    if(!connected) return;
+    if(connMode==='ble'){ bleSend(enc.encode(str)); return; }
+    if(!writer) return;
+    wq = wq.then(function(){ return writer.write(enc.encode(str)); }).catch(function(){});
+  }
+  function sendJSON(obj){ sendRaw(JSON.stringify(obj)+'\n'); }
+
+  /* BLE RX 특성에 ≤20바이트 씩 순서대로 write — Windows/Mac/Android 모두 호환 */
+  function bleSend(bytes){
+    bleWriteQueue = bleWriteQueue.then(function(){
+      if(!connected || connMode!=='ble' || !bleRx) return;
+      var i=0;
+      function nextChunk(){
+        if(i>=bytes.length) return Promise.resolve();
+        var chunk=bytes.slice(i, Math.min(i+BLE_CHUNK, bytes.length));
+        i+=BLE_CHUNK;
+        var p;
+        if(bleRx.writeValueWithoutResponse && (!bleRx.properties || bleRx.properties.writeWithoutResponse!==false)){
+          p = bleRx.writeValueWithoutResponse(chunk);
+        } else {
+          p = bleRx.writeValue(chunk);
+        }
+        return Promise.resolve(p).then(function(){
+          if(i<bytes.length) return new Promise(function(r){ setTimeout(r, 6); }).then(nextChunk);
+        });
+      }
+      return nextChunk();
+    }).catch(function(){ logLast('BLE 쓰기 오류'); });
+  }
+
+  function startPing(){
+    stopPing();
+    pingTimer=setInterval(function(){ if(connected) sendRaw('{"type":"ping"}\n'); }, PING_MS);
+  }
+  function stopPing(){ if(pingTimer){ clearInterval(pingTimer); pingTimer=null; } }
+
+  function handleLine(line){
+    var msg;
+    try{ msg=JSON.parse(line); }catch(err){ logLast('원문 '+line.slice(0,40)); return; }
+    if(!msg || !msg.type) return;
+    if(msg.type==='status'){
+      if(msg.firmware){ firmware=msg.firmware; el.fwVal.textContent='ESP32 v'+firmware; }
+      logLast('status · '+(msg.state||'ready'));
+    } else if(msg.type==='sensor'){
+      if(typeof msg.distance==='number'){
+        setDist(msg.distance);
+        /* 안전 이중화: 전진 중 15cm 이내가 보고되면 앱에서도 즉시 STOP 전송 */
+        if(msg.distance>=0 && msg.distance<=OBSTACLE_CM && motorState==='forward' && connected){
+          doStop(); setFace('curious'); say('앞에 장애물! 15cm 이내라 스스로 멈췄어요.');
+          logLast('auto-stop · obstacle '+Math.round(msg.distance)+'cm');
+          return;
+        }
+      }
+      logLast('sensor · '+(msg.distance>=0? msg.distance+'cm' : '측정 안 됨'));
+    } else if(msg.type==='motor'){
+      if(msg.state){ setMotor(msg.state); if(msg.state==='blocked'){ setFace('curious'); say('앞에 장애물이 있어서 멈췄어요!'); } }
+      logLast('motor · '+msg.state);
+    } else if(msg.type==='ack'){
+      var m=msg.message||'';
+      if(m==='obstacle'){ setFace('curious'); say('앞에 장애물! 15cm 이내라 스스로 멈췄어요.'); }
+      else if(m==='obstacle-lock'){ say('장애물에 막혔어요! 먼저 후진이나 회전으로 빠져나와요.'); }
+      else if(m==='watchdog'){ say('신호가 끊겨서 안전하게 멈췄어요.'); setMotor('stop'); setFace('default'); }
+      logLast('ack · '+m);
+    }
+  }
+
+  /* BLE TX 알림(20B 청크로 쪼개져 옴) → '\n' 까지 이어 붙여 한 줄씩 처리 */
+  function onBleNotify(e){
+    var v=e && e.target ? e.target.value : null;
+    if(!v) return;
+    var bytes=new Uint8Array(v.buffer, v.byteOffset, v.byteLength);
+    bleBuf += dec.decode(bytes, {stream:true});
+    var idx;
+    while((idx=bleBuf.indexOf('\n'))>=0){
+      var line=bleBuf.slice(0,idx).replace(/\r$/,'').trim();
+      bleBuf=bleBuf.slice(idx+1);
+      if(line) handleLine(line);
+    }
+    if(bleBuf.length>4096) bleBuf='';
+  }
+
+  function readLoop(){
+    var buf='';
+    (function pump(){
+      if(!reader) return;
+      reader.read().then(function(res){
+        if(res.done){ handleDisconnect(); return; }
+        buf += dec.decode(res.value, {stream:true});
+        var idx;
+        while((idx=buf.indexOf('\n'))>=0){
+          var line=buf.slice(0,idx).replace(/\r$/,'').trim();
+          buf=buf.slice(idx+1);
+          if(line) handleLine(line);
+        }
+        pump();
+      }).catch(function(){ handleDisconnect(); });
+    })();
+  }
+
+  function handleDisconnect(){
+    stopPing();
+    var was=connMode;
+    connected=false; connMode=null;
+    if(was==='serial'){
+      try{ if(reader) reader.releaseLock(); }catch(err){}
+      try{ if(writer) writer.releaseLock(); }catch(err){}
+      try{ if(port && port.close) port.close().catch(function(){}); }catch(err){}
+      reader=null; writer=null; port=null;
+    }
+    bleDevice=null; bleServer=null; bleTx=null; bleRx=null; bleBuf=''; bleWriteQueue=Promise.resolve();
+    demo=true; demoDist=72; demoBlocked=false; demoMoving=null;
+    setDist(demoDist); setMotor('stop'); setFace('default');
+    say('로봇 연결이 끊겨서 데모 모드로 바꿨어요.');
+    updateConnUI();
+  }
+  function onBleGattDisconnected(){ if(connMode==='ble') handleDisconnect(); }
+
+  /* ── BLE 연결 ── */
+  function connectBle(){
+    if(!bleSupported){
+      el.connSub.textContent='이 브라우저는 Web Bluetooth를 지원하지 않아요. Chrome·Edge(PC/안드로이드)에서 열면 케이블 없이 블루투스로 연결할 수 있어요. 지금은 데모 모드로 체험하세요!';
+      return Promise.resolve(false);
+    }
+    setFace('think'); say('주변의 NOVA-MAX-ESP32를 찾는 중…');
+    return disconnectIfNeeded().then(function(){
+      return navigator.bluetooth.requestDevice({
+        filters:[{services:[NUS_SERVICE]},{namePrefix:'NOVA-MAX'}],
+        optionalServices:[NUS_SERVICE]
+      });
+    }).then(function(dev){
+      bleDevice=dev;
+      if(dev.addEventListener) dev.addEventListener('gattserverdisconnected', onBleGattDisconnected);
+      return dev.gatt.connect();
+    }).then(function(server){
+      bleServer=server;
+      return server.getPrimaryService(NUS_SERVICE);
+    }).then(function(service){
+      return service.getCharacteristic(NUS_TX).then(function(tx){
+        return service.getCharacteristic(NUS_RX).then(function(rx){
+          bleTx=tx; bleRx=rx;
+          if(bleTx.addEventListener) bleTx.addEventListener('characteristicvaluechanged', onBleNotify);
+          if(bleTx.startNotifications) return bleTx.startNotifications().catch(function(){});
+        });
+      });
+    }).then(function(){
+      connected=true; connMode='ble'; demo=false; firmware='—'; bleBuf=''; bleWriteQueue=Promise.resolve();
+      el.fwVal.textContent='ESP32 BLE 연결됨';
+      updateConnUI(); setFace('default');
+      say('블루투스로 로봇과 연결됐어요! 방향 버튼으로 직접 움직여 보세요.');
+      startPing();
+      sendRaw('{"type":"ping"}\n');
+      return true;
+    }).catch(function(err){
+      try{ if(bleDevice && bleDevice.gatt && bleDevice.gatt.connected) bleDevice.gatt.disconnect(); }catch(e2){}
+      bleDevice=null; bleServer=null; bleTx=null; bleRx=null; connected=false; connMode=null;
+      demo=true; setFace('default');
+      el.connSub.textContent='블루투스 연결이 취소되었거나 실패했어요. 로봇 전원이 켜져 있고 “NOVA-MAX-ESP32”가 가까이 있는지 확인해 주세요.'+((err&&err.name)?' ('+err.name+')':'');
+      updateConnUI();
+      return false;
+    });
+  }
+  function disconnectBle(){
+    if(!connected) return Promise.resolve();
+    sendJSON({type:'command', action:'stop', speed:speed});
+    return new Promise(function(resolve){
+      setTimeout(function(){
+        stopPing();
+        var dev=bleDevice, tx=bleTx;
+        try{ if(tx && tx.removeEventListener) tx.removeEventListener('characteristicvaluechanged', onBleNotify); }catch(err){}
+        try{ if(tx && tx.stopNotifications){ var sp=tx.stopNotifications(); if(sp&&sp.catch) sp.catch(function(){}); } }catch(err){}
+        try{ if(dev && dev.removeEventListener) dev.removeEventListener('gattserverdisconnected', onBleGattDisconnected); }catch(err){}
+        try{ if(dev && dev.gatt && dev.gatt.connected) dev.gatt.disconnect(); }catch(err){}
+        handleDisconnect(); resolve();
+      }, 120);
+    });
+  }
+
+  /* ── USB Serial (보조) ── */
+  function connectSerial(){
+    if(!serialSupported){
+      el.connSub.textContent='이 브라우저는 Web Serial을 지원하지 않아요. 블루투스 연결(BLE)을 쓰거나 Chrome·Edge PC에서 USB-C로 연결하세요.';
+      return Promise.resolve(false);
+    }
+    setFace('think'); say('USB 포트를 여는 중…');
+    return disconnectIfNeeded().then(function(){
+      return navigator.serial.requestPort();
+    }).then(function(p){
+      port=p;
+      return port.open({baudRate:115200});
+    }).then(function(){
+      if(!port) return;
+      writer=port.writable.getWriter();
+      reader=port.readable.getReader();
+      connected=true; connMode='serial'; demo=false; firmware='—';
+      el.fwVal.textContent='ESP32 USB 연결됨';
+      updateConnUI(); setFace('default');
+      say('USB로 로봇과 연결됐어요! 방향 버튼으로 직접 움직여 보세요.');
+      readLoop(); startPing();
+      sendRaw('{"type":"ping"}\n');
+      return true;
+    }).catch(function(){
+      port=null; writer=null; reader=null; connected=false; connMode=null;
+      demo=true; setFace('default');
+      el.connSub.textContent='연결이 취소되었거나 포트를 열지 못했어요. USB-C 직결 또는 OS에 페어링한 NOVA-MAX-ESP32 COM 포트(115200)를 골라 주세요.';
+      updateConnUI();
+      return false;
+    });
+  }
+  function disconnectSerial(){
+    if(!connected) return Promise.resolve();
+    sendJSON({type:'command', action:'stop', speed:speed});
+    return new Promise(function(resolve){
+      setTimeout(function(){
+        stopPing();
+        try{ if(reader) reader.cancel().catch(function(){}); }catch(err){}
+        handleDisconnect(); resolve();
+      }, 120);
+    });
+  }
+  function disconnectIfNeeded(){
+    if(!connected) return Promise.resolve();
+    return connMode==='ble' ? disconnectBle() : disconnectSerial();
+  }
+
+  /* ── demo mode ── */
+  function demoMove(action){
+    if(action==='forward'){
+      if(demoBlocked){ logLast('ack · obstacle-lock'); say('장애물에 막혔어요! 먼저 후진이나 회전으로 빠져나와요.'); return; }
+      if(demoDist<=OBSTACLE_CM){ demoBlocked=true; setMotor('blocked'); setFace('curious'); say('앞에 장애물이 있어서 출발할 수 없어요!'); return; }
+      demoMoving='forward'; setMotor('forward'); setFace('happy'); say('앞으로 출발! 초음파로 앞을 살피는 중…');
+    } else {
+      demoBlocked=false; demoMoving=action; setMotor(action); setFace('happy');
+      say(action==='backward' ? '뒤로 조금 물러나요.' : action==='left' ? '제자리에서 왼쪽으로!' : '제자리에서 오른쪽으로!');
+    }
+    logLast('command · '+action+' (speed '+speed+')');
+  }
+  function stopDemo(){
+    demoMoving=null; demoBlocked=false; setMotor('stop'); setFace('default');
+    say('멈췄어요! 안전 정지 완료.'); logLast('command · stop');
+  }
+  setInterval(function(){
+    if(!(demo && !connected)) return;
+    if(demoMoving==='forward'){ demoDist=Math.max(5, demoDist-1.5); }
+    else if(demoMoving==='backward'){ demoDist=Math.min(400, demoDist+2.0); }
+    if(demoMoving==='forward' && demoDist<=OBSTACLE_CM){
+      demoDist=OBSTACLE_CM; demoMoving=null; demoBlocked=true; setMotor('blocked'); setFace('curious');
+      say('앞에 장애물! 15cm 이내라 스스로 멈췄어요.'); logLast('ack · obstacle');
+    }
+    setDist(demoDist);
+  }, 100);
+
+  /* ── console commands ── */
+  function doMove(action){
+    if(action==='stop'){ doStop(); return; }
+    if(connected){
+      sendJSON({type:'command', action:action, speed:Number(speed)});
+      setMotor(action); setFace('happy');
+      say(action==='forward' ? '앞으로 출발!' : action==='backward' ? '뒤로 이동!' : action==='left' ? '왼쪽으로 회전!' : '오른쪽으로 회전!');
+      logLast('command · '+action+' (speed '+speed+')');
+    } else if(demo){
+      demoMove(action);
+    } else {
+      say('로봇이 연결되지 않았어요. “블루투스 연결 (BLE)”을 누르거나 데모 모드를 켜 주세요.');
+    }
+  }
+  function doStop(){
+    if(connected){
+      sendJSON({type:'command', action:'stop', speed:Number(speed)});
+      setMotor('stop'); setFace('default'); say('멈췄어요! 안전 정지 완료.'); logLast('command · stop');
+      return;
+    }
+    if(demo){ stopDemo(); return; }
+  }
+  function setKb(on){
+    kbControl=!!on;
+    el.kbBtn.setAttribute('aria-pressed', String(kbControl));
+    el.kbBtn.innerHTML='⌨️ 키보드 조종 <b>'+(kbControl?'ON':'OFF')+'</b>';
+    el.kbBtn.classList.toggle('on', kbControl);
+    el.kbHint.classList.toggle('show', kbControl);
+  }
+
+  /* ── UI events ── */
+  [].slice.call(document.querySelectorAll('.pbtn')).forEach(function(b){
+    b.addEventListener('click', function(){ if(b.dataset.move==='stop') doStop(); else doMove(b.dataset.move); });
+  });
+  el.stopBig.addEventListener('click', doStop);
+  el.bleBtn.addEventListener('click', function(){
+    if(connected && connMode==='ble') disconnectBle(); else connectBle();
+  });
+  if(el.serialBtn) el.serialBtn.addEventListener('click', function(){
+    if(connected && connMode==='serial') disconnectSerial(); else connectSerial();
+  });
+  el.demoBtn.addEventListener('click', function(){
+    if(connected){ disconnectIfNeeded().then(function(){ demo=true; }); return; }
+    demo=!demo;
+    if(demo){
+      demoDist=Math.max(demoDist,72); demoBlocked=false; demoMoving=null;
+      el.fwVal.textContent='ESP32 v2.0.0'; setDist(demoDist); setMotor('stop'); setFace('default');
+      say('데모 모드예요. 버튼을 눌러 가상 로봇을 움직여 보세요!');
+    } else {
+      setDist(-1); setFace('default');
+      say('데모 모드를 껐어요. “블루투스 연결 (BLE)”을 눌러 실제 로봇에 연결하세요.');
+    }
+    updateConnUI();
+  });
+  el.kbBtn.addEventListener('click', function(){
+    setKb(!kbControl);
+    if(kbControl){ say('키보드 조종 모드! 방향키·WASD로 움직이고, Esc로 정지·종료해요.'); }
+    else { say('키보드 조종 모드를 껐어요.'); }
+  });
+  el.speedRange.addEventListener('input', function(){
+    speed=Number(el.speedRange.value); el.speedVal.textContent=String(speed);
+  });
+  el.servoRange.addEventListener('input', function(){
+    var a=Number(el.servoRange.value);
+    el.servoNow.textContent=String(a); el.servoVal.textContent=a+'°';
+    if(connected){
+      clearTimeout(servoThrottle);
+      servoThrottle=setTimeout(function(){ sendJSON({type:'servo', angle:a}); lastServoSent=a; logLast('servo · '+a+'°'); }, 90);
+    } else if(demo){
+      logLast('servo · '+a+'°');
+      say('고개를 '+a+'도로 움직여요.');
+    }
+  });
+  el.servoRange.addEventListener('change', function(){
+    var a=Number(el.servoRange.value);
+    clearTimeout(servoThrottle);
+    if(connected && a!==lastServoSent){ sendJSON({type:'servo', angle:a}); lastServoSent=a; logLast('servo · '+a+'°'); }
+  });
+
+  window.addEventListener('keydown', function(e){
+    if(!kbControl) return;
+    var k=e.key;
+    var map={ArrowUp:'forward',w:'forward',W:'forward',ArrowDown:'backward',s:'backward',S:'backward',ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right',' ':'stop',Escape:'stop'};
+    if(map[k]===undefined) return;
+    e.preventDefault();
+    if(k==='Escape'){ doStop(); setKb(false); return; }
+    if(map[k]==='stop'){ doStop(); return; }
+    doMove(map[k]);
+  });
+
+  /* safety: stop when page hides / leaves */
+  document.addEventListener('visibilitychange', function(){
+    if(document.hidden && connected) sendJSON({type:'command', action:'stop', speed:speed});
+  });
+  window.addEventListener('pagehide', function(){ if(connected) sendJSON({type:'command', action:'stop', speed:speed}); });
+  window.addEventListener('beforeunload', function(){ if(connected) sendJSON({type:'command', action:'stop', speed:speed}); });
+
+  /* init */
+  updateConnUI();
+  setDist(72);
+  setMotor('stop');
+  setFace('default');
+  logLast('—');
+
+  window.__novaConsole={
+    connectBle:connectBle, disconnectBle:disconnectBle,
+    connectSerial:connectSerial, disconnectSerial:disconnectSerial,
+    doMove:doMove, doStop:doStop, setKb:setKb,
+    isDemo:function(){return demo;}, isConnected:function(){return connected;},
+    getMode:function(){return connMode;}, getDist:function(){return dist;}, getMotor:function(){return motorState;},
+    getFirmware:function(){return firmware;}, getFace:function(){return el.robotFace.dataset.face;},
+    supported:{ble:bleSupported, serial:serialSupported},
+    protocol:{service:NUS_SERVICE, rx:NUS_RX, tx:NUS_TX, chunk:BLE_CHUNK, pingMs:PING_MS, obstacleCm:OBSTACLE_CM}
+  };
+})();
+</script>
+</body>
+</html>
