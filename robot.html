@@ -136,6 +136,27 @@
   .tips div{display:flex;gap:8px;font-size:12.5px;color:#A9BDD7;font-weight:700;line-height:1.42}
   .tips i{font-style:normal;flex:0 0 auto}
 
+  /* ── BLE 안내 배너 (미지원 브라우저 / 연결 실패 체크리스트) ── */
+  .ble-banner{display:none;flex-direction:column;gap:8px;padding:12px 14px;border-radius:16px;background:rgba(255,196,86,.1);border:1px solid rgba(255,196,86,.5);color:#FFE7B8;font-size:13px;font-weight:700;line-height:1.5}
+  .ble-banner.show{display:flex}
+  .ble-banner.error{background:rgba(255,107,107,.1);border-color:rgba(255,107,107,.55);color:#FFD6D6}
+  .ble-banner .bb-title{display:flex;align-items:center;gap:7px;font-size:14.5px;font-weight:900;color:#FFD98A;line-height:1.35}
+  .ble-banner.error .bb-title{color:#FFB4B4}
+  .ble-banner .bb-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .bb-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:8px 12px;border-radius:11px;border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.07);color:#EAF2FF;font-size:13px;font-weight:800;cursor:pointer;text-decoration:none;white-space:nowrap;touch-action:manipulation;transition:transform .1s,background .14s}
+  .bb-btn:active{transform:scale(.97)}
+  .bb-btn.primary{border-color:rgba(57,139,255,.66);background:linear-gradient(160deg,#3F8DFF,#1F5FD2);color:#fff;box-shadow:0 8px 18px -12px rgba(57,139,255,.85)}
+  .bb-btn[hidden]{display:none}
+  .bb-note{font-size:12.5px;font-weight:800;color:#8CF0C4}
+  .bb-note[hidden]{display:none}
+  .bb-url{width:100%;padding:8px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.22);background:rgba(0,0,0,.28);color:#DCE9FB;font-size:12.5px;font-weight:700;font-family:inherit}
+  .bb-url[hidden]{display:none}
+  .bb-lead{font-size:12.5px;color:#FFC7C7}
+  .bb-checks{display:grid;gap:4px;margin:0;padding-left:19px;font-size:12.5px;font-weight:700;color:#FFD9D9;line-height:1.5}
+  .bb-checks b{color:#FFEDED;font-weight:900}
+  .connect-btn.needs-chrome{border-color:rgba(255,196,86,.62);background:linear-gradient(160deg,rgba(255,196,86,.26),rgba(255,150,40,.12));color:#FFE2A8;box-shadow:none}
+  .connect-btn[hidden]{display:none}
+
   .foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:14px;padding:0 4px;font-size:12px;color:var(--dim);font-weight:700}
   .foot a{color:var(--blue2);text-decoration:none;font-weight:800}
   .foot a:hover{text-decoration:underline}
@@ -226,6 +247,32 @@
         <div class="conn-btns">
           <button class="connect-btn" id="bleBtn">🔵 블루투스 연결 (BLE · 포트 없음)</button>
           <button class="connect-btn ghost" id="serialBtn" title="USB-C / COM 포트 보조 연결">USB/COM 보조</button>
+          <button class="connect-btn ghost" id="allBleBtn" type="button" title="이름·광고 패킷이 달라도 모든 BLE 기기 목록에서 골라 연결" hidden>🔎 모든 BLE 기기 보기</button>
+        </div>
+      </div>
+
+      <div class="ble-banner" id="bleUnsupportedBanner" role="alert" aria-live="polite" hidden>
+        <div class="bb-title"><span aria-hidden="true">⚠️</span><span>현재 브라우저에서는 Web Bluetooth(BLE)가 지원되지 않아요</span></div>
+        <div>인앱 브라우저(피클·카톡)나 삼성 인터넷·사파리 대신 <b>Chrome/Edge</b>로 열어 주세요. 지금은 데모 모드로 체험할 수 있어요.</div>
+        <div class="bb-actions">
+          <button class="bb-btn primary" id="copyUrlBtn" type="button">📋 주소 복사</button>
+          <a class="bb-btn" id="openChromeLink" href="intent://fingko0102.github.io/NOVA-MAX-Web/robot.html#Intent;scheme=https;package=com.android.chrome;end" hidden>🌐 Chrome으로 열기</a>
+        </div>
+        <div class="bb-note" id="copyNote" aria-live="polite" hidden>복사됐어요!</div>
+        <input class="bb-url" id="copyFallback" type="text" readonly value="https://fingko0102.github.io/NOVA-MAX-Web/robot.html" aria-label="로봇 콘솔 주소" hidden>
+      </div>
+
+      <div class="ble-banner error" id="bleErrorBox" role="alert" hidden>
+        <div class="bb-title"><span aria-hidden="true">⚠️</span><span id="bleErrorTitle">블루투스 연결이 취소되었거나 실패했어요</span></div>
+        <div class="bb-lead">아래 3가지를 확인해 주세요:</div>
+        <ol class="bb-checks">
+          <li>로봇(ESP32) 전원이 켜져 있는지</li>
+          <li>옛날 v1.0.0(Classic SPP)이 아니라 <b>BLE v2.0.0 (nova_max_esp32_ble.ino)</b> 펌웨어가 올라가 있는지</li>
+          <li>안드로이드 Chrome의 <b>위치(GPS)·근처 기기</b> 권한이 켜져 있는지</li>
+        </ol>
+        <div class="bb-actions">
+          <button class="bb-btn primary" id="retryAllBleBtn" type="button">🔎 모든 BLE 기기 보기</button>
+          <button class="bb-btn" id="retryBleBtn" type="button">🔁 다시 연결</button>
         </div>
       </div>
 
@@ -294,6 +341,8 @@
   var BLE_CHUNK=20;
   var PING_MS=900;
   var OBSTACLE_CM=15;
+  var PAGE_URL='https://fingko0102.github.io/NOVA-MAX-Web/robot.html';
+  var IS_ANDROID=/Android/i.test(navigator.userAgent||'');
   var bleSupported = !!(navigator.bluetooth && navigator.bluetooth.requestDevice);
   var serialSupported = ('serial' in navigator);
   var port=null, writer=null, reader=null, connected=false, connMode=null, demo=true;
@@ -316,7 +365,12 @@
     fwVal:document.getElementById('fwVal'), speedRange:document.getElementById('speedRange'), speedVal:document.getElementById('speedVal'),
     obstacleBox:document.getElementById('obstacleBox'), obstacleMsg:document.getElementById('obstacleMsg'),
     robotFace:document.getElementById('robotFace'), robotSay:document.getElementById('robotSay'), lastLine:document.getElementById('lastLine'),
-    stopBig:document.getElementById('stopBig')
+    stopBig:document.getElementById('stopBig'),
+    allBleBtn:document.getElementById('allBleBtn'),
+    bleUnsupportedBanner:document.getElementById('bleUnsupportedBanner'), copyUrlBtn:document.getElementById('copyUrlBtn'),
+    openChromeLink:document.getElementById('openChromeLink'), copyNote:document.getElementById('copyNote'), copyFallback:document.getElementById('copyFallback'),
+    bleErrorBox:document.getElementById('bleErrorBox'), bleErrorTitle:document.getElementById('bleErrorTitle'),
+    retryAllBleBtn:document.getElementById('retryAllBleBtn'), retryBleBtn:document.getElementById('retryBleBtn')
   };
   var MOTOR_LABEL={forward:'전진',backward:'후진',left:'좌회전',right:'우회전',stop:'정지',blocked:'장애물 정지'};
 
@@ -345,9 +399,12 @@
       el.connSub.textContent='“블루투스 연결 (BLE)”을 누르거나 데모 모드를 켜 주세요';
       el.connDot.classList.remove('on'); el.connMini.textContent='연결 안 됨';
     }
-    el.bleBtn.textContent = isBle ? '🔵 BLE 연결 끊기' : '🔵 블루투스 연결 (BLE · 포트 없음)';
-    el.bleBtn.disabled = (!bleSupported && !isBle);
-    el.bleBtn.classList.toggle('dim', !bleSupported && !isBle);
+    /* BLE 버튼은 절대 비활성화하지 않는다 — 미지원 브라우저(인앱·삼성 인터넷 등)에서도 눌러서 안내 배너를 띄운다 */
+    el.bleBtn.textContent = isBle ? '🔵 BLE 연결 끊기' : (bleSupported ? '🔵 블루투스 연결 (BLE · 포트 없음)' : '🔵 블루투스 연결 (BLE · Chrome 필요)');
+    el.bleBtn.disabled = false;
+    el.bleBtn.classList.toggle('needs-chrome', !bleSupported && !isBle);
+    el.bleBtn.classList.remove('dim');
+    if(el.allBleBtn) el.allBleBtn.hidden = !bleSupported || isBle;
     if(el.serialBtn){
       el.serialBtn.textContent = isSer ? '🔌 USB 연결 끊기' : 'USB/COM 보조';
       var serOff = (!serialSupported && !isSer) || isBle;
@@ -510,47 +567,111 @@
   }
   function onBleGattDisconnected(){ if(connMode==='ble') handleDisconnect(); }
 
-  /* ── BLE 연결 ── */
-  function connectBle(){
-    if(!bleSupported){
-      el.connSub.textContent='이 브라우저는 Web Bluetooth를 지원하지 않아요. Chrome·Edge(PC/안드로이드)에서 열면 케이블 없이 블루투스로 연결할 수 있어요. 지금은 데모 모드로 체험하세요!';
-      return Promise.resolve(false);
+  /* ── BLE 안내 배너 · 주소 복사 ── */
+  function showBanner(node){ if(!node) return; node.hidden=false; node.classList.add('show'); }
+  function hideBanner(node){ if(!node) return; node.hidden=true; node.classList.remove('show'); }
+  function hideBleError(){ hideBanner(el.bleErrorBox); }
+  function showUnsupportedNotice(withSay){
+    showBanner(el.bleUnsupportedBanner);
+    if(IS_ANDROID && el.openChromeLink) el.openChromeLink.hidden=false;
+    el.connSub.textContent='이 브라우저는 Web Bluetooth를 지원하지 않아요. 인앱 브라우저(피클·카톡)나 삼성 인터넷·사파리 대신 Chrome/Edge로 열어 주세요.';
+    if(withSay){
+      setFace('curious');
+      say('이 브라우저에서는 Web Bluetooth(BLE)를 지원하지 않아요. Chrome이나 Edge로 열면 블루투스로 로봇을 조종할 수 있어요.');
+      logLast('BLE 미지원 브라우저');
     }
-    setFace('think'); say('주변의 NOVA-MAX-ESP32를 찾는 중…');
+  }
+  function showCopied(ok){
+    if(el.copyNote){
+      el.copyNote.textContent = ok ? '복사됐어요!' : '자동 복사가 안 됐어요. 아래 주소를 길게 눌러 복사해 주세요.';
+      el.copyNote.hidden=false;
+    }
+    if(el.copyFallback) el.copyFallback.hidden = !!ok;
+    if(ok && el.copyUrlBtn){
+      var prev=el.copyUrlBtn.textContent;
+      el.copyUrlBtn.textContent='✅ 복사됐어요!';
+      setTimeout(function(){ el.copyUrlBtn.textContent='📋 주소 복사'; }, 1800);
+      void prev;
+    }
+  }
+  function copyPageUrl(){
+    function fallback(){
+      var ok=false;
+      try{
+        if(el.copyFallback){
+          el.copyFallback.hidden=false;
+          el.copyFallback.focus(); el.copyFallback.select(); el.copyFallback.setSelectionRange(0, PAGE_URL.length);
+        }
+        ok = !!(document.execCommand && document.execCommand('copy'));
+      }catch(err){ ok=false; }
+      showCopied(ok);
+      return ok;
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      return navigator.clipboard.writeText(PAGE_URL).then(function(){ showCopied(true); return true; }, function(){ return fallback(); });
+    }
+    return Promise.resolve(fallback());
+  }
+
+  /* ── BLE 연결 ── */
+  function connectBle(opts){
+    opts=opts||{};
+    var acceptAll=!!opts.acceptAll;
+    if(!bleSupported){ showUnsupportedNotice(true); return Promise.resolve(false); }
+    hideBleError();
+    setFace('think');
+    say(acceptAll ? '모든 BLE 기기 목록을 여는 중…' : '주변의 NOVA-MAX-ESP32를 찾는 중…');
+    el.connSub.textContent = acceptAll ? '기기 선택 창에서 로봇을 골라 주세요…' : '“NOVA-MAX-ESP32”를 찾는 중… (기기 선택 창이 뜨면 골라 주세요)';
     return disconnectIfNeeded().then(function(){
-      return navigator.bluetooth.requestDevice({
-        filters:[{services:[NUS_SERVICE]},{namePrefix:'NOVA-MAX'}],
-        optionalServices:[NUS_SERVICE]
-      });
+      el.connSub.textContent='기기 선택 창에서 로봇(NOVA-MAX-ESP32)을 골라 주세요…';
+      var req = acceptAll
+        ? {acceptAllDevices:true, optionalServices:[NUS_SERVICE]}
+        : {filters:[{services:[NUS_SERVICE]},{namePrefix:'NOVA-MAX'}], optionalServices:[NUS_SERVICE]};
+      return navigator.bluetooth.requestDevice(req);
     }).then(function(dev){
       bleDevice=dev;
+      el.connSub.textContent='로봇('+((dev && dev.name)||'이름 없음')+')에 GATT 연결하는 중…';
+      say('로봇을 찾았어요! 연결 준비 중…');
       if(dev.addEventListener) dev.addEventListener('gattserverdisconnected', onBleGattDisconnected);
       return dev.gatt.connect();
     }).then(function(server){
       bleServer=server;
+      el.connSub.textContent='NOVA 서비스(NUS)를 여는 중…';
       return server.getPrimaryService(NUS_SERVICE);
     }).then(function(service){
+      el.connSub.textContent='TX/RX 특성을 찾고 알림을 구독하는 중…';
       return service.getCharacteristic(NUS_TX).then(function(tx){
         return service.getCharacteristic(NUS_RX).then(function(rx){
           bleTx=tx; bleRx=rx;
           if(bleTx.addEventListener) bleTx.addEventListener('characteristicvaluechanged', onBleNotify);
-          if(bleTx.startNotifications) return bleTx.startNotifications().catch(function(){});
+          if(bleTx.startNotifications){
+            return bleTx.startNotifications().catch(function(err){ logLast('알림 구독 경고 · '+((err&&err.name)||'unknown')); });
+          }
         });
       });
     }).then(function(){
       connected=true; connMode='ble'; demo=false; firmware='—'; bleBuf=''; bleWriteQueue=Promise.resolve();
+      hideBanner(el.bleUnsupportedBanner); hideBleError();
       el.fwVal.textContent='ESP32 BLE 연결됨';
       updateConnUI(); setFace('default');
       say('블루투스로 로봇과 연결됐어요! 방향 버튼으로 직접 움직여 보세요.');
+      logLast('BLE 연결 · '+((bleDevice && bleDevice.name)||'NOVA-MAX'));
       startPing();
       sendRaw('{"type":"ping"}\n');
       return true;
     }).catch(function(err){
       try{ if(bleDevice && bleDevice.gatt && bleDevice.gatt.connected) bleDevice.gatt.disconnect(); }catch(e2){}
-      bleDevice=null; bleServer=null; bleTx=null; bleRx=null; connected=false; connMode=null;
-      demo=true; setFace('default');
-      el.connSub.textContent='블루투스 연결이 취소되었거나 실패했어요. 로봇 전원이 켜져 있고 “NOVA-MAX-ESP32”가 가까이 있는지 확인해 주세요.'+((err&&err.name)?' ('+err.name+')':'');
+      bleDevice=null; bleServer=null; bleTx=null; bleRx=null; connected=false; connMode=null; bleBuf='';
+      demo=true; setFace('curious');
+      var errName=(err && err.name) ? err.name : '';
+      var cancelled = (errName==='NotFoundError');
+      if(el.bleErrorTitle) el.bleErrorTitle.textContent = cancelled ? '기기 선택이 취소되었어요' : '블루투스 연결에 실패했어요';
+      showBanner(el.bleErrorBox);
+      el.connSub.textContent='블루투스 연결이 취소되었거나 실패했어요. 아래 3가지를 확인해 주세요.'+(errName?' ('+errName+')':'');
+      say('블루투스 연결이 안 됐어요. 아래 체크리스트 3가지를 확인해 주세요.');
+      logLast('BLE 실패'+(errName?' · '+errName:''));
       updateConnUI();
+      el.connSub.textContent='블루투스 연결이 취소되었거나 실패했어요. 아래 3가지를 확인해 주세요.'+(errName?' ('+errName+')':'');
       return false;
     });
   }
@@ -680,8 +801,15 @@
   });
   el.stopBig.addEventListener('click', doStop);
   el.bleBtn.addEventListener('click', function(){
-    if(connected && connMode==='ble') disconnectBle(); else connectBle();
+    if(connected && connMode==='ble') disconnectBle();
+    else if(!bleSupported) showUnsupportedNotice(true);
+    else connectBle();
   });
+  if(el.allBleBtn) el.allBleBtn.addEventListener('click', function(){ connectBle({acceptAll:true}); });
+  if(el.retryAllBleBtn) el.retryAllBleBtn.addEventListener('click', function(){ connectBle({acceptAll:true}); });
+  if(el.retryBleBtn) el.retryBleBtn.addEventListener('click', function(){ connectBle(); });
+  if(el.copyUrlBtn) el.copyUrlBtn.addEventListener('click', function(){ copyPageUrl(); });
+  if(el.openChromeLink && !IS_ANDROID) el.openChromeLink.hidden=true;
   if(el.serialBtn) el.serialBtn.addEventListener('click', function(){
     if(connected && connMode==='serial') disconnectSerial(); else connectSerial();
   });
@@ -747,15 +875,17 @@
   setMotor('stop');
   setFace('default');
   logLast('—');
+  if(!bleSupported){ showUnsupportedNotice(false); updateConnUI(); el.connSub.textContent='이 브라우저는 Web Bluetooth를 지원하지 않아요. 인앱 브라우저(피클·카톡)나 삼성 인터넷·사파리 대신 Chrome/Edge로 열어 주세요.'; }
 
   window.__novaConsole={
-    connectBle:connectBle, disconnectBle:disconnectBle,
+    connectBle:connectBle, connectBleAll:function(){ return connectBle({acceptAll:true}); }, disconnectBle:disconnectBle,
     connectSerial:connectSerial, disconnectSerial:disconnectSerial,
     doMove:doMove, doStop:doStop, setKb:setKb,
+    copyPageUrl:copyPageUrl, pageUrl:PAGE_URL, showUnsupportedNotice:function(){ showUnsupportedNotice(true); },
     isDemo:function(){return demo;}, isConnected:function(){return connected;},
     getMode:function(){return connMode;}, getDist:function(){return dist;}, getMotor:function(){return motorState;},
     getFirmware:function(){return firmware;}, getFace:function(){return el.robotFace.dataset.face;},
-    supported:{ble:bleSupported, serial:serialSupported},
+    supported:{ble:bleSupported, serial:serialSupported, android:IS_ANDROID},
     protocol:{service:NUS_SERVICE, rx:NUS_RX, tx:NUS_TX, chunk:BLE_CHUNK, pingMs:PING_MS, obstacleCm:OBSTACLE_CM}
   };
 })();
