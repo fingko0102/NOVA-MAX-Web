@@ -34,13 +34,26 @@
     mask-image:radial-gradient(ellipse 86% 72% at 50% 40%,#000 22%,transparent 82%)}
 
   /* ── slides ── */
-  /* v2 (2026-12-23) — Android Chrome 타일 검게 잘림/랙 방지
+  /* v3 (2026-12-24) — 렉 없는 GPU 가속 모션 복원
+     · transform·opacity만 사용 (배경 흐림 필터 / filter blur / box-shadow 애니메이션 없음)
      · 비활성 슬라이드는 display:none → 렌더링·CSS 애니메이션 완전 정지
-     · 전환은 opacity 페이드인만 (transform/scale/will-change/clip-path 없음) */
+     · next → 오른쪽에서 슬라이드+페이드 인, prev → 왼쪽에서 / 나가는 슬라이드는 반대쪽으로 */
   .slide{position:absolute;inset:0;z-index:2;padding:36px 56px 82px;display:none;opacity:0;word-break:keep-all;overflow-wrap:break-word;pointer-events:none}
   .slide.active{display:block;opacity:1;pointer-events:auto;z-index:3}
-  .slide.active.entering{animation:slideFade .22s ease both}
-  @keyframes slideFade{from{opacity:0}to{opacity:1}}
+  .slide.active.enter-next{animation:slideInNext .42s cubic-bezier(.22,1,.36,1) both}
+  .slide.active.enter-prev{animation:slideInPrev .42s cubic-bezier(.22,1,.36,1) both}
+  .slide.leaving{display:block;opacity:1;pointer-events:none;z-index:2}
+  .slide.leaving.leave-next{animation:slideOutNext .42s cubic-bezier(.22,1,.36,1) both}
+  .slide.leaving.leave-prev{animation:slideOutPrev .42s cubic-bezier(.22,1,.36,1) both}
+  @keyframes slideInNext{from{opacity:0;transform:translate3d(64px,0,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+  @keyframes slideInPrev{from{opacity:0;transform:translate3d(-64px,0,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+  /* 나가는 슬라이드는 앞쪽 40%에서 빨리 사라져 글자가 겹쳐 보이지 않게 한다 */
+  @keyframes slideOutNext{0%{opacity:1;transform:translate3d(0,0,0)}40%{opacity:0;transform:translate3d(-36px,0,0)}100%{opacity:0;transform:translate3d(-52px,0,0)}}
+  @keyframes slideOutPrev{0%{opacity:1;transform:translate3d(0,0,0)}40%{opacity:0;transform:translate3d(36px,0,0)}100%{opacity:0;transform:translate3d(52px,0,0)}}
+
+  /* 슬라이드 내부 순차 등장(Stagger Reveal) — JS가 활성 슬라이드의 대상에 .rv + --rv 지연을 붙임 */
+  .slide.active .rv{animation:rvUp .52s cubic-bezier(.22,1,.36,1) both;animation-delay:var(--rv,0ms)}
+  @keyframes rvUp{from{opacity:0;transform:translate3d(0,18px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
 
   .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:14.5px;font-weight:800;letter-spacing:.13em;color:var(--blue2);
     border:1px solid rgba(57,139,255,.34);background:rgba(57,139,255,.08);padding:6px 14px;border-radius:999px;text-transform:uppercase;white-space:nowrap}
@@ -61,7 +74,7 @@
     box-shadow:0 0 calc(var(--u)*22) rgba(57,139,255,.55),0 0 calc(var(--u)*64) rgba(57,139,255,.26),inset 0 calc(var(--u)*-6) calc(var(--u)*12) rgba(6,22,58,.35);
     transition:width .45s ease,height .45s ease,border-radius .45s ease,opacity .45s ease,box-shadow .45s ease,filter .45s ease;
     transform-origin:50% 50%;animation:eyeBlink 5.2s infinite}
-  .nova-face[data-face="happy"]{animation:faceFloat 2.6s ease-in-out infinite}
+  .nova-face[data-face="happy"]{animation:faceBreath 2.8s ease-in-out infinite}
   .nova-face[data-face="happy"] .eye{width:calc(var(--u)*36);height:calc(var(--u)*50);border-radius:calc(var(--u)*24);
     box-shadow:0 0 calc(var(--u)*28) rgba(57,139,255,.7),0 0 calc(var(--u)*72) rgba(57,139,255,.32),inset 0 calc(var(--u)*-5) calc(var(--u)*10) rgba(6,22,58,.3);
     animation:eyeBlink 3.4s infinite}
@@ -73,10 +86,21 @@
   .nova-face[data-face="sleep"] .eyes{transform:translateY(calc(var(--u)*4));gap:calc(var(--u)*16)}
   .nova-face[data-face="sleep"] .eye{width:calc(var(--u)*32);height:calc(var(--u)*8);border-radius:999px;opacity:.68;
     box-shadow:0 0 calc(var(--u)*14) rgba(57,139,255,.4);animation:sleepBreath 3.4s ease-in-out infinite}
-  .nova-face[data-face="default"]{animation:faceFloat 5.6s ease-in-out infinite}
+  .nova-face[data-face="default"]{animation:faceBreath 4.6s ease-in-out infinite}
+  .nova-face[data-face="curious"]{animation:faceBreath 3.8s ease-in-out infinite}
+  .nova-face[data-face="think"]{animation:faceBreath 4.2s ease-in-out infinite}
+  /* 좌우 살짝 둘러보기 — 기울어진 curious·think 눈은 자체 transform을 쓰므로 제외 */
+  .nova-face[data-face="default"] .eyes{animation:eyeLook 6.8s ease-in-out infinite}
+  .nova-face[data-face="happy"] .eyes{animation:eyeLook 5.6s ease-in-out infinite}
+  .nova-face[data-face="sleep"] .eyes{animation:eyeLook 9s ease-in-out infinite}
+  /* 표정 전환 순간 살짝 톡 튀는 팝 (JS가 .face-pop을 430ms만 부여) */
+  .nova-face.face-pop{animation:facePop .46s cubic-bezier(.34,1.4,.64,1) both}
   @keyframes eyeBlink{0%,91%,100%{transform:scaleY(1)}94.5%{transform:scaleY(.08)}}
   @keyframes sleepBreath{0%,100%{transform:scaleY(1);opacity:.62}50%{transform:scaleY(.7);opacity:.42}}
   @keyframes faceFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(calc(var(--u)*-2.4))}}
+  @keyframes faceBreath{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(0,calc(var(--u)*-2.2),0) scale(1.02)}}
+  @keyframes facePop{0%{transform:scale(1)}45%{transform:scale(1.09)}100%{transform:scale(1)}}
+  @keyframes eyeLook{0%,100%{transform:translate3d(0,0,0)}16%{transform:translate3d(calc(var(--u)*-5),0,0)}34%{transform:translate3d(calc(var(--u)*-5),0,0)}54%{transform:translate3d(calc(var(--u)*4),0,0)}74%{transform:translate3d(calc(var(--u)*4),0,0)}}
   @keyframes haloPulse{0%,100%{opacity:.85;transform:translate(-50%,-50%) scale(1)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}}
   @keyframes pulseDot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.8)}}
   @keyframes chipFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
@@ -309,7 +333,7 @@
   /* ══ S9 · QR ══ */
   .s9-body{display:grid;grid-template-columns:648px 1fr;gap:26px;margin-top:16px;align-items:start}
   .qr-cards{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-  .qr-card{padding:16px 16px 14px;display:flex;flex-direction:column;align-items:center;text-align:center}
+  .qr-card{position:relative;padding:16px 16px 14px;display:flex;flex-direction:column;align-items:center;text-align:center}
   .qr-card.primary{border-color:rgba(57,139,255,.55);box-shadow:0 0 44px -10px rgba(57,139,255,.5),inset 0 1px 0 rgba(255,255,255,.06)}
   .qr-box{width:244px;height:244px;border-radius:20px;background:#fff;padding:6px;box-shadow:0 0 0 1px rgba(255,255,255,.25),0 12px 30px -10px rgba(0,0,0,.8)}
   .qr-box img{display:block;width:100%;height:100%;border-radius:14px}
@@ -344,7 +368,7 @@
   .dock{position:absolute;left:0;right:0;bottom:0;height:56px;z-index:20;display:flex;align-items:center;gap:10px;padding:0 18px;
     background:rgba(5,8,15,.97);border-top:1px solid rgba(120,170,255,.16)}
   .progress{position:absolute;left:0;right:0;top:-1px;height:3px;background:rgba(255,255,255,.06)}
-  #progressFill{height:100%;width:10%;background:linear-gradient(90deg,#2E7DF2,#6FB1FF);box-shadow:0 0 14px rgba(57,139,255,.8);transition:width .45s cubic-bezier(.22,.68,.27,1)}
+  #progressFill{height:100%;width:100%;transform-origin:left center;transform:scaleX(.1);background:linear-gradient(90deg,#2E7DF2,#6FB1FF);box-shadow:0 0 14px rgba(57,139,255,.8);transition:transform .45s cubic-bezier(.22,.68,.27,1)}
   .dock-face{display:flex;align-items:center;gap:8px;padding-right:12px;border-right:1px solid rgba(255,255,255,.1)}
   .dock-face .nova-face{--u:.4px}
   .dock-face .nova-face::before{width:44px;height:44px}
@@ -376,16 +400,52 @@
   .sp-hint{margin-left:auto;font-size:12.5px;color:#7E94B2;font-weight:700}
   .sp-text{margin-top:10px;font-size:23px;line-height:1.58;font-weight:700;color:#E2EDFB;letter-spacing:-.015em;max-height:200px;overflow:auto;white-space:pre-line;word-break:keep-all;overflow-wrap:break-word}
 
+  /* ── ambient motion (2026-12-24) — transform·opacity 키프레임만 ── */
+  .bg-glow{animation:bgBreath 11s ease-in-out infinite}
+  .bg-orbs{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+  .bg-orbs span{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);border-radius:50%;
+    background:radial-gradient(circle,rgba(170,215,255,.95) 0%,rgba(57,139,255,.55) 36%,rgba(57,139,255,0) 72%);
+    opacity:.35;animation:orbDrift var(--t) ease-in-out infinite alternate;animation-delay:var(--dl,0s)}
+  .bg-orbs span:nth-child(1){--x:7%;--y:16%;--s:9px;--t:9s;--dx:26px;--dy:-18px;--dl:-1s}
+  .bg-orbs span:nth-child(2){--x:88%;--y:12%;--s:12px;--t:11s;--dx:-30px;--dy:22px;--dl:-4s}
+  .bg-orbs span:nth-child(3){--x:16%;--y:78%;--s:7px;--t:8s;--dx:20px;--dy:-26px;--dl:-2.5s}
+  .bg-orbs span:nth-child(4){--x:79%;--y:82%;--s:10px;--t:12s;--dx:-24px;--dy:-20px;--dl:-6s}
+  .bg-orbs span:nth-child(5){--x:48%;--y:8%;--s:6px;--t:10s;--dx:18px;--dy:14px;--dl:-3.2s}
+  .bg-orbs span:nth-child(6){--x:66%;--y:64%;--s:8px;--t:13s;--dx:-16px;--dy:24px;--dl:-7.5s}
+  @keyframes orbDrift{0%{transform:translate3d(0,0,0) scale(.85);opacity:.2}50%{opacity:.75}100%{transform:translate3d(var(--dx),var(--dy),0) scale(1.2);opacity:.3}}
+  @keyframes bgBreath{0%,100%{opacity:.86}50%{opacity:1}}
+
+  .say-bubble{animation:bubbleBob 4.2s ease-in-out infinite}
+  @keyframes bubbleBob{0%,100%{transform:translateX(-50%) translate3d(0,0,0)}50%{transform:translateX(-50%) translate3d(0,-5px,0)}}
+
+  .tl-dot{animation:dotPulse 3.4s ease-in-out infinite}
+  .tl:nth-child(2) .tl-dot{animation-delay:.45s}
+  .tl:nth-child(3) .tl-dot{animation-delay:.9s}
+  .tl:nth-child(4) .tl-dot{animation-delay:1.35s}
+  @keyframes dotPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+
+  .s9 .qr-card.primary::after{content:"";position:absolute;inset:-3px;border-radius:27px;border:2px solid rgba(111,177,255,.65);box-shadow:0 0 26px rgba(57,139,255,.5);pointer-events:none;opacity:0;animation:ringPulse 2.6s ease-out infinite}
+  @keyframes ringPulse{0%{opacity:.65;transform:scale(.985)}70%{opacity:0;transform:scale(1.035)}100%{opacity:0;transform:scale(1.035)}}
+
+  .s5 .badge.now{animation:badgePulse 2.4s ease-in-out infinite}
+  @keyframes badgePulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.045);opacity:.88}}
+
+  .s7-open{transition:transform .18s ease,background .18s ease}
+  .s7-open:hover{transform:translate3d(0,-2px,0)}
+  .pbtn:hover{transform:translate3d(0,-2px,0)}
+  .connect-btn:hover{transform:translate3d(0,-1px,0)}
+
+  #counter{display:inline-block;transition:transform .22s cubic-bezier(.34,1.4,.64,1)}
+  #counter.bump{animation:counterPop .32s cubic-bezier(.34,1.4,.64,1) both}
+  @keyframes counterPop{0%{transform:scale(1)}45%{transform:scale(1.14)}100%{transform:scale(1)}}
+
   @media (prefers-reduced-motion:reduce){
-    .nova-face,.nova-face::before,.nova-face .eye,.float-chip,.s3-map svg.links path{animation:none!important}
-    .slide.active.entering{animation:none!important}
-  }
-  /* 모바일(좁은 화면 / 터치 기기): 전환 즉시 교체 + 장식 애니메이션 전부 정지 → GPU 부담 0에 가깝게 */
-  @media (max-width:900px), (pointer:coarse){
-    .slide.active.entering{animation:none!important}
-    .slide *,.slide.active *{animation:none!important}
-    .slide *{transition:none!important}
-    #progressFill{transition:none!important}
+    .nova-face,.nova-face::before,.nova-face *,.float-chip,.s3-map svg.links path,.eyebrow .live,.online-row .live,
+    .tl-dot,.s9 .qr-card.primary::after,.s5 .badge.now,.bg-orbs span,.bg-glow,.say-bubble,#counter,.tile.warn,.obstacle.warn{animation:none!important}
+    .slide.active.enter-next,.slide.active.enter-prev,.slide.leaving.leave-next,.slide.leaving.leave-prev{animation:none!important}
+    .slide.active .rv{animation:none!important}
+    #progressFill{transform:scaleX(1);transition:none!important}
+    #counter,.pbtn,.connect-btn,.s7-open,.hero-screen{transition:none!important}
   }
 </style>
 </head>
@@ -394,6 +454,7 @@
   <div id="stage">
     <div class="bg-glow"></div>
     <div class="bg-grid"></div>
+    <div class="bg-orbs" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
 
     <!-- ══════ 1 · TITLE ══════ -->
     <section class="slide active s1" data-face="happy" id="s1">
@@ -877,6 +938,14 @@
     syncFaces.forEach(function(el){ el.dataset.face=f; });
     faceName.textContent=FACE_NAMES[f]||f;
     chips.forEach(function(b){ b.classList.toggle('on', b.dataset.face===f); });
+    if(!reducedMotion){
+      var allFaces=document.querySelectorAll('.nova-face');
+      for(var a=0;a<allFaces.length;a++) allFaces[a].classList.remove('face-pop');
+      var vis=document.querySelectorAll('.slide.active .nova-face, .dock .nova-face');
+      for(var i=0;i<vis.length;i++){ void vis[i].offsetWidth; vis[i].classList.add('face-pop'); }
+      clearTimeout(facePopTimer);
+      facePopTimer=setTimeout(function(){ for(var j=0;j<vis.length;j++) vis[j].classList.remove('face-pop'); }, 520);
+    }
   }
   function setRobotFace(f){ if(robotFace) robotFace.dataset.face=f; }
   chips.forEach(function(b){
@@ -894,43 +963,100 @@
   }
 
   /* ── navigation ── */
-  var cur=0, goTimer=null;
+  var cur=0, goTimer=null, leaveTimer=null;
   var counter=document.getElementById('counter');
   var progressFill=document.getElementById('progressFill');
   var spTitle=document.getElementById('spTitle'), spTime=document.getElementById('spTime'), spText=document.getElementById('spText');
   function updateMeta(){
     counter.textContent=String(cur+1).padStart(2,'0')+' / '+String(N).padStart(2,'0');
-    progressFill.style.width=((cur+1)/N*100)+'%';
+    progressFill.style.transform='scaleX('+((cur+1)/N)+')';
+    if(!reducedMotion){
+      counter.classList.remove('bump'); void counter.offsetWidth; counter.classList.add('bump');
+      clearTimeout(bumpTimer);
+      bumpTimer=setTimeout(function(){ counter.classList.remove('bump'); }, 360);
+    }
     var m=META[cur]||{title:'',time:'',text:''};
     spTitle.textContent=m.title; spTime.textContent=m.time; spText.textContent=m.text;
   }
-  /* 모바일·터치·모션 최소화 환경에서는 전환 애니메이션 없이 즉시 교체 (Android Chrome 타일 잘림 방지) */
-  var instantSwap=false;
+  /* 모션 최소화(prefers-reduced-motion)에서만 전환·등장 애니메이션 없이 즉시 교체.
+     모바일도 transform·opacity(GPU 가속) 전환·등장 모션을 그대로 쓴다. */
+  var reducedMotion=false, bumpTimer=null, facePopTimer=null;
   function updateInstant(){
     try{
-      instantSwap = !!(window.matchMedia && (window.matchMedia('(max-width: 900px)').matches
-        || window.matchMedia('(pointer: coarse)').matches
-        || window.matchMedia('(prefers-reduced-motion: reduce)').matches));
-    }catch(err){ instantSwap=false; }
+      reducedMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    }catch(err){ reducedMotion=false; }
   }
   updateInstant();
   window.addEventListener('resize', updateInstant);
+
+  /* ── 슬라이드 내부 순차 등장 (Stagger Reveal) — 활성 슬라이드에서만, transform·opacity만 ── */
+  var RV_SELECTOR={
+    s1:'.s1-grid > div:first-child > .eyebrow, .s1 h1, .s1-tag, .s1-pills .pill, .s1-credit, .hero-wrap',
+    s2:'.s2 .eyebrow, .s2-quote, .s2-point, .s2-stage',
+    s3:'.s3 .head, .s3-node.center, .s3-node.l1, .s3-node.l2, .s3-node.r1, .s3-node.r2, .s3-node.r3, .s3-foot',
+    s4:'.s4 .eyebrow, .s4 h2.h, .s4-cards .feat, .s4-phones > div',
+    s5:'.s5 .eyebrow, .s5 h2.h, .s5-grid .agent, .s5-foot',
+    s6:'.s6 .eyebrow, .s6 h2.h, .s6 .diagram > *, .s6-side .rcard, .s6-note',
+    s7:'.s7-head > div:first-child, .s7-head-right, .pad-panel, .status-panel',
+    s8:'.s8 .eyebrow, .s8 h2.h, .s8-timeline .tl, .s8-stats .stat',
+    s9:'.s9 .eyebrow, .s9 h2.h, .qr-card, .steps h3, .step, .s9-note',
+    s10:'.s10 .eyebrow, .s10 h2, .s10-goal, .s10-credit, .s10-right'
+  };
+  var RV_STEP=70, RV_DUR=520, revealTimer=null;
+  function clearReveal(s){
+    if(!s) return;
+    [].slice.call(s.querySelectorAll('.rv')).forEach(function(n){ n.classList.remove('rv'); n.style.removeProperty('--rv'); });
+  }
+  function reveal(idx){
+    var s=slides[idx];
+    if(!s || reducedMotion) return;
+    var sel=RV_SELECTOR[s.id];
+    if(!sel) return;
+    clearTimeout(revealTimer);
+    clearReveal(s);
+    var items=[].slice.call(s.querySelectorAll(sel));
+    var k=0;
+    items.forEach(function(n){
+      var cs=window.getComputedStyle(n);
+      /* 기본 transform이 있거나 자체 애니메이션이 있는 요소는 건드리지 않는다 (겹침·멈춤 방지) */
+      if(cs.transform && cs.transform!=='none') return;
+      if(cs.animationName && cs.animationName!=='none') return;
+      n.style.setProperty('--rv', (k*RV_STEP)+'ms');
+      n.classList.add('rv');
+      k++;
+    });
+    if(!k) return;
+    revealTimer=setTimeout(function(){ clearReveal(s); }, k*RV_STEP+RV_DUR+90);
+  }
   function go(idx){
     idx=Math.max(0, Math.min(N-1, idx));
     if(idx===cur) return;
+    var dir=idx>cur?'next':'prev';
     var from=slides[cur], to=slides[idx];
     if(from.id==='s7') leaveConsole();
-    from.classList.remove('active','leaving','entering');
-    to.classList.remove('leaving','entering');
+    clearTimeout(goTimer); clearTimeout(leaveTimer);
+    /* 빠르게 연속 전환해도 남아 있는 이전 leaving 슬라이드를 정리 */
+    slides.forEach(function(s){
+      if(s!==from && s!==to && s.classList.contains('leaving')) s.classList.remove('leaving','leave-next','leave-prev');
+    });
+    clearReveal(from);
+    from.classList.remove('active','enter-next','enter-prev');
+    if(!reducedMotion){
+      from.classList.add('leaving', dir==='next'?'leave-next':'leave-prev');
+      leaveTimer=setTimeout(function(){ from.classList.remove('leaving','leave-next','leave-prev'); }, 450);
+    } else {
+      from.classList.remove('leaving','leave-next','leave-prev');
+    }
+    to.classList.remove('leaving','leave-next','leave-prev','enter-next','enter-prev');
     to.classList.add('active');
+    if(!reducedMotion){
+      to.classList.add(dir==='next'?'enter-next':'enter-prev');
+      goTimer=setTimeout(function(){ to.classList.remove('enter-next','enter-prev'); }, 470);
+    }
     cur=idx; manualFace=null;
     setFace(to.dataset.face||'default');
     updateMeta();
-    clearTimeout(goTimer);
-    if(!instantSwap){
-      to.classList.add('entering');
-      goTimer=setTimeout(function(){ to.classList.remove('entering'); }, 260);
-    }
+    reveal(idx);
     if(to.id==='s7') enterConsole();
   }
   function next(){ go(cur+1); }
@@ -1444,8 +1570,9 @@
   updateMeta();
   setFace(slides[0].dataset.face||'happy');
   setDist(-1);
+  reveal(0);
   window.__novaDeck={go:go, next:next, prev:prev, getSlide:function(){return cur;}, toggleScript:toggleScript,
-    getInstantSwap:function(){return instantSwap;}, fit:fit,
+    getInstantSwap:function(){return reducedMotion;}, getReducedMotion:function(){return reducedMotion;}, reveal:reveal, fit:fit,
     ble:{connect:connectBle, disconnect:disconnectBle, supported:bleSupported,
          service:NUS_SERVICE, rx:NUS_RX, tx:NUS_TX, chunk:BLE_CHUNK,
          getMode:function(){return connMode;}, isConnected:function(){return connected;}},
