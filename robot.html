@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0A0E17">
-<meta name="description" content="NOVA MAX AI 1호기 로봇 조종 콘솔 — Web Bluetooth(BLE NUS) · USB/COM 보조 · 15cm 초음파 자동 정지">
+<meta name="description" content="NOVA MAX AI 1호기 로봇 조종 콘솔 — Web Bluetooth(BLE NUS) · USB/COM 보조 · 15cm 초음파 자동 정지 · BBC micro:bit V2 LED·버튼·UART">
 <title>NOVA MAX AI — 로봇 조종 콘솔</title>
 <style>
   :root{
@@ -156,6 +156,92 @@
   .bb-checks b{color:#FFEDED;font-weight:900}
   .connect-btn.needs-chrome{border-color:rgba(255,196,86,.62);background:linear-gradient(160deg,rgba(255,196,86,.26),rgba(255,150,40,.12));color:#FFE2A8;box-shadow:none}
   .connect-btn[hidden]{display:none}
+
+  /* ── BBC micro:bit V2 카드 (ESP32 로봇과 독립 연결 · 동시 연결 가능) ── */
+  .mb{grid-column:1/-1;padding:14px 16px 16px;display:flex;flex-direction:column;gap:11px;min-width:0}
+  .mb-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .mb-title{display:flex;align-items:center;gap:9px;flex-wrap:wrap;min-width:0}
+  .mb-chip{padding:3px 9px;border-radius:999px;background:rgba(255,217,138,.14);border:1px solid rgba(255,217,138,.45);color:#FFD98A;font-size:12px;font-weight:900;white-space:nowrap}
+  .mb-title b{font-size:17px;font-weight:900;letter-spacing:-.02em}
+  .mb-title small{font-size:12.5px;color:#8FA5C2;font-weight:700}
+  .mb-conn{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .mb-badge{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.14);font-size:12.5px;font-weight:800;color:#BFD4F0;white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:ellipsis}
+  .mb-dot{width:8px;height:8px;border-radius:50%;background:var(--amber);box-shadow:0 0 9px rgba(255,196,86,.75);flex:0 0 auto}
+  .mb-badge.on .mb-dot{background:var(--green);box-shadow:0 0 9px rgba(88,224,167,.9)}
+  .mb-badge.on{border-color:rgba(88,224,167,.45);color:#C8F6E2}
+  .mb-connect-btn{padding:10px 14px;font-size:14px}
+  .mb-all{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;color:#A9BDD7;cursor:pointer;white-space:nowrap;user-select:none}
+  .mb-all input{width:16px;height:16px;accent-color:#398BFF;cursor:pointer}
+  .mb-note{font-size:12.5px;font-weight:800;color:#8FA5C2;line-height:1.45}
+  .mb-note.ok{color:#8CF0C4}
+  .mb-note.warn{color:#FFD98A}
+  .mb-grid{display:grid;grid-template-columns:1.12fr 1fr 1fr;gap:10px;align-items:stretch}
+  .mb-panel{display:flex;flex-direction:column;gap:9px;padding:12px;border-radius:16px;background:rgba(57,139,255,.055);border:1px solid rgba(120,170,255,.18);min-width:0}
+  .mb-panel-h{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .mb-panel-h b{font-size:14px;font-weight:900;color:#DCE9FB}
+  .mb-mini{font-size:11.5px;font-weight:800;color:#8FA5C2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62%}
+  .mb-presets{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+  .mb-preset{display:flex;flex-direction:column;align-items:center;gap:5px;padding:7px 2px 6px;border-radius:12px;border:1px solid rgba(120,170,255,.22);background:rgba(255,255,255,.035);color:#B9CCE6;font-size:10.5px;font-weight:800;cursor:pointer;line-height:1.1;touch-action:manipulation;transition:border-color .14s,background .14s,transform .1s}
+  .mb-preset:active{transform:scale(.96)}
+  .mb-preset:hover{border-color:rgba(57,139,255,.65)}
+  .mb-preset.on{border-color:rgba(88,224,167,.6);background:rgba(88,224,167,.12);color:#C8F6E2}
+  .mb-dots{display:grid;grid-template-columns:repeat(5,1fr);gap:1.5px;width:36px}
+  .mb-dots i{display:block;aspect-ratio:1;border-radius:2px;background:rgba(255,255,255,.08)}
+  .mb-dots i.on{background:linear-gradient(180deg,#9FD2FF,#398BFF);box-shadow:0 0 5px rgba(57,139,255,.75)}
+  .mb-editor{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-top:2px}
+  .mb-matrix{display:grid;grid-template-columns:repeat(5,28px);grid-template-rows:repeat(5,28px);gap:4px;flex:0 0 auto}
+  .mb-cell{border-radius:7px;border:1px solid rgba(120,170,255,.2);background:rgba(255,255,255,.055);cursor:pointer;touch-action:manipulation;padding:0;transition:background .1s,box-shadow .1s,transform .08s}
+  .mb-cell:active{transform:scale(.9)}
+  .mb-cell.on{border-color:rgba(159,210,255,.85);background:linear-gradient(180deg,#9FD2FF,#398BFF);box-shadow:0 0 9px rgba(57,139,255,.65)}
+  .mb-editor-side{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1}
+  .mb-editor-side small{font-size:11.5px;color:#8FA5C2;font-weight:700;line-height:1.4}
+  .mb-btn-row{display:flex;gap:6px;flex-wrap:wrap}
+  .mb-btn{padding:8px 12px;border-radius:11px;border:1px solid rgba(120,170,255,.36);background:rgba(57,139,255,.13);color:#DCEBFF;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap;touch-action:manipulation;transition:transform .1s,background .14s}
+  .mb-btn:active{transform:scale(.97)}
+  .mb-btn.primary{border-color:rgba(57,139,255,.7);background:linear-gradient(160deg,#3F8DFF,#1F5FD2);color:#fff}
+  .mb-btn.ghost{background:rgba(255,255,255,.045);border-color:rgba(255,255,255,.2);color:#B9CCE6}
+  .mb-btn:disabled{opacity:.5;cursor:default}
+  .mb-text-row{display:flex;gap:6px}
+  .mb-input{flex:1;min-width:0;padding:9px 11px;border-radius:11px;border:1px solid rgba(120,170,255,.3);background:rgba(0,0,0,.26);color:#EAF2FF;font-size:14px;font-weight:700;font-family:inherit;outline:none}
+  .mb-input:focus{border-color:rgba(57,139,255,.75)}
+  .mb-input::placeholder{color:#6F86A5;font-weight:700}
+  .mb-chips{display:flex;gap:6px;flex-wrap:wrap}
+  .mb-chip-btn{padding:6px 11px;border-radius:999px;border:1px solid rgba(120,170,255,.26);background:rgba(255,255,255,.04);color:#B9CCE6;font-size:12.5px;font-weight:800;cursor:pointer;touch-action:manipulation}
+  .mb-chip-btn:hover{border-color:rgba(57,139,255,.65)}
+  .mb-chip-btn:active{transform:scale(.96)}
+  .mb-divider{height:1px;background:rgba(120,170,255,.16);margin:1px 0}
+  .mb-toggles{display:flex;gap:6px;flex-wrap:wrap}
+  .mb-toggles .toggle-btn{font-size:12.5px;padding:7px 11px}
+  .mb-btnstates{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .mb-btnstate{padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.1);min-width:0}
+  .mb-btnstate small{display:block;font-size:11px;font-weight:800;color:#8FA5C2}
+  .mb-btnstate b{font-size:20px;font-weight:900;color:#DCE9FB;font-variant-numeric:tabular-nums}
+  .mb-btnstate span{font-size:11.5px;font-weight:800;color:#8FA5C2;margin-left:5px}
+  .mb-btnstate.pressed{border-color:rgba(88,224,167,.6);background:rgba(88,224,167,.12)}
+  .mb-btnstate.pressed b{color:#7CF0C0}
+  .mb-uart-row{display:flex;gap:6px}
+  .mb-log{display:flex;flex-direction:column;gap:3px;height:148px;overflow-y:auto;padding:8px 9px;border-radius:12px;background:rgba(0,0,0,.26);border:1px solid rgba(120,170,255,.16);font-size:12px;font-weight:700;line-height:1.45;font-variant-numeric:tabular-nums}
+  .mb-log-line{color:#B9CCE6;word-break:break-word;white-space:pre-wrap}
+  .mb-log-line .t{color:#6F86A5;margin-right:5px;font-size:11px}
+  .mb-log-line.tx{color:#9FD2FF}
+  .mb-log-line.rx{color:#8CF0C4}
+  .mb-log-line.sys{color:#FFD98A}
+  .mb-log-empty{color:#6F86A5}
+  .mb-clear{padding:4px 9px;border-radius:8px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.04);color:#9FB4D0;font-size:11.5px;font-weight:800;cursor:pointer}
+  .mb-hint{font-size:11.5px;color:#7E94B2;font-weight:700;line-height:1.45}
+  @media (max-width:980px){
+    .mb-grid{grid-template-columns:1fr 1fr}
+    .mb-panel.uart{grid-column:1/-1}
+  }
+  @media (max-width:820px){
+    .mb{padding:12px 12px 14px}
+    .mb-grid{grid-template-columns:1fr}
+    .mb-panel.uart{grid-column:auto}
+    .mb-conn{width:100%}
+    .mb-connect-btn{flex:1}
+    .mb-presets{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .mb-matrix{grid-template-columns:repeat(5,32px);grid-template-rows:repeat(5,32px)}
+  }
 
   .foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:14px;padding:0 4px;font-size:12px;color:var(--dim);font-weight:700}
   .foot a{color:var(--blue2);text-decoration:none;font-weight:800}
@@ -312,11 +398,91 @@
       </div>
     </section>
 
+    <section class="card mb" id="mbCard" aria-label="마이크로비트 V2">
+      <div class="mb-head">
+        <div class="mb-title">
+          <span class="mb-chip">micro:bit V2</span>
+          <b>LED · 버튼 · UART 무선 제어</b>
+          <small>ESP32 로봇과 동시 연결 가능</small>
+        </div>
+        <div class="mb-conn">
+          <span class="mb-badge" id="mbBadge"><span class="mb-dot"></span><span id="mbBadgeText">연결 안 됨</span></span>
+          <button class="connect-btn mb-connect-btn" id="mbConnectBtn" type="button">📟 마이크로비트 연결</button>
+          <label class="mb-all" title="이름이 달라도 모든 BLE 기기 목록에서 골라 연결"><input type="checkbox" id="mbAllChk"> 전체 BLE 기기 보기</label>
+        </div>
+      </div>
+
+      <div class="ble-banner error" id="mbErrorBox" role="alert" hidden>
+        <div class="bb-title"><span aria-hidden="true">⚠️</span><span id="mbErrorTitle">마이크로비트 연결이 취소되었거나 실패했어요</span></div>
+        <div class="bb-lead">아래를 확인해 주세요:</div>
+        <ol class="bb-checks">
+          <li>MakeCode <b>시작하면</b> 에 <b>블루투스 LED 서비스 시작 · 블루투스 UART 서비스 시작 · 블루투스 버튼 서비스 시작</b> 블록이 들어갔는지</li>
+          <li>MakeCode 프로젝트 설정(⚙️)이 <b>No Pairing Required</b> 인지</li>
+          <li>다른 앱(노바 앱·폰 설정 등)이 micro:bit에 연결 중이면 <b>먼저 끊어</b> 주세요 (BLE 연결은 한 번에 한 곳만)</li>
+          <li>micro:bit 전원(USB/배터리)이 켜져 있고 <b>1m 이내</b>에 있는지, 안드로이드 Chrome의 <b>위치·근처 기기</b> 권한이 켜져 있는지</li>
+        </ol>
+        <div class="bb-actions">
+          <button class="bb-btn primary" id="mbRetryBtn" type="button">🔁 다시 연결</button>
+          <button class="bb-btn" id="mbRetryAllBtn" type="button">🔎 전체 BLE 기기 보기</button>
+        </div>
+      </div>
+
+      <div class="mb-note" id="mbNote">연결하면 5×5 LED 표정·글자·버튼 상태·UART 로그를 쓸 수 있어요.</div>
+
+      <div class="mb-grid">
+        <div class="mb-panel">
+          <div class="mb-panel-h"><b>5×5 LED 표정</b><span class="mb-mini" id="mbLedState">대기</span></div>
+          <div class="mb-presets" id="mbPresets" role="group" aria-label="LED 표정 프리셋"></div>
+          <div class="mb-editor">
+            <div class="mb-matrix" id="mbMatrix" role="group" aria-label="5×5 도트 직접 찍기"></div>
+            <div class="mb-editor-side">
+              <small>칸을 눌러 직접 찍어요 · 연결 중이면 바로 LED에 반영</small>
+              <div class="mb-btn-row">
+                <button class="mb-btn primary" id="mbSendDotBtn" type="button">LED에 보내기</button>
+                <button class="mb-btn ghost" id="mbClearDotBtn" type="button">모두 끄기</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mb-panel">
+          <div class="mb-panel-h"><b>글자 보내기 (LED 스크롤)</b><span class="mb-mini" id="mbTextCount">0/20B</span></div>
+          <div class="mb-text-row">
+            <input class="mb-input" id="mbTextInput" type="text" maxlength="20" placeholder="최대 20자 · 예: NOVA" aria-label="LED에 보낼 글자" autocomplete="off">
+            <button class="mb-btn primary" id="mbTextSend" type="button">보내기</button>
+          </div>
+          <div class="mb-chips" id="mbChips"></div>
+          <div class="mb-hint">micro:bit LED에는 영문·숫자만 표시돼요 (한글은 표시되지 않아요)</div>
+          <div class="mb-divider"></div>
+          <div class="mb-panel-h"><b>로봇 연동 · 물리 버튼</b></div>
+          <div class="mb-toggles">
+            <button class="toggle-btn on" id="mbLinkArrowBtn" type="button" aria-pressed="true">➡️ 주행 → LED 화살표 <b>ON</b></button>
+            <button class="toggle-btn on" id="mbLinkBtnBtn" type="button" aria-pressed="true">🎮 A=비상정지 · B=하트 <b>ON</b></button>
+          </div>
+          <div class="mb-btnstates">
+            <div class="mb-btnstate" id="mbBtnA"><small>버튼 A</small><b>0</b><span>떼짐</span></div>
+            <div class="mb-btnstate" id="mbBtnB"><small>버튼 B</small><b>0</b><span>떼짐</span></div>
+          </div>
+          <div class="mb-hint">A/B 값: 0 떼짐 · 1 누름 · 2 길게 누름 — A를 누르면 로봇 즉시 정지, B를 누르면 하트 표정</div>
+        </div>
+
+        <div class="mb-panel uart">
+          <div class="mb-panel-h"><b>UART 송수신 로그</b><button class="mb-clear" id="mbLogClear" type="button">지우기</button></div>
+          <div class="mb-uart-row">
+            <input class="mb-input" id="mbUartInput" type="text" maxlength="20" placeholder="UART로 보낼 글자 (≤20B)" aria-label="UART로 보낼 글자" autocomplete="off">
+            <button class="mb-btn" id="mbUartSend" type="button">전송</button>
+          </div>
+          <div class="mb-log" id="mbLog" aria-live="polite"><div class="mb-log-empty" id="mbLogEmpty">아직 UART 메시지가 없어요</div></div>
+          <div class="mb-hint">micro:bit → 브라우저: TX(6E400002, indicate) · 브라우저 → micro:bit: RX(6E400003, write) — ESP32 NUS와 방향이 반대예요</div>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <footer class="foot">
     <span>NOVA MAX AI · NOVA Lab · @fingko0102</span>
-    <span>BLE NUS <code>6E400001…</code> · 0.9초 ping · 펌웨어 v2.1.0 · <a href="https://fingko0102.github.io/NOVA-MAX-Web/">공식 사이트</a></span>
+    <span>BLE NUS <code>6E400001…</code> · micro:bit LED·UART·Button · 0.9초 ping · 펌웨어 v2.1.0 · <a href="https://fingko0102.github.io/NOVA-MAX-Web/">공식 사이트</a></span>
   </footer>
 
 </div>
@@ -771,6 +937,7 @@
   /* ── console commands ── */
   function doMove(action){
     if(action==='stop'){ doStop(); return; }
+    mbMirrorMove(action);
     if(connected){
       sendJSON({type:'command', action:action, speed:Number(speed)});
       setMotor(action); setFace('happy');
@@ -783,6 +950,7 @@
     }
   }
   function doStop(){
+    mbMirrorMove('stop');
     if(connected){
       sendJSON({type:'command', action:'stop', speed:Number(speed)});
       setMotor('stop'); setFace('default'); say('멈췄어요! 안전 정지 완료.'); logLast('command · stop');
@@ -796,6 +964,463 @@
     el.kbBtn.innerHTML='⌨️ 키보드 조종 <b>'+(kbControl?'ON':'OFF')+'</b>';
     el.kbBtn.classList.toggle('on', kbControl);
     el.kbHint.classList.toggle('show', kbControl);
+  }
+
+  /* ════════════ BBC micro:bit V2 (독립 연결 · ESP32와 동시 연결 가능) ════════════
+     표준 micro:bit Bluetooth profile:
+       LED Service    e95dd91d-251d-470a-a062-fa1922dfa9a8
+         LED Matrix State e95d7b77-251d-470a-a062-fa1922dfa9a8  (5바이트 = 5행 · 행마다 bit4=왼쪽 ~ bit0=오른쪽)
+         LED Text         e95d93ee-251d-470a-a062-fa1922dfa9a8  (UTF-8 최대 20바이트 · 스크롤 표시)
+         Scrolling Delay  e95d0d2d-251d-470a-a062-fa1922dfa9a8  (선택)
+       Button Service e95d9882-251d-470a-a062-fa1922dfa9a8
+         Button A State e95dda90-251d-470a-a062-fa1922dfa9a8  (notify uint8: 0 떼짐, 1 누름, 2 길게)
+         Button B State e95dda91-251d-470a-a062-fa1922dfa9a8
+       UART Service   6e400001-b5a3-f393-e0a9-e50e24dcca9e
+         TX 6e400002-b5a3-f393-e0a9-e50e24dcca9e  (micro:bit → 브라우저, indicate/notify)
+         RX 6e400003-b5a3-f393-e0a9-e50e24dcca9e  (브라우저 → micro:bit, write)  ← ESP32 NUS와 반대!
+  */
+  var MB_SVC_LED='e95dd91d-251d-470a-a062-fa1922dfa9a8';
+  var MB_CH_LED_STATE='e95d7b77-251d-470a-a062-fa1922dfa9a8';
+  var MB_CH_LED_TEXT='e95d93ee-251d-470a-a062-fa1922dfa9a8';
+  var MB_CH_LED_DELAY='e95d0d2d-251d-470a-a062-fa1922dfa9a8';
+  var MB_SVC_BUTTON='e95d9882-251d-470a-a062-fa1922dfa9a8';
+  var MB_CH_BTN_A='e95dda90-251d-470a-a062-fa1922dfa9a8';
+  var MB_CH_BTN_B='e95dda91-251d-470a-a062-fa1922dfa9a8';
+  var MB_SVC_UART='6e400001-b5a3-f393-e0a9-e50e24dcca9e';
+  var MB_CH_UART_TX='6e400002-b5a3-f393-e0a9-e50e24dcca9e';
+  var MB_CH_UART_RX='6e400003-b5a3-f393-e0a9-e50e24dcca9e';
+  var MB_OPTIONAL=[MB_SVC_LED, MB_SVC_BUTTON, MB_SVC_UART];
+  var MB_CHUNK=20;
+  /* 5행 문자열 (행 0 = 맨 위, 왼쪽→오른쪽) */
+  var MB_PRESETS=[
+    {id:'eyes',     label:'기본 눈', rows:['01010','01010','01010','01010','00000']},
+    {id:'happy',    label:'웃음',    rows:['01010','01010','00000','10001','01110']},
+    {id:'heart',    label:'하트',    rows:['01010','11111','11111','01110','00100']},
+    {id:'surprise', label:'놀람',    rows:['01010','01010','00000','00100','00100']},
+    {id:'angry',    label:'화남',    rows:['10001','01010','00000','01110','10001']},
+    {id:'up',       label:'앞 ▲',   rows:['00100','01110','11111','00100','00100']},
+    {id:'down',     label:'뒤 ▼',   rows:['00100','00100','11111','01110','00100']},
+    {id:'left',     label:'좌 ◀',   rows:['00100','01100','11111','01100','00100']},
+    {id:'right',    label:'우 ▶',   rows:['00100','00110','11111','00110','00100']},
+    {id:'stop',     label:'정지 ■', rows:['11111','10001','10001','10001','11111']},
+    {id:'clear',    label:'지우기',  rows:['00000','00000','00000','00000','00000']}
+  ];
+  var MB_ARROW_FOR={forward:'up', backward:'down', left:'left', right:'right', stop:'eyes'};
+  var MB_BTN_LABEL=['떼짐','누름','길게'];
+  var MB_TEXT_CHIPS=['NOVA','HI','HELLO','WIN','SORRY'];
+
+  var mbDevice=null, mbServer=null, mbConnected=false, mbConnecting=false;
+  var mbChars={ledState:null, ledText:null, btnA:null, btnB:null, uartTx:null, uartRx:null};
+  var mbHas={led:false, button:false, uart:false};
+  var mbListeners=[];
+  var mbWriteQueue=Promise.resolve();
+  var mbLinkArrow=true, mbLinkBtn=true;
+  var mbBtnPrev={A:0,B:0}, mbBtnVal={A:0,B:0};
+  var mbActivePreset='eyes';
+  var mbGrid=[[0,1,0,1,0],[0,1,0,1,0],[0,1,0,1,0],[0,1,0,1,0],[0,0,0,0,0]];
+  var mbUartRxBuf='', mbUartFlushTimer=null;
+
+  var mbel={
+    badge:document.getElementById('mbBadge'), badgeText:document.getElementById('mbBadgeText'),
+    connectBtn:document.getElementById('mbConnectBtn'), allChk:document.getElementById('mbAllChk'),
+    errorBox:document.getElementById('mbErrorBox'), errorTitle:document.getElementById('mbErrorTitle'),
+    retryBtn:document.getElementById('mbRetryBtn'), retryAllBtn:document.getElementById('mbRetryAllBtn'),
+    note:document.getElementById('mbNote'), ledState:document.getElementById('mbLedState'),
+    presets:document.getElementById('mbPresets'), matrix:document.getElementById('mbMatrix'),
+    sendDotBtn:document.getElementById('mbSendDotBtn'), clearDotBtn:document.getElementById('mbClearDotBtn'),
+    textInput:document.getElementById('mbTextInput'), textSend:document.getElementById('mbTextSend'), textCount:document.getElementById('mbTextCount'),
+    chips:document.getElementById('mbChips'),
+    linkArrowBtn:document.getElementById('mbLinkArrowBtn'), linkBtnBtn:document.getElementById('mbLinkBtnBtn'),
+    btnA:document.getElementById('mbBtnA'), btnB:document.getElementById('mbBtnB'),
+    uartInput:document.getElementById('mbUartInput'), uartSend:document.getElementById('mbUartSend'),
+    log:document.getElementById('mbLog'), logEmpty:document.getElementById('mbLogEmpty'), logClear:document.getElementById('mbLogClear')
+  };
+
+  function mbGridFromRows(rows){
+    return rows.map(function(s){ return s.split('').map(function(ch){ return ch==='1'?1:0; }); });
+  }
+  function mbEncodeGrid(grid){
+    var out=new Uint8Array(5);
+    for(var r=0;r<5;r++){ var b=0; for(var c=0;c<5;c++){ if(grid[r][c]) b|=(1<<(4-c)); } out[r]=b; }
+    return out;
+  }
+  function mbNote(msg, cls){ if(!mbel.note) return; mbel.note.textContent=msg; mbel.note.className='mb-note'+(cls?' '+cls:''); }
+  function mbBadge(text, on){ mbel.badgeText.textContent=text; mbel.badge.classList.toggle('on', !!on); }
+  function mbLedStateText(t){ if(mbel.ledState) mbel.ledState.textContent=t; }
+  function mbPresetLabel(id){ for(var i=0;i<MB_PRESETS.length;i++){ if(MB_PRESETS[i].id===id) return MB_PRESETS[i].label; } return ''; }
+
+  function mbRenderDots(container, grid){
+    container.innerHTML='';
+    for(var r=0;r<5;r++) for(var c=0;c<5;c++){
+      var d=document.createElement('i');
+      if(grid[r][c]) d.className='on';
+      container.appendChild(d);
+    }
+  }
+  function mbSyncEditor(){
+    var cells=mbel.matrix.querySelectorAll('.mb-cell');
+    for(var i=0;i<cells.length;i++){
+      var r=+cells[i].dataset.r, c=+cells[i].dataset.c;
+      cells[i].classList.toggle('on', !!mbGrid[r][c]);
+      cells[i].setAttribute('aria-pressed', mbGrid[r][c] ? 'true' : 'false');
+    }
+  }
+  function mbSyncPresetHighlight(){
+    var btns=mbel.presets.querySelectorAll('.mb-preset');
+    for(var i=0;i<btns.length;i++) btns[i].classList.toggle('on', btns[i].dataset.mbPreset===mbActivePreset);
+  }
+  function mbUpdateTextCount(){
+    if(!mbel.textCount) return;
+    var n=enc.encode(mbel.textInput.value||'').length;
+    mbel.textCount.textContent=n+'/20B';
+    mbel.textCount.style.color = n>20 ? '#FFB4B4' : '';
+  }
+  function mbBuildUI(){
+    if(!mbel.presets) return;
+    mbel.presets.innerHTML='';
+    MB_PRESETS.forEach(function(p){
+      var b=document.createElement('button');
+      b.type='button'; b.className='mb-preset'; b.dataset.mbPreset=p.id; b.title=p.label+' 표정';
+      var dots=document.createElement('span'); dots.className='mb-dots'; mbRenderDots(dots, mbGridFromRows(p.rows));
+      var lbl=document.createElement('span'); lbl.textContent=p.label;
+      b.appendChild(dots); b.appendChild(lbl);
+      b.addEventListener('click', function(){ mbShowPreset(p.id); });
+      mbel.presets.appendChild(b);
+    });
+    mbel.matrix.innerHTML='';
+    for(var r=0;r<5;r++) for(var c=0;c<5;c++){
+      var cell=document.createElement('button');
+      cell.type='button'; cell.className='mb-cell'; cell.dataset.r=r; cell.dataset.c=c;
+      cell.setAttribute('aria-label','LED '+(r+1)+'행 '+(c+1)+'열');
+      cell.addEventListener('click', mbOnCellClick);
+      mbel.matrix.appendChild(cell);
+    }
+    mbel.chips.innerHTML='';
+    MB_TEXT_CHIPS.forEach(function(t){
+      var b=document.createElement('button'); b.type='button'; b.className='mb-chip-btn'; b.textContent=t;
+      b.addEventListener('click', function(){ mbel.textInput.value=t; mbUpdateTextCount(); mbSendText(t); });
+      mbel.chips.appendChild(b);
+    });
+    mbSyncEditor(); mbSyncPresetHighlight(); mbUpdateTextCount(); mbUpdateToggles();
+  }
+
+  function mbWriteRaw(ch, bytes){
+    if(!ch) return Promise.resolve();
+    var props=ch.properties||{};
+    var p;
+    try{
+      if(props.write===false && props.writeWithoutResponse!==false && ch.writeValueWithoutResponse) p=ch.writeValueWithoutResponse(bytes);
+      else if(ch.writeValue) p=ch.writeValue(bytes);
+      else if(ch.writeValueWithoutResponse) p=ch.writeValueWithoutResponse(bytes);
+      else p=Promise.resolve();
+    }catch(err){ return Promise.reject(err); }
+    return Promise.resolve(p);
+  }
+  function mbWriteChar(ch, bytes, gap){
+    mbWriteQueue = mbWriteQueue.then(function(){
+      if(!mbConnected || !ch) return;
+      return mbWriteRaw(ch, bytes).then(function(){ return new Promise(function(r){ setTimeout(r, gap===undefined?10:gap); }); });
+    }).catch(function(err){ mbNote('micro:bit 쓰기 오류 · '+((err&&err.name)||'unknown'),'warn'); });
+    return mbWriteQueue;
+  }
+
+  function mbPushGrid(label){
+    var bytes=mbEncodeGrid(mbGrid);
+    if(!mbConnected || !mbChars.ledState){ mbLedStateText(label+' · 연결 후 전송'); return Promise.resolve(false); }
+    mbLedStateText('LED · '+label);
+    return mbWriteChar(mbChars.ledState, bytes).then(function(){ return true; });
+  }
+  function mbShowPreset(id){
+    var p=null; for(var i=0;i<MB_PRESETS.length;i++){ if(MB_PRESETS[i].id===id){ p=MB_PRESETS[i]; break; } }
+    if(!p) return Promise.resolve(false);
+    mbGrid=mbGridFromRows(p.rows); mbActivePreset=id;
+    mbSyncEditor(); mbSyncPresetHighlight();
+    return mbPushGrid(p.label);
+  }
+  function mbOnCellClick(){
+    var r=+this.dataset.r, c=+this.dataset.c;
+    mbGrid[r][c]=mbGrid[r][c]?0:1;
+    mbActivePreset='';
+    mbSyncEditor(); mbSyncPresetHighlight();
+    mbPushGrid('직접 찍기');
+  }
+  function mbClipUtf8(s, max){
+    var out='', bytes=0;
+    for(var i=0;i<s.length;i++){
+      var seg=s.charAt(i); var code=s.charCodeAt(i);
+      if(code>=0xD800 && code<=0xDBFF && i+1<s.length){ seg+=s.charAt(i+1); i++; }
+      var b=enc.encode(seg).length;
+      if(bytes+b>max) break;
+      out+=seg; bytes+=b;
+    }
+    return out;
+  }
+  function mbSendText(raw){
+    var t=(raw===undefined ? mbel.textInput.value : raw)||'';
+    t=t.replace(/\s+/g,' ').trim();
+    if(!t){ mbNote('보낼 글자를 입력해 주세요.','warn'); return Promise.resolve(false); }
+    var clipped=mbClipUtf8(t, 20);
+    if(!mbConnected || !mbChars.ledText){
+      mbNote(mbConnected ? 'LED 글자 서비스가 없어요 · MakeCode의 블루투스 LED 서비스 블록을 확인해 주세요' : 'LED 글자는 마이크로비트를 연결한 뒤 보낼 수 있어요','warn');
+      return Promise.resolve(false);
+    }
+    var bytes=new Uint8Array(enc.encode(clipped));
+    mbLedStateText('글자 "'+clipped+'"');
+    return mbWriteChar(mbChars.ledText, bytes).then(function(){ mbNote('LED로 "'+clipped+'"를 보냈어요.','ok'); return true; });
+  }
+
+  function mbLogAdd(kind, text){
+    if(!mbel.log) return;
+    if(mbel.logEmpty) mbel.logEmpty.style.display='none';
+    var line=document.createElement('div');
+    line.className='mb-log-line '+kind;
+    var t=document.createElement('span'); t.className='t'; t.textContent=mbNow();
+    line.appendChild(t); line.appendChild(document.createTextNode(text));
+    mbel.log.appendChild(line);
+    var all=mbel.log.querySelectorAll('.mb-log-line');
+    if(all.length>80 && all[0]) all[0].remove();
+    mbel.log.scrollTop=mbel.log.scrollHeight;
+  }
+  function mbNow(){ var d=new Date(); function p(n){ return (n<10?'0':'')+n; } return p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds()); }
+  function mbLogClear(){
+    var all=mbel.log.querySelectorAll('.mb-log-line');
+    for(var i=0;i<all.length;i++) all[i].remove();
+    if(mbel.logEmpty) mbel.logEmpty.style.display='';
+  }
+  function mbOnUartNotify(e){
+    var v=e && e.target ? e.target.value : null;
+    if(!v) return;
+    var bytes=new Uint8Array(v.buffer, v.byteOffset, v.byteLength);
+    mbUartRxBuf += dec.decode(bytes, {stream:true});
+    if(mbUartRxBuf.length>200) mbUartRxBuf=mbUartRxBuf.slice(-200);
+    clearTimeout(mbUartFlushTimer);
+    mbUartFlushTimer=setTimeout(mbFlushUart, 220);
+  }
+  function mbFlushUart(){
+    var t=mbUartRxBuf.replace(/\r/g,''); mbUartRxBuf='';
+    if(t) mbLogAdd('rx', '← '+t);
+  }
+  function mbSendUart(raw){
+    var t=(raw===undefined ? mbel.uartInput.value : raw)||'';
+    if(!t) return Promise.resolve(false);
+    if(!mbConnected || !mbChars.uartRx){
+      mbNote(mbConnected ? 'UART 서비스가 없어요 · MakeCode에 블루투스 UART 서비스 블록을 넣어 주세요' : 'UART 글자는 마이크로비트를 연결한 뒤 보낼 수 있어요','warn');
+      return Promise.resolve(false);
+    }
+    var clipped=mbClipUtf8(t, 60);
+    var bytes=new Uint8Array(enc.encode(clipped));
+    mbLogAdd('tx','→ '+clipped);
+    var chain=Promise.resolve();
+    for(var i=0;i<bytes.length;i+=MB_CHUNK){
+      (function(chunk){ chain=chain.then(function(){ return mbWriteChar(mbChars.uartRx, chunk, 16); }); })(bytes.slice(i, Math.min(i+MB_CHUNK, bytes.length)));
+    }
+    return chain.then(function(){ return true; });
+  }
+
+  function mbSubNotify(ch, fn){
+    if(ch && ch.addEventListener){ ch.addEventListener('characteristicvaluechanged', fn); mbListeners.push({ch:ch, fn:fn}); }
+    if(ch && ch.startNotifications){
+      return ch.startNotifications().catch(function(err){ mbLogAdd('sys','알림 구독 실패 · '+((err&&err.name)||'unknown')); });
+    }
+    return Promise.resolve();
+  }
+  function mbSetBtnTile(which, val){
+    var tile=which==='A'?mbel.btnA:mbel.btnB; if(!tile) return;
+    var b=tile.querySelector('b'), s=tile.querySelector('span');
+    if(b) b.textContent=String(val);
+    if(s) s.textContent=MB_BTN_LABEL[val]||'?';
+    tile.classList.toggle('pressed', val>0);
+  }
+  function mbUpdateBtn(which, val){
+    val=Number(val)||0;
+    mbBtnVal[which]=val;
+    mbSetBtnTile(which, val);
+    var prev=mbBtnPrev[which]; mbBtnPrev[which]=val;
+    if(!mbLinkBtn) return;
+    if(prev===0 && val>0){
+      if(which==='A'){
+        doStop();
+        say('마이크로비트 A 버튼 · 비상 정지!');
+        setFace('default');
+        logLast('micro:bit button A · stop');
+        mbLogAdd('sys','버튼 A 누름 → 로봇 정지');
+      } else {
+        mbShowPreset('heart');
+        setFace('happy');
+        say('마이크로비트 B 버튼 · 하트 표정!');
+        logLast('micro:bit button B · heart');
+        mbLogAdd('sys','버튼 B 누름 → 하트 표정');
+      }
+    }
+  }
+  function mbOnBtnNotify(which){
+    return function(e){
+      var v=e && e.target ? e.target.value : null;
+      if(!v || !v.getUint8) return;
+      mbUpdateBtn(which, v.getUint8(0));
+    };
+  }
+  function mbReadInitialButtons(){
+    [['A', mbChars.btnA], ['B', mbChars.btnB]].forEach(function(pair){
+      var ch=pair[1]; if(!ch || !ch.readValue) return;
+      ch.readValue().then(function(v){ if(v && v.getUint8) mbUpdateBtn(pair[0], v.getUint8(0)); }).catch(function(){});
+    });
+  }
+
+  function mbUpdateToggles(){
+    if(mbel.linkArrowBtn){
+      mbel.linkArrowBtn.setAttribute('aria-pressed', String(mbLinkArrow));
+      mbel.linkArrowBtn.innerHTML='➡️ 주행 → LED 화살표 <b>'+(mbLinkArrow?'ON':'OFF')+'</b>';
+      mbel.linkArrowBtn.classList.toggle('on', mbLinkArrow);
+    }
+    if(mbel.linkBtnBtn){
+      mbel.linkBtnBtn.setAttribute('aria-pressed', String(mbLinkBtn));
+      mbel.linkBtnBtn.innerHTML='🎮 A=비상정지 · B=하트 <b>'+(mbLinkBtn?'ON':'OFF')+'</b>';
+      mbel.linkBtnBtn.classList.toggle('on', mbLinkBtn);
+    }
+  }
+  function mbMirrorMove(action){
+    if(!mbConnected || !mbLinkArrow) return;
+    var id=MB_ARROW_FOR[action];
+    if(id) mbShowPreset(id);
+  }
+  function mbUpdateUI(){
+    if(!mbel.connectBtn) return;
+    if(mbConnected){
+      var nm=(mbDevice && mbDevice.name)||'micro:bit';
+      mbBadge('연결됨 · '+nm, true);
+      mbel.connectBtn.textContent='📟 마이크로비트 끊기';
+      mbel.connectBtn.classList.remove('needs-chrome');
+    } else {
+      mbBadge('연결 안 됨', false);
+      mbel.connectBtn.textContent = bleSupported ? '📟 마이크로비트 연결' : '📟 마이크로비트 연결 (Chrome 필요)';
+      mbel.connectBtn.classList.toggle('needs-chrome', !bleSupported);
+      mbLedStateText('대기');
+    }
+    mbel.connectBtn.disabled=false;
+    if(mbel.allChk) mbel.allChk.disabled=mbConnected;
+  }
+  function mbCleanup(){
+    mbConnected=false;
+    mbDevice=null; mbServer=null;
+    mbChars={ledState:null, ledText:null, btnA:null, btnB:null, uartTx:null, uartRx:null};
+    mbHas={led:false, button:false, uart:false};
+    mbWriteQueue=Promise.resolve();
+    mbUartRxBuf=''; clearTimeout(mbUartFlushTimer);
+    mbBtnPrev={A:0,B:0}; mbBtnVal={A:0,B:0};
+    mbSetBtnTile('A',0); mbSetBtnTile('B',0);
+  }
+  function mbOnGattDisconnected(){
+    if(!mbDevice && !mbConnected) return;
+    mbListeners=[];
+    mbCleanup();
+    mbLogAdd('sys','연결이 끊겼어요 (전원·거리 확인)');
+    mbNote('마이크로비트 연결이 끊겼어요. 전원·거리를 확인하고 다시 연결해 주세요.','warn');
+    mbUpdateUI();
+  }
+  function mbDisconnect(){
+    return new Promise(function(resolve){
+      var dev=mbDevice;
+      mbListeners.forEach(function(l){ try{ l.ch.removeEventListener('characteristicvaluechanged', l.fn); }catch(e){} });
+      mbListeners=[];
+      ['btnA','btnB','uartTx'].forEach(function(k){
+        var ch=mbChars[k];
+        if(ch && ch.stopNotifications){ try{ var p=ch.stopNotifications(); if(p&&p.catch) p.catch(function(){}); }catch(e){} }
+      });
+      try{ if(dev && dev.removeEventListener) dev.removeEventListener('gattserverdisconnected', mbOnGattDisconnected); }catch(e){}
+      try{ if(dev && dev.gatt && dev.gatt.connected) dev.gatt.disconnect(); }catch(e){}
+      var was=mbConnected;
+      mbCleanup();
+      if(was) mbLogAdd('sys','연결 끊음');
+      mbNote('마이크로비트 연결을 끊었어요.');
+      mbUpdateUI();
+      resolve();
+    });
+  }
+  function mbConnect(forceAll){
+    if(!bleSupported){ showUnsupportedNotice(true); mbNote('이 브라우저는 Web Bluetooth가 없어요. Chrome/Edge에서 열어 주세요.','warn'); return Promise.resolve(false); }
+    if(mbConnecting) return Promise.resolve(false);
+    hideBanner(mbel.errorBox);
+    mbConnecting=true;
+    var acceptAll=(forceAll===true) || !!(mbel.allChk && mbel.allChk.checked);
+    var start=mbConnected ? mbDisconnect() : Promise.resolve();
+    mbBadge('찾는 중…', false);
+    mbNote(acceptAll ? '모든 BLE 기기 목록을 여는 중…' : '주변의 micro:bit를 찾는 중… (기기 선택 창에서 골라 주세요)');
+    mbel.connectBtn.disabled=true;
+    return start.then(function(){
+      var req = acceptAll
+        ? {acceptAllDevices:true, optionalServices:MB_OPTIONAL}
+        : {filters:[{namePrefix:'BBC micro:bit'},{namePrefix:'micro:bit'},{namePrefix:'BBC microbit'},{services:[MB_SVC_LED, MB_SVC_UART]}], optionalServices:MB_OPTIONAL};
+      return navigator.bluetooth.requestDevice(req);
+    }).then(function(dev){
+      mbDevice=dev;
+      if(dev.addEventListener) dev.addEventListener('gattserverdisconnected', mbOnGattDisconnected);
+      mbBadge('연결 중…', false);
+      mbNote('연결 중… '+((dev && dev.name)||'micro:bit'));
+      return dev.gatt.connect();
+    }).then(function(server){
+      mbServer=server;
+      mbNote('LED·버튼·UART 서비스를 찾는 중…');
+      function getChar(svc, ch){ return server.getPrimaryService(svc).then(function(s){ return s.getCharacteristic(ch); }); }
+      return Promise.all([
+        getChar(MB_SVC_LED, MB_CH_LED_STATE).then(function(c){ mbChars.ledState=c; mbHas.led=true; }).catch(function(){}),
+        getChar(MB_SVC_LED, MB_CH_LED_TEXT).then(function(c){ mbChars.ledText=c; }).catch(function(){}),
+        getChar(MB_SVC_BUTTON, MB_CH_BTN_A).then(function(c){ mbChars.btnA=c; mbHas.button=true; return mbSubNotify(c, mbOnBtnNotify('A')); }).catch(function(){}),
+        getChar(MB_SVC_BUTTON, MB_CH_BTN_B).then(function(c){ mbChars.btnB=c; mbHas.button=true; return mbSubNotify(c, mbOnBtnNotify('B')); }).catch(function(){}),
+        getChar(MB_SVC_UART, MB_CH_UART_TX).then(function(c){ mbChars.uartTx=c; mbHas.uart=true; return mbSubNotify(c, mbOnUartNotify); }).catch(function(){}),
+        getChar(MB_SVC_UART, MB_CH_UART_RX).then(function(c){ mbChars.uartRx=c; mbHas.uart=true; }).catch(function(){})
+      ]);
+    }).then(function(){
+      if(!mbChars.ledState && !mbChars.ledText && !mbChars.btnA && !mbChars.uartTx && !mbChars.uartRx){
+        var e=new Error('micro:bit services not found'); e.name='NoServicesError'; throw e;
+      }
+      mbConnected=true; mbConnecting=false;
+      var nm=(mbDevice && mbDevice.name)||'micro:bit';
+      mbBadge('연결됨 · '+nm, true);
+      mbNote('연결됨 · '+nm+' — '+(mbHas.led?'LED ✓ ':'LED ✗ ')+(mbHas.button?'버튼 ✓ ':'버튼 ✗ ')+(mbHas.uart?'UART ✓':'UART ✗')+(mbHas.led?'':' · MakeCode에 LED 서비스 블록이 빠졌어요'), mbHas.led?'ok':'warn');
+      mbLogAdd('sys','연결됨 · '+nm);
+      mbUpdateUI();
+      mbShowPreset('eyes');
+      mbReadInitialButtons();
+      return true;
+    }).catch(function(err){
+      mbConnecting=false;
+      try{ if(mbDevice && mbDevice.removeEventListener) mbDevice.removeEventListener('gattserverdisconnected', mbOnGattDisconnected); }catch(e1){}
+      try{ if(mbDevice && mbDevice.gatt && mbDevice.gatt.connected) mbDevice.gatt.disconnect(); }catch(e2){}
+      mbListeners=[];
+      mbCleanup();
+      var errName=(err && err.name)||'';
+      var cancelled=(errName==='NotFoundError');
+      if(mbel.errorTitle) mbel.errorTitle.textContent = cancelled ? '기기 선택이 취소되었어요' : (errName==='NoServicesError' ? 'micro:bit 서비스를 찾지 못했어요' : '마이크로비트 연결에 실패했어요');
+      showBanner(mbel.errorBox);
+      mbNote('마이크로비트 연결 실패'+(errName?' ('+errName+')':'')+' — 아래 체크리스트를 확인해 주세요.','warn');
+      mbLogAdd('sys','연결 실패'+(errName?' · '+errName:''));
+      mbUpdateUI();
+      mbNote('마이크로비트 연결 실패'+(errName?' ('+errName+')':'')+' — 아래 체크리스트를 확인해 주세요.','warn');
+      return false;
+    });
+  }
+
+  function mbInit(){
+    if(!mbel.connectBtn) return;
+    mbBuildUI();
+    mbUpdateUI();
+    if(!bleSupported){
+      mbNote('이 브라우저는 Web Bluetooth가 없어요. Chrome/Edge로 열면 마이크로비트 LED·버튼·UART를 쓸 수 있어요.','warn');
+    }
+    mbel.connectBtn.addEventListener('click', function(){ if(mbConnected) mbDisconnect(); else mbConnect(); });
+    if(mbel.retryBtn) mbel.retryBtn.addEventListener('click', function(){ mbConnect(); });
+    if(mbel.retryAllBtn) mbel.retryAllBtn.addEventListener('click', function(){ mbConnect(true); });
+    if(mbel.sendDotBtn) mbel.sendDotBtn.addEventListener('click', function(){ mbPushGrid(mbActivePreset?mbPresetLabel(mbActivePreset):'직접 찍기'); });
+    if(mbel.clearDotBtn) mbel.clearDotBtn.addEventListener('click', function(){ mbShowPreset('clear'); });
+    mbel.textInput.addEventListener('input', mbUpdateTextCount);
+    mbel.textInput.addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); mbSendText(); } });
+    mbel.textSend.addEventListener('click', function(){ mbSendText(); });
+    mbel.uartInput.addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); mbSendUart(); } });
+    mbel.uartSend.addEventListener('click', function(){ mbSendUart(); });
+    mbel.logClear.addEventListener('click', mbLogClear);
+    mbel.linkArrowBtn.addEventListener('click', function(){ mbLinkArrow=!mbLinkArrow; mbUpdateToggles(); });
+    mbel.linkBtnBtn.addEventListener('click', function(){ mbLinkBtn=!mbLinkBtn; mbUpdateToggles(); });
   }
 
   /* ── UI events ── */
@@ -898,6 +1523,7 @@
   setMotor('stop');
   setFace('default');
   logLast('—');
+  mbInit();
   if(!bleSupported){ showUnsupportedNotice(false); updateConnUI(); el.connSub.textContent='이 브라우저는 Web Bluetooth를 지원하지 않아요. 인앱 브라우저(피클·카톡)나 삼성 인터넷·사파리 대신 Chrome/Edge로 열어 주세요.'; }
 
   window.__novaConsole={
@@ -909,7 +1535,16 @@
     getMode:function(){return connMode;}, getDist:function(){return dist;}, getMotor:function(){return motorState;},
     getFirmware:function(){return firmware;}, getFace:function(){return el.robotFace.dataset.face;},
     supported:{ble:bleSupported, serial:serialSupported, android:IS_ANDROID},
-    protocol:{service:NUS_SERVICE, rx:NUS_RX, tx:NUS_TX, chunk:BLE_CHUNK, pingMs:PING_MS, obstacleCm:OBSTACLE_CM}
+    protocol:{service:NUS_SERVICE, rx:NUS_RX, tx:NUS_TX, chunk:BLE_CHUNK, pingMs:PING_MS, obstacleCm:OBSTACLE_CM},
+    mb:{
+      connect:mbConnect, disconnect:mbDisconnect, sendText:mbSendText, sendUart:mbSendUart,
+      showPreset:mbShowPreset, pushGrid:function(){ return mbPushGrid('직접 찍기'); },
+      setGrid:function(rows){ if(rows && rows.length===5){ mbGrid=mbGridFromRows(rows); mbActivePreset=''; mbSyncEditor(); mbSyncPresetHighlight(); } },
+      injectButton:function(which,val){ mbUpdateBtn(which, val); },
+      state:function(){ return {connected:mbConnected, has:{led:mbHas.led, button:mbHas.button, uart:mbHas.uart}, btnPrev:{A:mbBtnPrev.A,B:mbBtnPrev.B}, btnVal:{A:mbBtnVal.A,B:mbBtnVal.B}, linkArrow:mbLinkArrow, linkBtn:mbLinkBtn, preset:mbActivePreset, grid:mbGrid.map(function(r){ return r.join(''); }), textBytes:enc.encode(mbel.textInput.value||'').length}; },
+      presets:MB_PRESETS.map(function(p){ return p.id; }),
+      uuids:{ledService:MB_SVC_LED, ledState:MB_CH_LED_STATE, ledText:MB_CH_LED_TEXT, ledDelay:MB_CH_LED_DELAY, buttonService:MB_SVC_BUTTON, btnA:MB_CH_BTN_A, btnB:MB_CH_BTN_B, uartService:MB_SVC_UART, uartTx:MB_CH_UART_TX, uartRx:MB_CH_UART_RX}
+    }
   };
 })();
 </script>
