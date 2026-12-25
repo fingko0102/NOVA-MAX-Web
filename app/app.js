@@ -156,7 +156,7 @@
 
   var KO_BLOCK = ['야한', '야설', '야동', '섹스', '섹시', '자위', '음란', '포르노', '성인물', '성인영상', '성인사진', '애무', '오르가즘', '강간', '성폭행', '몰카', '노출사진', '노출영상', '가슴만지', '음담패설', '조건만남', '원조교제', '성매매', '변태', '좆', '씹'];
   var EN_EXACT = ['sex', 'sexy', 'sexx', 'sexxx', 'sexual', 'sexuality', 'sexting', 'xxx', 'xxxx', 'cum', 'tits', 'titty', 'anal', 'dick', 'cock', 'porn', 'porno', 'nude', 'nudes', 'naked', 'nsfw', 'milf', 'dildo', 'penis', 'vagina', 'clitoris', 'orgy', 'boobs'];
-  var EN_STEM = ['porn', 'nude', 'nudity', 'hentai', 'masturbat', 'orgasm', 'erotic', 'blowjob', 'handjob', 'onlyfans', 'brazzers', 'xvideos', 'xnxx', 'pussy', 'boob', 'titties', 'cumshot', 'deepthroat', 'fetish', 'bdsm', 'stripper', 'dick', 'cock'];
+  var EN_STEM = ['porn', 'nude', 'nudity', 'hentai', 'masturbat', 'orgasm', 'erotic', 'blowjob', 'handjob', 'onlyfans', 'brazzers', 'xvideos', 'xnxx', 'pussy', 'boob', 'titties', 'cumshot', 'deepthroat', 'fetish', 'bdsm', 'stripper'];
 
   function tokensMatch(tokens) {
     for (var i = 0; i < tokens.length; i++) {
