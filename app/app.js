@@ -98,6 +98,19 @@
     timer: null,
     timerInterval: null,
     speakFallback: null,
+    speakToken: 0,
+    speakTimer: null,
+    speakChunkTimer: null,
+    speakChunks: [],
+    speakDone: null,
+    ttsVoices: [],
+    voicesHooked: false,
+    audioCtx: null,
+    alarmToken: 0,
+    alarmNodes: null,
+    alarmTimer: null,
+    alarmActive: false,
+    timerAlertTimer: null,
     toastTimer: null
   };
 
@@ -313,33 +326,277 @@
   function removeTyping(node) { if (node && node.parentNode) node.parentNode.removeChild(node); }
 
   /* ─────────────────────────── 음성 (TTS) ─────────────────────────── */
+  /* 깨짐(라디오 음질) 방지 원칙
+     1) STT(SpeechRecognition)가 열려 있으면 오디오 세션이 통화 모드로 내려가므로 먼저 abort()하고 잠시 기다린다.
+     2) cancel() 직후 바로 speak()하면 안드로이드 Chrome에서 첫 음절이 잘리거나 깨지므로 60ms 이상 기다린다.
+     3) getVoices()는 비동기 로드 → voiceschanged를 기다리고, 한국어 고품질 음성만 고른다(타 언어 음성 금지).
+     4) 이모지·마크다운·URL·기호를 제거하고 문장 단위로 나눠 읽는다. */
+  var TTS_VOLUME = 0.85;
+  var TTS_RATE = 1.0;
+  var TTS_PITCH = 1.0;
+  var TTS_MAX_CHUNK = 110;
+  var TTS_MAX_TOTAL = 700;
+  var TTS_CANCEL_DELAY_MS = 60;
+  var TTS_STT_SILENCE_MS = 120;
+  var TTS_CHUNK_GAP_MS = 70;
+
+  var EMOJI_RE = (function () {
+    try {
+      return new RegExp('[\\p{Extended_Pictographic}\\u{1F3FB}-\\u{1F3FF}\\u{FE0F}\\u{FE0E}\\u{200D}\\u{20E3}\\u{1F1E6}-\\u{1F1FF}\\u{1F000}-\\u{1FAFF}\\u{2600}-\\u{27BF}]', 'gu');
+    } catch (e) {
+      return /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{FE0E}\u{200D}\u{20E3}\u{1F1E6}-\u{1F1FF}]/gu;
+    }
+  })();
+
   function canSpeak() { return ('speechSynthesis' in window) && (typeof SpeechSynthesisUtterance !== 'undefined'); }
-  function cleanForSpeech(text) {
-    var s = String(text || '');
-    s = s.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, ' ');
-    s = s.replace(/[✅⚠️⚠🧭🚩🫶🎤🔊⚙️⏱📝🤖ℹ️💬🧰]/g, ' ');
-    s = s.replace(/\s+/g, ' ').trim();
-    if (s.length > 320) s = s.slice(0, 320) + '…';
+
+  function cleanTextForSpeech(text) {
+    var s = String(text == null ? '' : text);
+    if (!s) return '';
+    try { s = s.normalize('NFKC'); } catch (e) {}
+    s = s.replace(/```[\s\S]*?```/g, ' ');
+    s = s.replace(/`([^`]*)`/g, '$1');
+    s = s.replace(/https?:\/\/[^\s<>"')]+/gi, ' ');
+    s = s.replace(/www\.[^\s<>"')]+/gi, ' ');
+    s = s.replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1');
+    s = s.replace(/\*\*|__|~~/g, ' ');
+    s = s.replace(/(^|\s)[*#>{}\-]{1,6}\s+/g, '$1 ');
+    s = s.replace(/^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)+\|?\s*$/gm, ' ');
+    s = s.replace(/[|\\^<>\[\]{}]/g, ' ');
+    s = s.replace(/[×✕]/g, ' 곱하기 ');
+    s = s.replace(/[÷]/g, ' 나누기 ');
+    s = s.replace(/(\d)\s*\*\s*(\d)/g, '$1 곱하기 $2');
+    s = s.replace(/=/g, ' 는 ');
+    s = s.replace(/&/g, ' 그리고 ');
+    s = s.replace(/[‘’‛′]/g, "'");
+    s = s.replace(/[“”″]/g, '"');
+    s = s.replace(EMOJI_RE, ' ');
+    s = s.replace(/[•·●○◦▪▫■□▶▷◀◁→←↔⇒★☆♡♥✓✔✕✖※]/g, ' ');
+    s = s.replace(/[—–―]/g, ', ');
+    s = s.replace(/[\u200B-\u200F\u2060\uFEFF]/g, '');
+    s = s.replace(/\s*\n+\s*/g, '. ');
+    s = s.replace(/([.!?])\s*\.+\s*/g, '$1 ');
+    s = s.replace(/[^\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F a-zA-Z0-9.,!?%~+\-/:;'"()…]/g, ' ');
+    s = s.replace(/\s+/g, ' ');
+    s = s.replace(/\s+([,.!?])/g, '$1');
+    s = s.replace(/\.\s*([.!?])/g, '$1');
+    s = s.replace(/([,.!?])\1+/g, '$1');
+    s = s.trim();
+    if (s.length > TTS_MAX_TOTAL) {
+      var cut = s.slice(0, TTS_MAX_TOTAL);
+      var lastEnd = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '), cut.lastIndexOf('? '));
+      if (lastEnd < TTS_MAX_TOTAL * 0.5) lastEnd = cut.lastIndexOf(' ');
+      if (lastEnd > 0) cut = cut.slice(0, lastEnd + 1);
+      s = cut.replace(/[\s,]+$/, '').trim();
+    }
     return s;
   }
-  function speakText(text, onDone) {
-    if (!canSpeak()) { if (onDone) onDone(); return; }
+
+  function splitSpeechSentences(s) {
+    var res = [], buf = '';
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charAt(i);
+      buf += c;
+      if (c === '.' || c === '!' || c === '?' || c === '…' || c === '。' || c === '！' || c === '？') {
+        while (i + 1 < s.length && /[.!?…。！？)"'”’\]]/.test(s.charAt(i + 1))) { buf += s.charAt(++i); }
+        res.push(buf); buf = '';
+      }
+    }
+    if (buf.trim()) res.push(buf);
+    return res;
+  }
+
+  function splitLongSpeechPart(part, maxLen) {
+    var out = [];
+    part = part.trim();
+    if (!part) return out;
+    if (part.length <= maxLen) { out.push(part); return out; }
+    var words = part.split(/\s+/);
+    var cur = '';
+    for (var i = 0; i < words.length; i++) {
+      var w = words[i];
+      if (w.length > maxLen) {
+        if (cur) { out.push(cur); cur = ''; }
+        for (var k = 0; k < w.length; k += maxLen) out.push(w.slice(k, k + maxLen));
+        continue;
+      }
+      if (!cur) cur = w;
+      else if (cur.length + 1 + w.length <= maxLen) cur += ' ' + w;
+      else { out.push(cur); cur = w; }
+    }
+    if (cur) out.push(cur);
+    return out;
+  }
+
+  function splitForSpeech(text, maxLen) {
+    maxLen = maxLen || TTS_MAX_CHUNK;
+    var s = cleanTextForSpeech(text);
+    if (!s) return [];
+    var sentences = splitSpeechSentences(s);
+    var chunks = [];
+    for (var i = 0; i < sentences.length; i++) {
+      var parts = splitLongSpeechPart(sentences[i], maxLen);
+      for (var j = 0; j < parts.length; j++) chunks.push(parts[j]);
+    }
+    return chunks;
+  }
+
+  function loadTtsVoices() {
+    if (!canSpeak()) return [];
+    try {
+      var list = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+      if (list && list.length) state.ttsVoices = Array.prototype.slice.call(list);
+    } catch (e) {}
+    return state.ttsVoices || [];
+  }
+  function hookVoiceEvents() {
+    if (state.voicesHooked || !canSpeak()) return;
+    state.voicesHooked = true;
     try {
       var synth = window.speechSynthesis;
-      synth.cancel();
-      var u = new SpeechSynthesisUtterance(text);
-      u.lang = 'ko-KR'; u.rate = 1.03; u.pitch = 1.05;
-      var voices = synth.getVoices ? synth.getVoices() : [];
-      for (var i = 0; i < voices.length; i++) {
-        if (voices[i].lang && voices[i].lang.toLowerCase().indexOf('ko') === 0) { u.voice = voices[i]; break; }
+      if (typeof synth.addEventListener === 'function') synth.addEventListener('voiceschanged', loadTtsVoices);
+      else synth.onvoiceschanged = loadTtsVoices;
+    } catch (e) {}
+    loadTtsVoices();
+  }
+  function speakWhenVoicesReady(cb) {
+    var voices = loadTtsVoices();
+    if (voices.length || !canSpeak()) { cb(); return; }
+    var done = false;
+    var finish = function () {
+      if (done) return;
+      done = true;
+      try { window.speechSynthesis.removeEventListener('voiceschanged', finish); } catch (e) {}
+      loadTtsVoices();
+      cb();
+    };
+    try {
+      if (typeof window.speechSynthesis.addEventListener === 'function') window.speechSynthesis.addEventListener('voiceschanged', finish);
+      else window.speechSynthesis.onvoiceschanged = finish;
+    } catch (e) {}
+    setTimeout(finish, 700);
+  }
+
+  function isKoreanVoice(v) {
+    if (!v) return false;
+    var lang = String(v.lang || '').toLowerCase().replace(/_/g, '-');
+    var name = String(v.name || '');
+    return lang === 'ko' || lang.indexOf('ko-') === 0 || /korean|한국|한글/i.test(name);
+  }
+  function koreanVoiceScore(v) {
+    var lang = String(v.lang || '').toLowerCase().replace(/_/g, '-');
+    var name = String(v.name || '');
+    var score = 0;
+    if (lang === 'ko-kr') score += 50;
+    else if (lang.indexOf('ko') === 0) score += 30;
+    /* 고품질 음성 우선: Enhanced · Premium · Siri · Yuna · Heami · Sora · Google */
+    if (/enhanced|premium|neural|natural|고품질/i.test(name)) score += 60;
+    if (/siri|yuna|heami|sora|유나|희미|소라/i.test(name)) score += 20;
+    if (/google/i.test(name)) score += 35;
+    if (v.localService) score += 6;
+    if (v['default']) score += 1;
+    return score;
+  }
+  function pickKoreanVoice(voices) {
+    var best = null, bestScore = -1;
+    if (!voices || !voices.length) return null;
+    for (var i = 0; i < voices.length; i++) {
+      var v = voices[i];
+      if (!isKoreanVoice(v)) continue;
+      var sc = koreanVoiceScore(v);
+      if (sc > bestScore) { best = v; bestScore = sc; }
+    }
+    return best;
+  }
+
+  function clearSpeakTimers() {
+    if (state.speakTimer) { clearTimeout(state.speakTimer); state.speakTimer = null; }
+    if (state.speakChunkTimer) { clearTimeout(state.speakChunkTimer); state.speakChunkTimer = null; }
+    if (state.speakFallback) { clearTimeout(state.speakFallback); state.speakFallback = null; }
+  }
+  function stopSpeaking(silent) {
+    state.speakToken++;
+    clearSpeakTimers();
+    state.speakChunks = [];
+    state.speakDone = null;
+    if (canSpeak()) {
+      try {
+        window.speechSynthesis.cancel();
+        if (window.speechSynthesis.paused && window.speechSynthesis.resume) window.speechSynthesis.resume();
+      } catch (e) {}
+    }
+    if (!silent && state.face === 'speaking') setFace('idle');
+  }
+  function finishSpeech(token) {
+    if (state.speakToken !== token) return;
+    var done = state.speakDone;
+    state.speakDone = null;
+    state.speakChunks = [];
+    clearSpeakTimers();
+    if (done) { try { done(); } catch (e) {} }
+  }
+  function startUtterance(token, chunks, index, voice) {
+    if (state.speakToken !== token) return;
+    var synth = window.speechSynthesis;
+    var chunk = chunks[index];
+    var u;
+    try { u = new SpeechSynthesisUtterance(chunk); } catch (e) { finishSpeech(token); return; }
+    u.lang = 'ko-KR';
+    u.rate = TTS_RATE;
+    u.pitch = TTS_PITCH;
+    u.volume = TTS_VOLUME;
+    if (voice) { try { u.voice = voice; } catch (e) {} }
+    var settled = false;
+    function next() {
+      if (settled) return;
+      settled = true;
+      if (state.speakChunkTimer) { clearTimeout(state.speakChunkTimer); state.speakChunkTimer = null; }
+      if (state.speakToken !== token) return;
+      if (index + 1 < chunks.length) {
+        state.speakTimer = setTimeout(function () {
+          state.speakTimer = null;
+          if (state.speakToken !== token) return;
+          startUtterance(token, chunks, index + 1, voice);
+        }, TTS_CHUNK_GAP_MS);
+      } else {
+        finishSpeech(token);
       }
-      u.onend = function () { if (onDone) onDone(); };
-      u.onerror = function () { if (onDone) onDone(); };
-      synth.speak(u);
-    } catch (e) { if (onDone) onDone(); }
+    }
+    u.onend = next;
+    u.onerror = next;
+    /* onend가 오지 않는 기기 대비 워치독: 예상 길이의 1.8배 + 2.5초 */
+    state.speakChunkTimer = setTimeout(next, Math.max(2500, chunk.length * 190 + 1500));
+    try { synth.speak(u); } catch (e) { next(); }
+  }
+  function speakText(text, onDone) {
+    if (!canSpeak()) { if (onDone) { try { onDone(); } catch (e) {} } return; }
+    var chunks = splitForSpeech(text);
+    if (!chunks.length) { if (onDone) { try { onDone(); } catch (e) {} } return; }
+
+    /* 새 발화: 이전 발화와 예약 발화 모두 취소 */
+    stopSpeaking(true);
+    var token = state.speakToken;
+
+    /* STT가 열려 있으면 오디오 세션이 통화(라디오) 모드로 고정되므로 먼저 완전히 끊는다 */
+    var hadMic = abortRecognitionForAudio();
+    var delay = hadMic ? TTS_STT_SILENCE_MS : TTS_CANCEL_DELAY_MS;
+
+    state.speakChunks = chunks;
+    state.speakDone = function () { if (onDone) { try { onDone(); } catch (e) {} } };
+
+    state.speakTimer = setTimeout(function () {
+      state.speakTimer = null;
+      if (state.speakToken !== token) return;
+      speakWhenVoicesReady(function () {
+        if (state.speakToken !== token) return;
+        var voice = pickKoreanVoice(loadTtsVoices());
+        try { if (window.speechSynthesis.paused && window.speechSynthesis.resume) window.speechSynthesis.resume(); } catch (e) {}
+        startUtterance(token, chunks, 0, voice);
+      });
+    }, delay);
   }
   function afterReplySay(text) {
-    var spoken = cleanForSpeech(text);
+    var spoken = cleanTextForSpeech(text);
     if (settings.tts && canSpeak() && spoken) {
       setFace('speaking');
       var done = false;
@@ -349,8 +606,8 @@
         if (state.speakFallback) { clearTimeout(state.speakFallback); state.speakFallback = null; }
         if (state.face === 'speaking') setFace('idle');
       };
-      state.speakFallback = setTimeout(finish, Math.min(20000, 2600 + spoken.length * 95));
       speakText(spoken, finish);
+      if (!done) state.speakFallback = setTimeout(finish, Math.min(60000, 4500 + spoken.length * 115));
     } else if (settings.tts && !canSpeak()) {
       /* TTS를 지원하지 않는 브라우저: 조용히 넘어감 */
     } else {
@@ -806,6 +1063,10 @@
     if (state.busy) { showToast('노바가 답하는 중이에요. 잠깐만요!'); return; }
     if (text.length > 1000) text = text.slice(0, 1000);
 
+    /* 새 메시지를 보내면 이전 답변의 읽어 주기·알림음은 멈춘다 */
+    stopSpeaking();
+    clearTimerAlert();
+
     var userMsg = { id: newId(), role: 'user', text: text, ts: Date.now() };
     chat.push(userMsg);
     persistChat();
@@ -927,35 +1188,127 @@
   function resetTimer() {
     state.timer = null;
     removeStore(STORE.timer);
+    clearTimerAlert();
     renderTimer();
   }
+  function clearTimerAlert() {
+    if (state.timerAlertTimer) { clearTimeout(state.timerAlertTimer); state.timerAlertTimer = null; }
+    stopAlarm();
+  }
+
+  /* 마이크(STT)가 열려 있으면 iOS·안드로이드 모두 오디오 세션이 통화(라디오) 모드로 내려간다.
+     TTS·알림음 재생 전에 recognition을 핸들러까지 떼어 내고 abort()한다. */
+  function abortRecognitionForAudio() {
+    var active = !!(state.recognition || state.listening);
+    var rec = state.recognition;
+    state.recognition = null;
+    state.listening = false;
+    state.micFinal = '';
+    var micBtn = $('micBtn');
+    if (micBtn) { micBtn.classList.remove('is-live'); micBtn.setAttribute('aria-pressed', 'false'); }
+    if (rec) {
+      try { rec.onresult = null; rec.onerror = null; rec.onend = null; } catch (e) {}
+      try { rec.abort(); } catch (e) { try { rec.stop(); } catch (e2) {} }
+    }
+    if (state.face === 'listening') setFace('idle');
+    return active;
+  }
+
+  /* ─────────────────────────── 알림음 (WebAudio) ─────────────────────────── */
+  /* 깨짐 방지: AudioContext 재사용 + latencyHint 'playback', 피크 0.18(클리핑 방지),
+     선형 어택 + 지수 감쇠 + 0 끝맺음(팝/클릭 방지), sine만 사용, onended에서 노드 disconnect. */
+  var ALARM_PEAK = 0.18;
+  var ALARM_BEEPS = [0, 0.46, 0.92];
+  function getAudioCtx() {
+    if (state.audioCtx) return state.audioCtx;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    try { state.audioCtx = new AC({ latencyHint: 'playback' }); }
+    catch (e) {
+      try { state.audioCtx = new AC(); } catch (e2) { state.audioCtx = null; }
+    }
+    return state.audioCtx;
+  }
   function unlockAudio() {
-    try {
-      var AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      if (!state.audioCtx) state.audioCtx = new AC();
-      if (state.audioCtx.state === 'suspended') state.audioCtx.resume();
-    } catch (e) {}
+    var ctx = getAudioCtx();
+    if (!ctx) return;
+    try { if (ctx.state === 'suspended' && ctx.resume) ctx.resume(); } catch (e) {}
   }
-  function playAlarm() {
-    try {
-      var AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      var ctx = state.audioCtx || new AC();
-      if (ctx.state === 'suspended') ctx.resume();
-      var t0 = ctx.currentTime;
-      for (var i = 0; i < 3; i++) {
-        var o = ctx.createOscillator(); var g = ctx.createGain();
-        o.type = 'sine'; o.frequency.value = 880;
-        var start = t0 + i * 0.46;
-        g.gain.setValueAtTime(0.0001, start);
-        g.gain.exponentialRampToValueAtTime(0.25, start + 0.03);
-        g.gain.exponentialRampToValueAtTime(0.0001, start + 0.36);
-        o.connect(g); g.connect(ctx.destination);
-        o.start(start); o.stop(start + 0.4);
-      }
-    } catch (e) {}
+  function stopAlarm() {
+    state.alarmToken++;
+    if (state.alarmTimer) { clearTimeout(state.alarmTimer); state.alarmTimer = null; }
+    var nodes = state.alarmNodes || [];
+    state.alarmNodes = null;
+    state.alarmActive = false;
+    for (var i = 0; i < nodes.length; i++) {
+      try { if (nodes[i].stop) nodes[i].stop(0); } catch (e) {}
+      try { if (nodes[i].disconnect) nodes[i].disconnect(); } catch (e) {}
+    }
   }
+  function playAlarm(onEnd) {
+    var ctx = getAudioCtx();
+    if (!ctx) { if (onEnd) { try { onEnd(); } catch (e) {} } return; }
+    stopAlarm();
+    var token = state.alarmToken;
+    var finished = false;
+    var finish = function () {
+      if (finished) return;
+      finished = true;
+      if (state.alarmTimer) { clearTimeout(state.alarmTimer); state.alarmTimer = null; }
+      if (state.alarmToken !== token) return;
+      state.alarmActive = false;
+      if (onEnd) { try { onEnd(); } catch (e) {} }
+    };
+    var start = function () {
+      if (state.alarmToken !== token) return;
+      try {
+        var t0 = ctx.currentTime + 0.06;
+        var nodes = [];
+        var lastOsc = null;
+        for (var i = 0; i < ALARM_BEEPS.length; i++) {
+          var s = t0 + ALARM_BEEPS[i];
+          var o = ctx.createOscillator();
+          var g = ctx.createGain();
+          o.type = 'sine';
+          try { o.frequency.setValueAtTime(880, s); } catch (e1) { o.frequency.value = 880; }
+          g.gain.setValueAtTime(0, s);
+          g.gain.linearRampToValueAtTime(ALARM_PEAK, s + 0.035);
+          g.gain.exponentialRampToValueAtTime(0.0001, s + 0.33);
+          g.gain.linearRampToValueAtTime(0, s + 0.38);
+          o.connect(g);
+          g.connect(ctx.destination);
+          o.start(s);
+          o.stop(s + 0.4);
+          nodes.push(o); nodes.push(g);
+          lastOsc = o;
+        }
+        state.alarmNodes = nodes;
+        state.alarmActive = true;
+        lastOsc.onended = function () {
+          if (state.alarmToken !== token) return;
+          var list = state.alarmNodes || [];
+          state.alarmNodes = null;
+          for (var k = 0; k < list.length; k++) {
+            try { if (list[k].disconnect) list[k].disconnect(); } catch (e) {}
+          }
+          finish();
+        };
+        state.alarmTimer = setTimeout(finish, 1900);
+      } catch (e) { finish(); }
+    };
+    if (ctx.state === 'suspended' && ctx.resume) {
+      var resumed = false;
+      var go = function () { if (resumed) return; resumed = true; start(); };
+      try {
+        var p = ctx.resume();
+        if (p && p.then) p.then(go, go); else go();
+      } catch (e) { go(); }
+      setTimeout(go, 350);
+    } else {
+      start();
+    }
+  }
+
   function timerComplete() {
     state.timer = null;
     removeStore(STORE.timer);
@@ -969,16 +1322,36 @@
     }
     var status = $('timerStatus');
     if (status) status.textContent = '⏰ 타이머가 끝났어요!';
-    playAlarm();
     showToast('⏰ 타이머가 끝났어요!', 5000);
     try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) {}
-    if (settings.tts && canSpeak()) {
-      setFace('speaking');
-      var done = false;
-      var finish = function () { if (done) return; done = true; if (state.face === 'speaking') setFace('idle'); };
-      setTimeout(finish, 4200);
-      speakText('타이머가 끝났어요!', finish);
-    }
+
+    /* 이전 TTS·예약 알림을 정리하고, 마이크가 열려 있으면 먼저 끊은 뒤 120ms 기다렸다가 알림음 → TTS 순서로 재생 */
+    stopSpeaking(true);
+    clearTimerAlert();
+    var speakAfterAlarm = settings.tts && canSpeak();
+    setFace('speaking');
+    var hadMic = abortRecognitionForAudio();
+    var delay = hadMic ? TTS_STT_SILENCE_MS : 0;
+    var done = false;
+    var finish = function () {
+      if (done) return;
+      done = true;
+      if (state.face === 'speaking') setFace('idle');
+    };
+    state.timerAlertTimer = setTimeout(function () {
+      state.timerAlertTimer = null;
+      playAlarm(function () {
+        if (!speakAfterAlarm) { finish(); return; }
+        var spoke = false;
+        var guard = setTimeout(function () { if (!spoke) { spoke = true; finish(); } }, 6000);
+        speakText('타이머가 끝났어요!', function () {
+          if (spoke) return;
+          spoke = true;
+          clearTimeout(guard);
+          finish();
+        });
+      });
+    }, delay);
   }
 
   /* ─────────────────────────── 메모 ─────────────────────────── */
@@ -1107,6 +1480,8 @@
     reportedIds = [];
     state.timer = null;
     if (state.timerInterval) { clearInterval(state.timerInterval); state.timerInterval = null; }
+    stopSpeaking(true);
+    clearTimerAlert();
     if (chatLog) renderAllChat();
     renderMemos();
     renderTimer();
@@ -1133,6 +1508,9 @@
       try { state.recognition.stop(); } catch (e) {}
       return;
     }
+    /* 마이크를 여는 동안 TTS·알림음이 겹치지 않게 먼저 멈춘다 */
+    stopSpeaking();
+    clearTimerAlert();
     try {
       var rec = new SR();
       rec.lang = 'ko-KR';
@@ -1316,7 +1694,7 @@
       if (settings.tts) {
         if (canSpeak()) { speakText('읽어 주기를 켰어요.', null); showToast('읽어 주기를 켰어요.'); }
         else showToast('이 브라우저는 읽어 주기(TTS)를 지원하지 않아요.', 3200);
-      } else showToast('읽어 주기를 껐어요.');
+      } else { stopSpeaking(); showToast('읽어 주기를 껐어요.'); }
     });
 
     /* 설정 */
@@ -1363,6 +1741,9 @@
     /* 오디오 잠금 해제(아이폰 대비) */
     document.addEventListener('pointerdown', unlockAudio, { once: true });
 
+    /* 페이지를 떠나면 진행 중인 TTS·알림음을 정리 */
+    window.addEventListener('pagehide', function () { stopSpeaking(true); clearTimerAlert(); });
+
     /* 탭 복귀 시 타이머 동기화 */
     document.addEventListener('visibilitychange', function () {
       if (!document.hidden && state.timer) {
@@ -1374,6 +1755,7 @@
 
   function init() {
     bindEvents();
+    hookVoiceEvents();
 
     var savedTimer = loadStore(STORE.timer, null);
     if (savedTimer && typeof savedTimer === 'object' && savedTimer.total > 0 && isFinite(savedTimer.total)) {
