@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://generativelanguage.googleapis.com https://api.groq.com; manifest-src 'self'; worker-src 'self'; media-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#05070e">
+<meta name="color-scheme" content="dark">
+<title>NOVA MAX — 노바 웹앱</title>
+<meta name="description" content="NOVA MAX AI 웹앱. 브라우저에서 바로 쓰는 파란 눈 AI 파트너 — 대화·타이머·메모가 이 기기 안에서 동작합니다.">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="NOVA MAX">
+<link rel="stylesheet" href="./app.css">
+</head>
+<body>
+
+<!-- 첫 실행 AI 안전 안내 (1회) -->
+<div class="modal" id="consentModal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="consentTitle">
+    <div class="modal-face" aria-hidden="true">
+      <div class="nova-face mini-face" data-state="idle"><div class="eyes"><span class="eye"></span><span class="eye"></span></div></div>
+    </div>
+    <h2 id="consentTitle">NOVA MAX 웹앱을 반갑게 환영해요!</h2>
+    <ul class="consent-list">
+      <li>대화·메모·설정과 API 키는 <b>이 기기 브라우저에만</b> 저장돼요. 서버로 보내지 않아요.</li>
+      <li>AI 답변은 틀릴 수 있어요. 중요한 결정은 믿을 수 있는 어른과 함께 확인해요.</li>
+      <li>불편하거나 위험한 답변은 <b>🚩 신고</b> 버튼으로 바로 숨길 수 있어요.</li>
+      <li>위험하거나 안전하지 않은 요청에는 답하지 않아요.</li>
+      <li>많이 힘들 때는 <b>109</b>(자살예방 상담) · <b>119</b>(응급) · <b>112</b>(경찰)</li>
+    </ul>
+    <p class="tool-note">이 안내는 처음 한 번만 보여요.</p>
+    <div class="modal-actions">
+      <button class="modal-btn primary" id="consentBtn" type="button">동의하고 시작</button>
+    </div>
+  </div>
+</div>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <span class="brand-avatar" aria-hidden="true">
+        <span class="nova-face mini-face" data-state="idle"><span class="eyes"><span class="eye"></span><span class="eye"></span></span></span>
+      </span>
+      <span class="brand-text">
+        <strong>NOVA MAX</strong>
+        <span>NOVA Lab · 노바 웹앱</span>
+      </span>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn" id="ttsToggle" type="button" aria-pressed="true" aria-label="읽어 주기 켜기 또는 끄기">🔊</button>
+      <button class="icon-btn" id="settingsBtn" type="button" aria-label="설정 열기">⚙️</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- 파란 눈 얼굴 -->
+  <section class="face-card" id="faceCard" role="button" tabindex="0" aria-label="노바 얼굴 — 누르면 눈 전체화면으로 전환">
+    <span class="face-glow" aria-hidden="true"></span>
+    <div class="nova-face face-main" data-state="idle" id="faceMain" aria-hidden="true">
+      <div class="eyes"><span class="eye"></span><span class="eye"></span></div>
+    </div>
+    <p class="face-caption" id="faceCaption">대기 중 · 탭하면 눈 전체화면</p>
+    <span class="face-badge" id="providerBadge">오프라인 두뇌</span>
+  </section>
+
+  <!-- 탭 -->
+  <nav class="tabs" role="tablist" aria-label="화면 전환">
+    <button class="tab is-on" type="button" role="tab" id="tab-chat" data-tab="chat" aria-selected="true" aria-controls="panel-chat">💬 대화</button>
+    <button class="tab" type="button" role="tab" id="tab-tools" data-tab="tools" aria-selected="false" aria-controls="panel-tools" tabindex="-1">🧰 도구</button>
+    <button class="tab" type="button" role="tab" id="tab-robot" data-tab="robot" aria-selected="false" aria-controls="panel-robot" tabindex="-1">🤖 로봇</button>
+  </nav>
+
+  <!-- 대화 -->
+  <section class="panel" id="panel-chat" role="tabpanel" aria-labelledby="tab-chat">
+    <div class="chat-log" id="chatLog" aria-live="polite"></div>
+
+    <div class="quick-chips" id="quickChips" aria-label="빠른 질문">
+      <button class="quick-chip" type="button" data-say="ㅎㅇ">ㅎㅇ</button>
+      <button class="quick-chip" type="button" data-say="지금 몇 시야?">지금 몇 시야?</button>
+      <button class="quick-chip" type="button" data-say="3분 타이머">3분 타이머</button>
+      <button class="quick-chip" type="button" data-say="메모: 우유 사기">메모: 우유 사기</button>
+      <button class="quick-chip" type="button" data-say="12*8 계산해 줘">12×8 계산</button>
+      <button class="quick-chip" type="button" data-say="3관점으로 숙제에 AI를 써도 되는지 알려 줘">3관점 분석</button>
+    </div>
+
+    <form class="chat-form" id="chatForm" autocomplete="off">
+      <button class="icon-btn mic-btn" id="micBtn" type="button" aria-pressed="false" aria-label="음성으로 말하기">🎤</button>
+      <input class="chat-input" id="chatInput" type="text" placeholder="노바에게 말을 걸어 보세요" maxlength="1000" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" aria-label="노바에게 할 말">
+      <button class="send" type="submit" aria-label="보내기">↑</button>
+    </form>
+  </section>
+
+  <!-- 도구 -->
+  <section class="panel" id="panel-tools" role="tabpanel" aria-labelledby="tab-tools" hidden>
+    <div class="tool-card">
+      <h3>⏱ 타이머</h3>
+      <div class="timer-display" id="timerDisplay">00:00</div>
+      <div class="timer-bar" aria-hidden="true"><span id="timerFill"></span></div>
+      <p class="tool-note" id="timerStatus">대기 중</p>
+      <div class="preset-row">
+        <button class="preset" type="button" data-sec="30">30초</button>
+        <button class="preset" type="button" data-sec="60">1분</button>
+        <button class="preset" type="button" data-sec="180">3분</button>
+        <button class="preset" type="button" data-sec="300">5분</button>
+        <button class="preset" type="button" data-sec="600">10분</button>
+      </div>
+      <form class="custom-row" id="timerForm" autocomplete="off">
+        <label class="sr-only" for="timerMin">분</label>
+        <input class="num-input" id="timerMin" type="number" inputmode="numeric" min="0" max="180" value="0" aria-label="분">
+        <span class="unit">분</span>
+        <label class="sr-only" for="timerSec">초</label>
+        <input class="num-input" id="timerSec" type="number" inputmode="numeric" min="0" max="59" value="0" aria-label="초">
+        <span class="unit">초</span>
+        <button class="mini-btn primary" type="submit">시작</button>
+      </form>
+      <div class="btn-row">
+        <button class="mini-btn" id="timerPause" type="button" disabled>일시정지</button>
+        <button class="mini-btn" id="timerReset" type="button" disabled>초기화</button>
+      </div>
+      <p class="tool-note">끝나면 소리와 함께 알려 줄게요. 화면을 다른 탭에 두어도 시간은 계속 흘러가요.</p>
+    </div>
+
+    <div class="tool-card">
+      <h3>📝 오프라인 메모</h3>
+      <form class="memo-form" id="memoForm" autocomplete="off">
+        <label class="sr-only" for="memoInput">메모 내용</label>
+        <input class="chat-input" id="memoInput" type="text" placeholder="기억해 둘 내용을 적어 보세요" maxlength="500" autocomplete="off">
+        <button class="mini-btn primary" type="submit">추가</button>
+      </form>
+      <ul class="memo-list" id="memoList"></ul>
+      <p class="tool-note" id="memoEmpty">아직 메모가 없어요. 메모는 이 기기 브라우저에만 저장돼요.</p>
+    </div>
+  </section>
+
+  <!-- 로봇 -->
+  <section class="panel" id="panel-robot" role="tabpanel" aria-labelledby="tab-robot" hidden>
+    <div class="tool-card">
+      <h3>🤖 로봇 조종 안내</h3>
+      <p class="robot-lede"><b>iPhone·iPad의 Safari는 Web Bluetooth를 지원하지 않아요.</b> 그래서 아이폰에서는 robot.html을 열어도 1호기 로봇과 바로 연결할 수 없어요.</p>
+      <ul class="robot-list">
+        <li><b>Android</b> — Chrome에서 robot.html을 열고 BLE로 연결해요.</li>
+        <li><b>PC</b> — Chrome·Edge에서 robot.html을 열고 BLE 또는 USB로 연결해요.</li>
+        <li><b>iPhone</b> — 로봇 조종 대신 이 웹앱에서 노바와 대화·타이머·메모를 써 보세요.</li>
+      </ul>
+      <div class="btn-col">
+        <a class="btn btn-primary" href="../robot.html" target="_blank" rel="noopener noreferrer">robot.html 열기 (Android · PC) ↗</a>
+        <a class="btn btn-ghost" href="../">소개 홈페이지로 →</a>
+      </div>
+    </div>
+
+    <div class="tool-card">
+      <h3>ℹ️ 이 웹앱</h3>
+      <p class="tool-note">NOVA MAX 웹앱 v1.0.0 · 홈 화면에 추가하면 앱처럼 전체 화면으로 열려요. 대화·메모·설정·API 키는 이 기기 브라우저에만 저장돼요.</p>
+      <p class="tool-note">외부 트래커·광고·분석 스크립트는 하나도 쓰지 않아요.</p>
+    </div>
+  </section>
+</main>
+
+<!-- 눈 전체화면 -->
+<div class="eyes-full" id="eyesFull" role="button" tabindex="0" aria-label="눈 전체화면 — 누르면 돌아가기" hidden>
+  <span class="eyes-full-glow" aria-hidden="true"></span>
+  <div class="nova-face face-full" data-state="idle" id="faceFull" aria-hidden="true">
+    <div class="eyes"><span class="eye"></span><span class="eye"></span></div>
+  </div>
+  <p class="eyes-full-caption" id="eyesFullCaption">대기 중</p>
+  <span class="eyes-full-hint">탭하면 돌아가기</span>
+</div>
+
+<!-- 신고 사유 -->
+<div class="modal" id="reportModal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="reportTitle">
+    <h2 id="reportTitle">🚩 이 답변을 신고할까요?</h2>
+    <p class="tool-note">신고한 답변은 이 기기에서 바로 숨겨지고, 다시 보이지 않아요.</p>
+    <fieldset class="reason-set" id="reportReasons">
+      <legend class="sr-only">신고 사유</legend>
+      <label class="reason"><input type="radio" name="reportReason" value="부적절한 내용" checked> 부적절한 내용</label>
+      <label class="reason"><input type="radio" name="reportReason" value="폭력·위험"> 폭력·위험</label>
+      <label class="reason"><input type="radio" name="reportReason" value="성적 표현"> 성적 표현</label>
+      <label class="reason"><input type="radio" name="reportReason" value="개인정보 요구"> 개인정보 요구</label>
+      <label class="reason"><input type="radio" name="reportReason" value="광고·스팸"> 광고·스팸</label>
+      <label class="reason"><input type="radio" name="reportReason" value="기타"> 기타</label>
+    </fieldset>
+    <div class="modal-actions">
+      <button class="modal-btn ghost" id="reportCancel" type="button">취소</button>
+      <button class="modal-btn danger" id="reportConfirm" type="button">신고하고 숨기기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 설정 -->
+<div class="modal" id="settingsModal" hidden>
+  <div class="modal-card settings-card" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <h2 id="settingsTitle">⚙️ 설정</h2>
+
+    <div class="field">
+      <label for="providerSelect">AI 연결</label>
+      <select id="providerSelect">
+        <option value="offline">오프라인 두뇌만 (기본)</option>
+        <option value="gemini">Google Gemini</option>
+        <option value="groq">Groq</option>
+      </select>
+      <p class="tool-note">키를 넣지 않아도 시간·계산·타이머·메모·초성 인사·3관점 분석은 바로 돼요.</p>
+    </div>
+
+    <div class="key-block">
+      <h3>Google Gemini</h3>
+      <label for="geminiKey">API 키</label>
+      <input id="geminiKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="AIza…">
+      <p class="key-mask" id="geminiMask">저장된 키 없음</p>
+      <label for="geminiModel">모델</label>
+      <input id="geminiModel" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" value="gemini-2.5-flash">
+      <button class="mini-btn" id="clearGeminiKey" type="button">Gemini 키 삭제</button>
+    </div>
+
+    <div class="key-block">
+      <h3>Groq</h3>
+      <label for="groqKey">API 키</label>
+      <input id="groqKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="gsk_…">
+      <p class="key-mask" id="groqMask">저장된 키 없음</p>
+      <label for="groqModel">모델</label>
+      <input id="groqModel" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" value="llama-3.3-70b-versatile">
+      <button class="mini-btn" id="clearGroqKey" type="button">Groq 키 삭제</button>
+    </div>
+
+    <p class="tool-note">키는 이 브라우저(localStorage)에만 저장되고, 고른 AI 제공자에게 <b>https</b>로만 전송돼요. 이 앱의 서버나 개발자에게는 전송되지 않아요.</p>
+
+    <div class="modal-actions">
+      <button class="modal-btn danger" id="settingsResetData" type="button">전체 데이터 초기화</button>
+      <button class="modal-btn ghost" id="settingsCancel" type="button">닫기</button>
+      <button class="modal-btn primary" id="settingsSave" type="button">저장</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="./app.js" defer></script>
+</body>
+</html>

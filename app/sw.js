@@ -1,0 +1,103 @@
+/* NOVA MAX 웹앱 — 서비스 워커 (app/ 전용 범위)
+   - app/ 안의 정적 셸(index.html · app.css · app.js · 아이콘)만 캐시합니다.
+   - AI API(generativelanguage.googleapis.com, api.groq.com) 등 외부 출처 요청은
+     절대 가로채지 않고 그대로 통과시킵니다 (대화 내용은 캐시에 남지 않습니다).
+   - 새 버전 배포 시 install에서 skipWaiting(), activate에서 이전 캐시 삭제 + clients.claim(). */
+'use strict';
+
+var VERSION = 'nova-max-app-shell-v1';
+var SHELL_CACHE = VERSION;
+var SHELL_ASSETS = [
+  './',
+  './index.html',
+  './app.css',
+  './app.js',
+  './manifest.webmanifest',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+  './icons/apple-touch-icon.png'
+];
+
+function scopePath() {
+  try { return new URL(self.registration.scope).pathname; } catch (e) { return '/NOVA-MAX-Web/app/'; }
+}
+
+self.addEventListener('install', function (event) {
+  event.waitUntil(
+    caches.open(SHELL_CACHE).then(function (cache) {
+      return Promise.all(SHELL_ASSETS.map(function (asset) {
+        return cache.add(new Request(asset, { cache: 'reload' })).catch(function () {});
+      }));
+    }).then(function () {
+      return self.skipWaiting();
+    })
+  );
+});
+
+self.addEventListener('activate', function (event) {
+  event.waitUntil(
+    caches.keys().then(function (keys) {
+      return Promise.all(keys.map(function (key) {
+        if (key.indexOf('nova-max-app-') === 0 && key !== SHELL_CACHE) {
+          return caches.delete(key);
+        }
+        return null;
+      }));
+    }).then(function () {
+      return self.clients.claim();
+    })
+  );
+});
+
+self.addEventListener('fetch', function (event) {
+  var req = event.request;
+  if (req.method !== 'GET') return;
+
+  var url;
+  try { url = new URL(req.url); } catch (e) { return; }
+
+  /* 외부 출처(AI API 등)는 가로채지 않음 */
+  if (url.origin !== self.location.origin) return;
+  if (!/^https?:$/.test(url.protocol)) return;
+  if (req.headers && req.headers.has('range')) return;
+
+  var SCOPE = scopePath();
+  if (url.pathname.indexOf(SCOPE) !== 0) return;
+
+  var rel = url.pathname.slice(SCOPE.length).toLowerCase();
+  if (rel === 'sw.js') return;
+  if (/\.(apk|aab|apks|xapk|zip|exe|dmg|msi|tar|gz|7z)$/.test(rel)) return;
+
+  /* 페이지 이동: 네트워크 우선 → 오프라인이면 캐시한 셸 */
+  if (req.mode === 'navigate') {
+    event.respondWith(
+      fetch(req).then(function (res) {
+        if (res && res.ok) {
+          var copy = res.clone();
+          caches.open(SHELL_CACHE).then(function (cache) { cache.put(req, copy); }).catch(function () {});
+        }
+        return res;
+      }).catch(function () {
+        return caches.match(req, { ignoreSearch: true }).then(function (cached) {
+          if (cached) return cached;
+          return caches.match('./index.html');
+        });
+      })
+    );
+    return;
+  }
+
+  /* 같은 출처 정적 셸: 캐시 우선 + 백그라운드 갱신 */
+  event.respondWith(
+    caches.match(req, { ignoreSearch: true }).then(function (cached) {
+      var network = fetch(req).then(function (res) {
+        if (res && res.ok && res.type === 'basic') {
+          var copy = res.clone();
+          caches.open(SHELL_CACHE).then(function (cache) { cache.put(req, copy); }).catch(function () {});
+        }
+        return res;
+      }).catch(function () { return cached; });
+      return cached || network;
+    })
+  );
+});
