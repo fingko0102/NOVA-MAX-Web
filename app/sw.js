@@ -5,7 +5,7 @@
    - 새 버전 배포 시 install에서 skipWaiting(), activate에서 이전 캐시 삭제 + clients.claim(). */
 'use strict';
 
-var VERSION = 'nova-max-app-shell-v1';
+var VERSION = 'nova-max-app-shell-v2';
 var SHELL_CACHE = VERSION;
 var SHELL_ASSETS = [
   './',
@@ -87,17 +87,19 @@ self.addEventListener('fetch', function (event) {
     return;
   }
 
-  /* 같은 출처 정적 셸: 캐시 우선 + 백그라운드 갱신 */
+  /* 같은 출처 정적 셸: 네트워크 우선(배포 즉시 새 CSS·JS 반영) → 오프라인이면 캐시 */
   event.respondWith(
-    caches.match(req, { ignoreSearch: true }).then(function (cached) {
-      var network = fetch(req).then(function (res) {
-        if (res && res.ok && res.type === 'basic') {
-          var copy = res.clone();
-          caches.open(SHELL_CACHE).then(function (cache) { cache.put(req, copy); }).catch(function () {});
-        }
-        return res;
-      }).catch(function () { return cached; });
-      return cached || network;
+    fetch(req).then(function (res) {
+      if (res && res.ok && res.type === 'basic') {
+        var copy = res.clone();
+        caches.open(SHELL_CACHE).then(function (cache) { cache.put(req, copy); }).catch(function () {});
+      }
+      return res;
+    }).catch(function () {
+      return caches.match(req, { ignoreSearch: true }).then(function (cached) {
+        if (cached) return cached;
+        return new Response('', { status: 504, statusText: 'offline' });
+      });
     })
   );
 });

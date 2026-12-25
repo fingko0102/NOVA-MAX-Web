@@ -15,10 +15,16 @@
   --ease-out:cubic-bezier(.22,.68,.27,1);
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html{-webkit-text-size-adjust:100%;background:var(--bg)}
+html{-webkit-text-size-adjust:100%;background:var(--bg);height:100%}
+/* 앱 셸: 화면 높이에 딱 맞춘 flex column. 대화 로그만 남는 높이를 채우고 스크롤하고
+   헤더·얼굴 카드·탭·추천 칩·입력바는 고정 → 주소창 + 3버튼 바가 있는 인앱 브라우저에서도 입력칸이 잘리지 않음 */
 body{
-  min-height:100vh;
-  min-height:100dvh;
+  height:100vh;
+  height:100dvh;
+  max-height:100dvh;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
   background:
     radial-gradient(120% 60% at 50% -10%, rgba(57,139,255,.16), transparent 60%),
     var(--bg);
@@ -27,7 +33,6 @@ body{
   line-height:1.6;
   letter-spacing:-.004em;
   -webkit-font-smoothing:antialiased;
-  overflow-x:hidden;
 }
 a{color:inherit;text-decoration:none}
 button,input,select{font-family:inherit}
@@ -37,12 +42,15 @@ body.no-scroll{overflow:hidden}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
 .wrap{
+  flex:1 1 0;min-height:0;
   width:100%;max-width:var(--max);margin:0 auto;
-  padding:0 16px calc(28px + env(safe-area-inset-bottom));
+  padding:0 16px;
+  display:flex;flex-direction:column;overflow:hidden;
 }
 
 /* ── 상단 바 ── */
 .topbar{
+  flex:0 0 auto;
   position:sticky;top:0;z-index:30;
   padding-top:env(safe-area-inset-top);
   background:rgba(5,7,14,.82);
@@ -77,6 +85,10 @@ body.no-scroll{overflow:hidden}
 .icon-btn:hover{border-color:rgba(57,139,255,.5)}
 .icon-btn[aria-pressed="false"]{color:#6F819A;opacity:.72}
 .icon-btn[aria-pressed="true"]{border-color:rgba(57,139,255,.55);background:rgba(57,139,255,.14)}
+/* 단색 인라인 SVG 아이콘 (이모지 대신 currentColor로 톤 통일) */
+.icon-btn .ico{width:20px;height:20px;display:block;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.icon-btn[data-tts="off"] .ico-on{display:none}
+.icon-btn[data-tts="on"] .ico-off{display:none}
 
 /* ── 노바 얼굴 (파란 알약 두 눈 + 은은한 글로우) ── */
 .nova-face{--u:1px;position:relative;display:grid;place-items:center;width:max-content}
@@ -86,7 +98,7 @@ body.no-scroll{overflow:hidden}
 }
 .nova-face .eye{
   width:calc(var(--u)*31);height:calc(var(--u)*49);
-  border-radius:calc(var(--u)*20);
+  border-radius:999px;
   background:linear-gradient(180deg,#8CC8FF 0%,#4794FF 48%,#2C6FE2 100%);
   box-shadow:
     0 0 calc(var(--u)*24) rgba(57,139,255,.55),
@@ -120,15 +132,22 @@ body.no-scroll{overflow:hidden}
     inset 0 calc(var(--u)*-5) calc(var(--u)*10) rgba(6,22,58,.3);
 }
 
-.mini-face{--u:.34px}
-.face-main{--u:2.4px}
+/* 비율 고정 — 가로:세로 = 31:49 (약 1:1.58, 공식 NOVA MAX 파란 세로 알약).
+   높이를 auto로 두고 aspect-ratio가 비율을 지키게 해 어떤 기기에서도 정사각형으로 보이지 않음.
+   listening(33×54)·thinking(31×38) 상태는 위 상태 규칙의 명시 높이를 그대로 씀. */
+@supports (aspect-ratio: 1 / 1){
+  .nova-face .eye{height:auto;aspect-ratio:31 / 49}
+}
+
+.mini-face{--u:.3px}
+.face-main{--u:2px}
 .face-full{--u:4.6px;--u:min(0.95vmin,7px)}
 
 /* ── 얼굴 카드 ── */
 .face-card{
-  position:relative;overflow:hidden;margin-top:12px;
-  min-height:252px;padding:26px 16px 18px;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+  position:relative;overflow:hidden;margin-top:10px;flex:0 0 auto;
+  min-height:0;padding:36px 16px 14px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
   border-radius:24px;border:1px solid rgba(57,139,255,.24);
   background:linear-gradient(160deg,rgba(17,28,48,.85),rgba(6,10,18,.92));
   cursor:pointer;user-select:none;-webkit-user-select:none;
@@ -147,7 +166,7 @@ body.no-scroll{overflow:hidden}
 .face-card[data-state="listening"] .face-glow{opacity:1;transform:translate(-50%,-56%) scale(1.14)}
 .face-card[data-state="thinking"] .face-glow{opacity:.6;transform:translate(-50%,-60%) scale(.94)}
 .face-card[data-state="speaking"] .face-glow{opacity:1;transform:translate(-50%,-56%) scale(1.06)}
-.face-main{position:relative;z-index:1;margin-top:4px}
+.face-main{position:relative;z-index:1;margin-top:2px}
 .face-caption{position:relative;z-index:1;font-size:12px;color:#93A3BA;text-align:center}
 .face-card[data-state="listening"] .face-caption{color:#CFE3FF}
 .face-badge{
@@ -159,7 +178,8 @@ body.no-scroll{overflow:hidden}
 
 /* ── 탭 ── */
 .tabs{
-  display:flex;gap:6px;margin-top:14px;padding:5px;
+  flex:0 0 auto;
+  display:flex;gap:6px;margin-top:12px;padding:5px;
   border-radius:16px;background:rgba(10,15,25,.82);border:1px solid var(--line);
 }
 .tab{
@@ -174,12 +194,13 @@ body.no-scroll{overflow:hidden}
 }
 .tab:focus-visible{outline:2px solid var(--blue-bright);outline-offset:1px}
 
-.panel{margin-top:12px}
+.panel{margin-top:10px;flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+#panel-tools,#panel-robot{display:block;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:max(12px,env(safe-area-inset-bottom))}
 
 /* ── 대화 ── */
 .chat-log{
   display:flex;flex-direction:column;gap:12px;
-  height:min(40vh,380px);min-height:220px;
+  flex:1 1 0;min-height:0;
   overflow-y:auto;padding:14px 12px;
   border-radius:20px;border:1px solid var(--line);
   background:rgba(9,13,22,.72);
@@ -244,19 +265,22 @@ body.no-scroll{overflow:hidden}
 .typing span:nth-child(3){animation-delay:.32s}
 
 .quick-chips{
-  display:flex;gap:6px;overflow-x:auto;padding:10px 2px 8px;
-  scrollbar-width:none;
+  flex:0 0 auto;display:flex;gap:6px;
+  overflow-x:auto;overflow-y:hidden;margin-top:2px;
+  padding:7px 2px 6px;
+  scrollbar-width:none;-ms-overflow-style:none;
+  -webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;
 }
-.quick-chips::-webkit-scrollbar{display:none}
+.quick-chips::-webkit-scrollbar{display:none;width:0;height:0}
 .quick-chip{
-  flex:0 0 auto;padding:6px 12px;border-radius:999px;
+  flex:0 0 auto;padding:5px 11px;border-radius:999px;line-height:1.45;
   border:1px solid rgba(57,139,255,.3);background:rgba(57,139,255,.08);
   color:#C7DCF7;font-size:12px;cursor:pointer;white-space:nowrap;
   -webkit-tap-highlight-color:transparent;
 }
 .quick-chip:hover{border-color:rgba(57,139,255,.6);background:rgba(57,139,255,.15)}
 
-.chat-form{display:flex;gap:8px;align-items:center}
+.chat-form{flex:0 0 auto;display:flex;gap:8px;align-items:center;padding-bottom:max(8px,env(safe-area-inset-bottom))}
 .chat-input{
   flex:1;min-width:0;height:46px;padding:0 14px;
   border-radius:14px;border:1px solid rgba(255,255,255,.12);
@@ -455,12 +479,28 @@ body.no-scroll{overflow:hidden}
 @keyframes micPulse{0%{box-shadow:0 0 0 0 rgba(57,139,255,.55)}100%{box-shadow:0 0 0 12px rgba(57,139,255,0)}}
 
 @media (max-width:380px){
-  .face-main{--u:2.05px}
+  .face-main{--u:1.8px}
   .timer-display{font-size:38px}
   .tab{font-size:12px}
 }
+@media (max-height:700px){
+  .face-card{padding:34px 16px 10px;gap:6px}
+  .face-badge{top:8px}
+  .face-main{margin-top:0}
+  .face-caption{font-size:11.5px}
+  .tabs{margin-top:10px}
+  .panel{margin-top:8px}
+  .quick-chips{padding:5px 2px}
+}
+@media (max-height:640px){
+  .face-card{padding:28px 16px 8px}
+  .face-badge{top:6px;right:10px;font-size:9px;padding:3px 8px}
+  .face-main{--u:1.7px}
+  .tabs{margin-top:8px}
+  .chat-log{padding:10px}
+}
 @media (min-width:700px){
-  .face-main{--u:2.7px}
+  .face-main{--u:2.4px}
 }
 @media (prefers-reduced-motion:reduce){
   .nova-face .eye,.nova-face .eyes{animation:none!important}

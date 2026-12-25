@@ -1031,7 +1031,7 @@
     var btn = $('ttsToggle');
     if (!btn) return;
     btn.setAttribute('aria-pressed', settings.tts ? 'true' : 'false');
-    btn.textContent = settings.tts ? '🔊' : '🔇';
+    btn.setAttribute('data-tts', settings.tts ? 'on' : 'off');
     btn.setAttribute('aria-label', settings.tts ? '읽어 주기 끄기' : '읽어 주기 켜기');
   }
   function updateKeyMasks() {
