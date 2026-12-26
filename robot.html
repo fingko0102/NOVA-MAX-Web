@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#0A0E17">
 <meta name="description" content="NOVA MAX AI 1호기 로봇 조종 콘솔 — Web Bluetooth(BLE NUS) · USB/COM 보조 · 15cm 초음파 자동 정지 · BBC micro:bit V2 LED·버튼·UART">
 <title>NOVA MAX AI — 로봇 조종 콘솔</title>
+<link rel="canonical" href="https://novamaxai.kro.kr/robot.html">
 <style>
   :root{
     --bg:#0A0E17; --bg2:#070B13; --panel:#0F1727; --panel2:#0C1322;
@@ -342,10 +343,10 @@
         <div>인앱 브라우저(피클·카톡)나 삼성 인터넷·사파리 대신 <b>Chrome/Edge</b>로 열어 주세요. 지금은 데모 모드로 체험할 수 있어요.</div>
         <div class="bb-actions">
           <button class="bb-btn primary" id="copyUrlBtn" type="button">📋 주소 복사</button>
-          <a class="bb-btn" id="openChromeLink" href="intent://fingko0102.github.io/NOVA-MAX-Web/robot.html#Intent;scheme=https;package=com.android.chrome;end" hidden>🌐 Chrome으로 열기</a>
+          <a class="bb-btn" id="openChromeLink" href="intent://novamaxai.kro.kr/robot.html#Intent;scheme=https;package=com.android.chrome;end" hidden>🌐 Chrome으로 열기</a>
         </div>
         <div class="bb-note" id="copyNote" aria-live="polite" hidden>복사됐어요!</div>
-        <input class="bb-url" id="copyFallback" type="text" readonly value="https://fingko0102.github.io/NOVA-MAX-Web/robot.html" aria-label="로봇 콘솔 주소" hidden>
+        <input class="bb-url" id="copyFallback" type="text" readonly value="https://novamaxai.kro.kr/robot.html" aria-label="로봇 콘솔 주소" hidden>
       </div>
 
       <div class="ble-banner error" id="bleErrorBox" role="alert" hidden>
@@ -482,7 +483,7 @@
 
   <footer class="foot">
     <span>NOVA MAX AI · NOVA Lab · @fingko0102</span>
-    <span>BLE NUS <code>6E400001…</code> · micro:bit LED·UART·Button · 0.9초 ping · 펌웨어 v2.1.0 · <a href="https://fingko0102.github.io/NOVA-MAX-Web/">공식 사이트</a></span>
+    <span>BLE NUS <code>6E400001…</code> · micro:bit LED·UART·Button · 0.9초 ping · 펌웨어 v2.1.0 · <a href="https://novamaxai.kro.kr/">공식 사이트</a></span>
   </footer>
 
 </div>
@@ -509,7 +510,7 @@
   var BLE_CHUNK=20;
   var PING_MS=900;
   var OBSTACLE_CM=15;
-  var PAGE_URL='https://fingko0102.github.io/NOVA-MAX-Web/robot.html';
+  var PAGE_URL='https://novamaxai.kro.kr/robot.html';
   var IS_ANDROID=/Android/i.test(navigator.userAgent||'');
   var bleSupported = !!(navigator.bluetooth && navigator.bluetooth.requestDevice);
   var serialSupported = ('serial' in navigator);

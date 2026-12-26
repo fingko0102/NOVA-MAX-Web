@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://fingko0102.github.io/NOVA-MAX-Web/sitemap.xml
+Sitemap: https://novamaxai.kro.kr/sitemap.xml
