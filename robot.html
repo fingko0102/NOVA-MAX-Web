@@ -354,7 +354,7 @@
         <div class="bb-lead">아래 3가지를 확인해 주세요:</div>
         <ol class="bb-checks">
           <li>로봇(ESP32) 전원이 켜져 있는지</li>
-          <li>옛날 v1.0.0(Classic SPP)이 아니라 <b>BLE v2.1.0 (nova_max_esp32_ble.ino)</b> 펌웨어가 올라가 있는지</li>
+          <li>옛날 v1.0.0(Classic SPP)이 아니라 <b>BLE v2.1.3 (nova_max_esp32_ble_v2_1_3.ino)</b> 펌웨어가 올라가 있는지</li>
           <li>안드로이드 Chrome의 <b>위치(GPS)·근처 기기</b> 권한이 켜져 있는지</li>
         </ol>
         <div class="bb-actions">
@@ -383,7 +383,7 @@
         <div class="tile">
           <small>서보 각도</small>
           <b><span id="servoNow">90</span><i>°</i></b>
-          <span class="tile-sub" id="fwVal">ESP32 v2.1.0</span>
+          <span class="tile-sub" id="fwVal">ESP32 v2.1.3</span>
         </div>
       </div>
 
@@ -392,7 +392,7 @@
       </div>
 
       <div class="tips">
-        <div><i>⚠️</i><span>전진 중 초음파가 15cm 이내 장애물을 보면 스스로 멈춰요 (빠져나오려면 후진·회전!)</span></div>
+        <div><i>⚠️</i><span>전진 중 초음파(HC-SR04 · 연결·작동 완료)가 15cm 이내 장애물을 보면 스스로 멈춰요 (빠져나오려면 후진·회전!)</span></div>
         <div><i>🔵</i><span><b>블루투스 연결</b> 한 번 누르면 포트·케이블 없이 바로 연결! (Chrome·Edge PC/안드로이드)</span></div>
         <div><i>🔌</i><span>USB/COM 보조 = USB-C 직결 · 115200 baud · 키보드 <b>WASD·방향키</b>, <kbd>Esc</kbd> 정지</span></div>
         <div><i>⚡</i><span>주행 중 <b>속도 슬라이더</b>를 움직이면 방향은 그대로, 속도만 즉시 바뀌어요 (1kHz PWM · 60–255)</span></div>
@@ -483,7 +483,7 @@
 
   <footer class="foot">
     <span>NOVA MAX AI · NOVA Lab · @fingko0102</span>
-    <span>BLE NUS <code>6E400001…</code> · micro:bit LED·UART·Button · 0.9초 ping · 펌웨어 v2.1.0 · <a href="https://novamaxai.kro.kr/">공식 사이트</a></span>
+    <span>BLE NUS <code>6E400001…</code> · micro:bit LED·UART·Button · 0.9초 ping · 펌웨어 v2.1.3 · <a href="https://www.novamaxai.kro.kr/">공식 사이트</a></span>
   </footer>
 
 </div>
@@ -493,7 +493,7 @@
   'use strict';
 
   /* ════════════ ROBOT CONSOLE ════════════
-     BLE Nordic UART Service — nova_max_esp32_ble.ino v2.1.0 과 UUID·프로토콜 일치
+     BLE Nordic UART Service — nova_max_esp32_ble_v2_1_3.ino v2.1.3 과 UUID·프로토콜 일치
        Service 6E400001-B5A3-F393-E0A9-E50E24DCCA9E
        RX(Write, 앱→로봇) 6E400002-B5A3-F393-E0A9-E50E24DCCA9E
        TX(Notify, 로봇→앱) 6E400003-B5A3-F393-E0A9-E50E24DCCA9E
@@ -1447,7 +1447,7 @@
     demo=!demo;
     if(demo){
       demoDist=Math.max(demoDist,72); demoBlocked=false; demoMoving=null;
-      el.fwVal.textContent='ESP32 v2.1.0'; setDist(demoDist); setMotor('stop'); setFace('default');
+      el.fwVal.textContent='ESP32 v2.1.3'; setDist(demoDist); setMotor('stop'); setFace('default');
       say('데모 모드예요. 버튼을 눌러 가상 로봇을 움직여 보세요!');
     } else {
       setDist(-1); setFace('default');

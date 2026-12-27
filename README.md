@@ -9,8 +9,8 @@
 검은 화면 위 파란 두 눈으로 대화하고, 감정을 표현하고, 주변을 살피는 개인용 데스크톱 로봇.<br />
 인터넷이 끊겨도 기기 안의 AI가 이어받는 하이브리드 구조로, 혼자서 만들고 함께 자라나는 프로젝트입니다.
 
-<a href="https://github.com/fingko0102/NOVA-MAX-Web/releases/download/v1.4.26/NOVA-1.4.26-A53.apk">
-  <img src="https://img.shields.io/badge/APK_다운로드-v1.4.26-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="NOVA MAX AI v1.4.26 APK 다운로드" />
+<a href="https://github.com/fingko0102/NOVA-MAX-Web/releases/download/v1.4.27/NOVA-1.4.27-A53.apk">
+  <img src="https://img.shields.io/badge/APK_다운로드-v1.4.27-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="NOVA MAX AI v1.4.27 APK 다운로드" />
 </a>
 <a href="https://fingko0102.github.io/NOVA-MAX-Web/">
   <img src="https://img.shields.io/badge/LIVE_DEMO-데모_바로_보기-398BFF?style=for-the-badge&logo=githubpages&logoColor=white" alt="라이브 데모 바로 보기" />
@@ -18,9 +18,9 @@
 <img src="https://img.shields.io/badge/Android-10%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android 10+" />
 <img src="https://img.shields.io/badge/Kotlin-2.0-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white" alt="Kotlin 2.0" />
 <img src="https://img.shields.io/badge/ESP32-WROOM--32-E7352C?style=for-the-badge&logo=espressif&logoColor=white" alt="ESP32-WROOM-32" />
-<img src="https://img.shields.io/badge/v1.4.26-NOVA_MAX_AI-398BFF?style=for-the-badge" alt="NOVA MAX AI v1.4.26" />
+<img src="https://img.shields.io/badge/v1.4.27-NOVA_MAX_AI-398BFF?style=for-the-badge" alt="NOVA MAX AI v1.4.27" />
 
-[APK 다운로드 v1.4.26](https://github.com/fingko0102/NOVA-MAX-Web/releases/download/v1.4.26/NOVA-1.4.26-A53.apk) ·
+[APK 다운로드 v1.4.27](https://github.com/fingko0102/NOVA-MAX-Web/releases/download/v1.4.27/NOVA-1.4.27-A53.apk) ·
 [라이브 데모](https://fingko0102.github.io/NOVA-MAX-Web/) ·
 [미리보기](#-미리보기) ·
 [주요 기능](#-주요-기능) ·
@@ -40,8 +40,9 @@
 - 🆓 **모든 기능 무료** (v1.1.1~): 인앱 결제·구독·인앱 상품이 없고, 기능을 잠그거나 횟수로 막지 않습니다. 무료 AI 제공자의 하루 호출 한도(모델별 80회)는 기기 안에서만 세어 다른 무료 모델로 넘어가는 데 씁니다.
 - ☁️ **Cloudflare Workers AI** (v1.1.3): 결제 없이 매일 무료 뉴런으로 답하는 AI 경로를 추가했습니다. 코딩·추론은 Cloudflare → OpenRouter → Gemini Thinking 순서로 라우팅하고, 답마다 `☁️ Cloudflare GPT-OSS` 배지로 보여 줍니다.
 - 🎙️ **호출어 정밀화** (v1.1.3): **‘헤이 노바’에만** 반응합니다. ‘노바’ 단독·‘높았다·대로 봐·해봐’ 같은 일상 단어에는 깨어나지 않고, 부분 결과 안정화 시간도 400ms로 늘렸습니다.
-- 📲 **Android APK 직접 설치**: [NOVA-1.4.26-A53.apk](https://github.com/fingko0102/NOVA-MAX-Web/releases/download/v1.4.26/NOVA-1.4.26-A53.apk) (약 29.3 MB, `SHA-256 2e96ce655e01d198ffb43bae63472b4d7c11b03c9c6f0b81a98fcf8b07ed4ed8`, Android 10+). 받아서 열고 ‘출처를 알 수 없는 앱 허용’을 누른 뒤 설치하면 됩니다. 로그인·결제는 없습니다. Google Play 등록은 정비를 마친 뒤 추후 복귀 예정입니다.
-- 🤖 **v1.4.26 로봇 BLE 등록 기기 연결 · 방향 원탭 조종**: BLE 찾기 시트에 이미 폰에 페어링된 **등록된 기기(페어링됨)** 구역을 추가해 탭하면 바로 BLE로 연결하고(중복 MAC 병합·NOVA 이름 상단 강조), 페어링 기기 선택 시트는 BLE를 먼저 시도하며 `Classic SPP로 연결` 링크도 그대로 유지합니다. 방향 버튼은 한 번 탭하면 계속 이동하고 같은 방향 재탭·정지 버튼으로 멈추며 400ms 워치독·연결 끊김/화면 이탈 시 자동으로 정지합니다. Gemini 비전 답변 잘림을 `maxOutputTokens 4096`·`thinkingBudget 0`으로 고치고 로봇 화면 문구도 v1.4.26·펌웨어 v2.1.2로 맞췄습니다.
+- 📲 **Android APK 직접 설치**: [NOVA-1.4.27-A53.apk](https://github.com/fingko0102/NOVA-MAX-Web/releases/download/v1.4.27/NOVA-1.4.27-A53.apk) (30,698,978 B / 약 29.3 MB, `SHA-256 2d6fd694dcc5183fac3cd9a5060e3943477ca7f83ce6c7901ac3bb4250bf6659`, Android 10+). 받아서 열고 ‘출처를 알 수 없는 앱 허용’을 누른 뒤 설치하면 됩니다. 로그인·결제는 없습니다. Google Play는 신고 접수 후 정책 정지 상태로 이의제기·검토 중이며, 정식 복구 전까지 이 공식 홈페이지에서 최신 안전판 APK를 직접 받습니다.
+- 🤖 **v1.4.27 기기 선택 스크롤 · NOVA 우선 정렬 · BLE→SPP 자동 폴백**: `ESP32 기기 선택`과 `BLE 찾기` 창의 목록을 `heightIn(max = 380.dp)` + `verticalScroll`로 스크롤할 수 있게 하고 하단 `새로고침`·`다시 검색`·`닫기` 버튼은 고정했습니다. `NOVA` → `ESP32`/`MAX` → 나머지 순으로 정렬해 `NOVA-MAX-ESP32`가 항상 맨 위에 오고, 기기를 눌렀을 때 BLE 연결이 실패하거나 6초 안에 붙지 않으면 같은 주소로 Classic SPP 연결을 1회 자동으로 다시 시도합니다(상태 문구 `BLE 연결 실패 → Classic SPP로 재시도 중…`).
+- 🔁 **v1.4.26 로봇 BLE 등록 기기 연결 · 방향 원탭 조종**: BLE 찾기 시트에 이미 폰에 페어링된 **등록된 기기(페어링됨)** 구역을 추가해 탭하면 바로 BLE로 연결하고(중복 MAC 병합·NOVA 이름 상단 강조), 페어링 기기 선택 시트는 BLE를 먼저 시도하며 `Classic SPP로 연결` 링크도 그대로 유지합니다. 방향 버튼은 한 번 탭하면 계속 이동하고 같은 방향 재탭·정지 버튼으로 멈추며 400ms 워치독·연결 끊김/화면 이탈 시 자동으로 정지합니다. Gemini 비전 답변 잘림을 `maxOutputTokens 4096`·`thinkingBudget 0`으로 고쳤습니다.
 - ✨ **v1.4.25 입력 4,000자 · 오탐 차단 · 제목 자동 생성**: 입력 길이 4,000자, DroidPod ‘제거’ 오탐 차단, SAFETY 연쇄 차단 격리, 웹 검색 정확도·‘더 자세히’ 후속 요약, 메모리 삭제 아이콘·인라인 편집, 대화방 제목 자동 갱신, `<linklist>` 링크 카드 변환을 넣었습니다.
 - 📱 **v1.4.24 DroidPod 원격 기기 직접 연결 · 실기기 QA 수정**: 노바 앱 자체가 독립 OAuth로 DroidPod에 연결되어 화면 읽기·검색·홈/뒤로·앱 열기·알림 요약을 하고, 자기소개 질문의 웹 검색 오탐 차단·인앱 브라우저 축소(기본은 외부 브라우저/앱)·하단 버튼 패딩 수정을 넣었습니다. v1.4.22의 운영·안전 원칙, 현재 시각 즉시 답변·GPS 날씨, Cloudflare 무료 그림 백업·다시 시도, 초대 시트도 함께 들어 있습니다.
 - 🛡️ **v1.4.22 운영·안전 원칙 · 현재 시각·GPS 날씨**: 조회·요약·초안 작성은 바로 실행하고, 외부 게시·메시지/메일 발송·결제·삭제·계정 설정 변경은 실행 전 사용자 승인을 받으며, 비밀번호·인증번호는 AI가 대신 처리하지 않습니다. 모든 AI가 현재 시각(Asia/Seoul)을 알고 "지금 몇 시?"는 AI 없이 바로 답하며, 지역 없는 날씨 질문은 기기 위치의 실제 지역명·좌표로 조회합니다.
@@ -98,12 +99,12 @@ Vosk 기반 한국어 음성 인식으로 **인터넷 없이 기기 안에서** 
 
 ### 🤖 NOVA ROBOT — 얼굴이 두뇌, ESP32가 몸
 
-Galaxy A53 ↔ **Bluetooth SPP** ↔ ESP32로 이어져 실제로 움직입니다.
+Galaxy A53 ↔ **Bluetooth LE (BLE NUS)** ↔ ESP32로 이어져 실제로 움직입니다. BLE 연결이 실패하면 같은 주소로 **Classic SPP 자동 폴백**을 1회 시도합니다.
 
 - 전진 · 후진 · 좌회전 · 우회전 · 정지, 속도 **PWM 0~255**
 - SG90 서보 **0°~180°** (고개·표정 기구)
 - 상태 요청(`ping`) → 배터리 · 펌웨어 · 모터 상태 수신
-- HC-SR04 전방 거리 실시간 표시 (20cm 이하 경고 배지)
+- **HC-SR04 초음파 연결·작동** — 전방 거리 실시간 표시, **15cm 이하 자동 정지**, 펌웨어 v2.1.2/2.1.3 **200ms 중앙값(3회)+EMA 필터**
 - 송수신 로그 최근 60건
 
 ## 🔧 하드웨어 아키텍처
@@ -113,10 +114,10 @@ Galaxy A53 ↔ **Bluetooth SPP** ↔ ESP32로 이어져 실제로 움직입니�
 | 계층 | 구성 요소 | 역할 |
 | --- | --- | --- |
 | **상위 두뇌 · 얼굴** | Samsung Galaxy A53 5G (6.5") | 앱 실행, 파란 두 눈 UI, AI 대화, 음성 입출력 |
-| **연결** | Bluetooth Classic **SPP** (`00001101-…`) | 앱 ↔ ESP32 양방향 무선 시리얼 (개행 구분 JSON) |
+| **연결** | Bluetooth LE **BLE NUS** (`6E400001-…`) · Classic **SPP** 자동 폴백 | 앱 ↔ ESP32 양방향 무선 시리얼 (개행 구분 JSON) |
 | **하위 제어** | ESP32-WROOM-32 (USB-C · CH340) | 명령 해석, 모터·센서·서보 실시간 제어 |
 | **구동** | TB6612FNG + DC 모터 ×2 | 좌우 차동 주행 (전진·후진·제자리 회전) |
-| **감지** | HC-SR04 초음파 센서 | 전방 장애물 거리 측정 |
+| **감지** | HC-SR04 초음파 센서 | 전방 장애물 거리 측정 — **연결·작동 완료** (`TRIG=D5`, `ECHO=D18`, `10kΩ×3` 분압, 15cm 이하 자동 정지, 200ms 중앙값+EMA 필터) |
 | **표정** | SG90 서보 모터 | 고개 끄덕임 · 표정 기구 |
 | **전원** | 18650 리튬이온 셀 + 보호회로 | 구동부 전원 (스마트폰은 자체 배터리, 공통 GND) |
 | **차체** | Creality Ender-3 V3 SE | 마운트·프레임 직접 모델링 후 3D 프린팅 |
@@ -134,8 +135,8 @@ Galaxy A53 ↔ **Bluetooth SPP** ↔ ESP32로 이어져 실제로 움직입니�
 | `BIN1` | **32** | TB6612FNG BIN1 (모터 B) |
 | `BIN2` | **33** | TB6612FNG BIN2 (모터 B) |
 | `PWMB` | **13** | TB6612FNG PWMB (모터 B 속도) |
-| `TRIG` | 5 | HC-SR04 Trig |
-| `ECHO` | 18 | HC-SR04 Echo — 5V 신호, **1kΩ + 2kΩ 분압** 후 연결 |
+| `TRIG` | 5 | HC-SR04 Trig (연결·작동 완료) |
+| `ECHO` | 18 | HC-SR04 Echo — 5V 신호, **10kΩ × 3 분압** (`ECHO`→`10kΩ 1개`→`D18` 분기→`10kΩ 2개 직렬`→`GND`) |
 | `SERVO` | 4 | SG90 신호선 (50Hz PWM) |
 
 > 로직 전원은 ESP32 **3.3V → TB6612FNG VCC**, GND는 모두 공통으로 묶습니다.
@@ -164,7 +165,7 @@ Galaxy A53 ↔ **Bluetooth SPP** ↔ ESP32로 이어져 실제로 움직입니�
 
 ## 🗺 프로젝트 로드맵
 
-PHASE 01부터 하나씩 쌓아 왔습니다. 지금은 앱 **v1.4.26**(로봇 BLE 등록 기기 연결 · 방향 원탭 조종 · Gemini 비전 답변 잘림 수정 · v1.4.25 입력 4,000자·오탐 차단·제목 자동 생성 · DroidPod 원격 기기 직접 연결)까지 나왔고, 실물 1호기는 배선을 마친 뒤 전원·주행을 시험하는 단계입니다.
+PHASE 01부터 하나씩 쌓아 왔습니다. 지금은 앱 **v1.4.27**(기기 선택 스크롤 · NOVA 우선 정렬 · BLE 실패 시 Classic SPP 자동 폴백 · v1.4.26 로봇 BLE 등록 기기 연결·방향 원탭 조종 · v1.4.25 입력 4,000자·오탐 차단·제목 자동 생성 · DroidPod 원격 기기 직접 연결)까지 나왔고, 실물 1호기는 **HC-SR04 초음파 센서 연결·15cm 자동 정지**까지 작동을 확인했습니다.
 
 | PHASE | 이름 | 내용 | 상태 |
 | :---: | --- | --- | :---: |
@@ -186,7 +187,7 @@ PHASE 01부터 하나씩 쌓아 왔습니다. 지금은 앱 **v1.4.26**(로봇 B
 | **온디바이스 AI** | MediaPipe LLM Inference · Qwen2.5 1.5B / 0.5B (CPU 추론, 모델은 최초 실행 시 다운로드) |
 | **음성** | Android `SpeechRecognizer` · `TextToSpeech` · Vosk `vosk-model-small-ko` |
 | **데이터** | Open-Meteo(날씨·대기질) · 기기 캘린더 · Google News RSS |
-| **펌웨어** | Arduino (ESP32) · `BluetoothSerial` SPP · LEDC PWM · HC-SR04 · SG90 |
+| **펌웨어** | Arduino (ESP32) · BLE NUS · Classic SPP · LEDC PWM · HC-SR04 (15cm 자동 정지) · SG90 · ESP-NOW 텔레메트리 |
 
 ## 📂 저장소 구조
 
@@ -237,7 +238,9 @@ python3 -m http.server 8000   # → http://localhost:8000
 
 The 6.5" Galaxy A53 screen shows a pair of glowing blue eyes that blink, look around, and express five moods (calm · curious · thinking · excited · sleepy). A hybrid AI keeps the conversation alive — **Gemini 3.5 Flash Lite** in the cloud, automatically falling back to an **on-device Qwen2.5 1.5B** model when the network drops. An offline **"Hey NOVA"** wake word (Vosk) starts a hands-free voice conversation, and **NOVA BRIEF** collects weather, calendar events, and news into one spoken morning card.
 
-The robot layer talks to an **ESP32-WROOM-32** (USB-C · CH340) over **Bluetooth SPP**: differential drive through a TB6612FNG, an HC-SR04 for obstacle distance, and an SG90 servo for head motion — with the chassis 3D-printed on an Ender-3 V3 SE.
+The robot layer talks to an **ESP32-WROOM-32** (USB-C · CH340) over **Bluetooth LE (BLE NUS)** with automatic **Classic SPP fallback**: differential drive through a TB6612FNG, an **HC-SR04 ultrasonic sensor (connected and working — TRIG=D5, ECHO=D18 via 10kΩ×3 divider, auto-stop within 15cm, 200ms median+EMA filter in firmware v2.1.2/v2.1.3)**, and an SG90 servo for head motion — with the chassis 3D-printed on an Ender-3 V3 SE.
+
+> Google Play is temporarily suspended pending appeal; until it is restored, download the latest safe APK (v1.4.27) directly from this official site.
 
 This repository is the **official website** (a single static page, no build step, deployed with GitHub Pages) including an interactive web demo of the app's face and chat UI.
 
