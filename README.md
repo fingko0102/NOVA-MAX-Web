@@ -9,8 +9,8 @@
 검은 화면 위 파란 두 눈으로 대화하고, 감정을 표현하고, 주변을 살피는 개인용 데스크톱 로봇.<br />
 인터넷이 끊겨도 기기 안의 AI가 이어받는 하이브리드 구조로, 혼자서 만들고 함께 자라나는 프로젝트입니다.
 
-<a href="https://github.com/fingko0102/NOVA-MAX-Web/releases/download/v1.4.22/NOVA-1.4.22-A53.apk">
-  <img src="https://img.shields.io/badge/APK_다운로드-v1.4.22-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="NOVA MAX AI v1.4.22 APK 다운로드" />
+<a href="https://github.com/fingko0102/NOVA-MAX-Web/releases/download/v1.4.24/NOVA-1.4.24-A53.apk">
+  <img src="https://img.shields.io/badge/APK_다운로드-v1.4.24-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="NOVA MAX AI v1.4.24 APK 다운로드" />
 </a>
 <a href="https://fingko0102.github.io/NOVA-MAX-Web/">
   <img src="https://img.shields.io/badge/LIVE_DEMO-데모_바로_보기-398BFF?style=for-the-badge&logo=githubpages&logoColor=white" alt="라이브 데모 바로 보기" />
@@ -18,9 +18,9 @@
 <img src="https://img.shields.io/badge/Android-10%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android 10+" />
 <img src="https://img.shields.io/badge/Kotlin-2.0-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white" alt="Kotlin 2.0" />
 <img src="https://img.shields.io/badge/ESP32-WROOM--32-E7352C?style=for-the-badge&logo=espressif&logoColor=white" alt="ESP32-WROOM-32" />
-<img src="https://img.shields.io/badge/v1.4.22-NOVA_MAX_AI-398BFF?style=for-the-badge" alt="NOVA MAX AI v1.4.22" />
+<img src="https://img.shields.io/badge/v1.4.24-NOVA_MAX_AI-398BFF?style=for-the-badge" alt="NOVA MAX AI v1.4.24" />
 
-[APK 다운로드 v1.4.22](https://github.com/fingko0102/NOVA-MAX-Web/releases/download/v1.4.22/NOVA-1.4.22-A53.apk) ·
+[APK 다운로드 v1.4.24](https://github.com/fingko0102/NOVA-MAX-Web/releases/download/v1.4.24/NOVA-1.4.24-A53.apk) ·
 [라이브 데모](https://fingko0102.github.io/NOVA-MAX-Web/) ·
 [미리보기](#-미리보기) ·
 [주요 기능](#-주요-기능) ·
@@ -40,7 +40,8 @@
 - 🆓 **모든 기능 무료** (v1.1.1~): 인앱 결제·구독·인앱 상품이 없고, 기능을 잠그거나 횟수로 막지 않습니다. 무료 AI 제공자의 하루 호출 한도(모델별 80회)는 기기 안에서만 세어 다른 무료 모델로 넘어가는 데 씁니다.
 - ☁️ **Cloudflare Workers AI** (v1.1.3): 결제 없이 매일 무료 뉴런으로 답하는 AI 경로를 추가했습니다. 코딩·추론은 Cloudflare → OpenRouter → Gemini Thinking 순서로 라우팅하고, 답마다 `☁️ Cloudflare GPT-OSS` 배지로 보여 줍니다.
 - 🎙️ **호출어 정밀화** (v1.1.3): **‘헤이 노바’에만** 반응합니다. ‘노바’ 단독·‘높았다·대로 봐·해봐’ 같은 일상 단어에는 깨어나지 않고, 부분 결과 안정화 시간도 400ms로 늘렸습니다.
-- 📲 **Android APK 직접 설치**: [NOVA-1.4.22-A53.apk](https://github.com/fingko0102/NOVA-MAX-Web/releases/download/v1.4.22/NOVA-1.4.22-A53.apk) (약 29.0 MB, `SHA-256 4d0c0dbc00a11811399169d055375b3ecc31934eef86187db8d9b43b95ace9c4`, Android 10+). 받아서 열고 ‘출처를 알 수 없는 앱 허용’을 누른 뒤 설치하면 됩니다. 로그인·결제는 없습니다. Google Play 등록은 정비를 마친 뒤 추후 복귀 예정입니다.
+- 📲 **Android APK 직접 설치**: [NOVA-1.4.24-A53.apk](https://github.com/fingko0102/NOVA-MAX-Web/releases/download/v1.4.24/NOVA-1.4.24-A53.apk) (약 29.2 MB, `SHA-256 756a1c5780b2a30f074d614582eb94d45bbc47f246af9a8fb878a2697cad7d5b`, Android 10+). 받아서 열고 ‘출처를 알 수 없는 앱 허용’을 누른 뒤 설치하면 됩니다. 로그인·결제는 없습니다. Google Play 등록은 정비를 마친 뒤 추후 복귀 예정입니다.
+- 📱 **v1.4.24 DroidPod 원격 기기 직접 연결 · 실기기 QA 수정**: 노바 앱 자체가 독립 OAuth로 DroidPod에 연결되어 화면 읽기·검색·홈/뒤로·앱 열기·알림 요약을 하고, 자기소개 질문의 웹 검색 오탐 차단·인앱 브라우저 축소(기본은 외부 브라우저/앱)·하단 버튼 패딩 수정을 넣었습니다. v1.4.22의 운영·안전 원칙, 현재 시각 즉시 답변·GPS 날씨, Cloudflare 무료 그림 백업·다시 시도, 초대 시트도 함께 들어 있습니다.
 - 🛡️ **v1.4.22 운영·안전 원칙 · 현재 시각·GPS 날씨**: 조회·요약·초안 작성은 바로 실행하고, 외부 게시·메시지/메일 발송·결제·삭제·계정 설정 변경은 실행 전 사용자 승인을 받으며, 비밀번호·인증번호는 AI가 대신 처리하지 않습니다. 모든 AI가 현재 시각(Asia/Seoul)을 알고 "지금 몇 시?"는 AI 없이 바로 답하며, 지역 없는 날씨 질문은 기기 위치의 실제 지역명·좌표로 조회합니다.
 - ☁️ **v1.4.22 그림 백업·다시 시도 · 인앱 브라우저 · 초대 · 노래**: Gemini 그림 한도를 다 쓰면 Cloudflare Workers AI(`flux-1-schnell`) 무료 백업으로 자동 대체하고, 실패 말풍선의 `다시 시도` 또는 "다시시도"·"svg 말고 이미지"로 다시 그립니다. "노바 브라우저 열어"는 인앱 브라우저로 열고, `+` 플로팅 팝업·채팅 상단 `초대` 시트(링크 복사·카카오톡·인스타 DM·메시지·스레드)·노래/웃음 모드·설정 메모리 통합 메뉴·노바 콜 마이크·받아쓰기 수정을 넣었습니다.
 - 🛡️ **v1.4.19 안전·보안(유지)**: 구분자·초성·숫자 치환 우회까지 잡는 통합 안전 필터를 채팅·음성·이미지에 적용하고, 자해 위기 표현에는 109·112·119 안내를 보여 줍니다. 텍스트 Gemini에도 4범주 `BLOCK_LOW_AND_ABOVE` safetySettings, 평문 HTTP 차단, 설정 화면 `FLAG_SECURE`, 첫 실행 안전 동의, https 전용 인앱 브라우저를 넣었습니다.
@@ -161,7 +162,7 @@ Galaxy A53 ↔ **Bluetooth SPP** ↔ ESP32로 이어져 실제로 움직입니�
 
 ## 🗺 프로젝트 로드맵
 
-PHASE 01부터 하나씩 쌓아 왔습니다. 지금은 앱 **v1.4.22**(운영·안전 원칙 · 현재 시각·GPS 날씨 · 그림 백업·다시 시도 · 인앱 브라우저 · 초대 · 노래·웃음 모드)까지 나왔고, 실물 1호기는 배선을 마친 뒤 전원·주행을 시험하는 단계입니다.
+PHASE 01부터 하나씩 쌓아 왔습니다. 지금은 앱 **v1.4.24**(DroidPod 원격 기기 직접 연결 · 자기소개 웹 검색 오탐 차단 · 인앱 브라우저 축소 · 운영·안전 원칙 · 그림 백업 · 초대)까지 나왔고, 실물 1호기는 배선을 마친 뒤 전원·주행을 시험하는 단계입니다.
 
 | PHASE | 이름 | 내용 | 상태 |
 | :---: | --- | --- | :---: |
