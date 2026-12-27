@@ -2349,6 +2349,7 @@
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', onHashEntry);
     else onHashEntry();
+    window.addEventListener('hashchange', onHashEntry);
   })();
 </script>
 <script>
