@@ -2307,6 +2307,44 @@
 })();
 </script>
 <script>
+  /* 섹션 링크(#demo 등)를 눌러도 주소창에 해시를 남기지 않고 부드럽게 이동 */
+  (function () {
+    'use strict';
+    var reduceMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)').matches : false;
+    function scrollToId(id) {
+      var el = document.getElementById(id);
+      if (!el) return false;
+      el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+      return true;
+    }
+    function clearHash() {
+      if (!location.hash) return;
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    }
+    document.addEventListener('click', function (e) {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      var a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+      if (!a) return;
+      var href = a.getAttribute('href');
+      if (!href || href === '#') return;
+      var id = href.slice(1);
+      try { id = decodeURIComponent(id); } catch (err) {}
+      if (!scrollToId(id)) return;
+      e.preventDefault();
+      clearHash();
+    });
+    function onHashEntry() {
+      if (!location.hash) return;
+      var id = location.hash.slice(1);
+      try { id = decodeURIComponent(id); } catch (err) {}
+      scrollToId(id);
+      clearHash();
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', onHashEntry);
+    else onHashEntry();
+  })();
+</script>
+<script>
   /* 서비스 워커 — 오프라인 셸 캐시(APK·외부 API는 가로채지 않음) */
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
