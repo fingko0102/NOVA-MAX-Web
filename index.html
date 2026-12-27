@@ -423,6 +423,11 @@
   .phone-face{display:flex;flex-direction:column;align-items:center;justify-content:center;height:156px;padding:6px 0 8px;position:relative;flex:0 0 auto}
   .phone-face .nova-face{--u:1.3px}
   .face-state{font-size:9.5px;font-weight:700;letter-spacing:.06em;color:#6E88A8;margin-top:2px;text-align:center}
+  /* '로봇 움직여 봐' — 화면 안 시뮬레이션: 얼굴이 신나하며 좌우로 흔들리고 짧게 뛰어오른다(실제 로봇 아님) */
+  .demo-phone.is-driving .phone-face{animation:demoJump .9s cubic-bezier(.32,.72,0,1)}
+  .demo-phone.is-driving .nova-face{animation:demoDrive .9s ease-in-out}
+  @keyframes demoJump{0%,100%{transform:translateY(0)}22%{transform:translateY(-14px)}44%{transform:translateY(2px)}66%{transform:translateY(-8px)}84%{transform:translateY(1px)}}
+  @keyframes demoDrive{0%,100%{transform:rotate(0) translateX(0)}20%{transform:rotate(-7deg) translateX(-6px)}42%{transform:rotate(7deg) translateX(6px)}64%{transform:rotate(-5deg) translateX(-4px)}84%{transform:rotate(4deg) translateX(3px)}}
 
   .chat-log{
     flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;
@@ -1937,6 +1942,27 @@
     haptic(10);
   }
 
+  /* 의도 구분 — 오프라인 전환 · 브리핑 탭 · 로봇(화면 시뮬레이션) */
+  var RE_OFFLINE = /와이파이|인터넷|오프라인|끊|네트워크|로컬/;
+  var RE_BRIEF = /브리핑|날씨|미세먼지|일정|뉴스|아침/;
+  var RE_ROBOT = /로봇|움직|이동|모터|바퀴|서보|앞으로|뒤로|회전|돌아|가 봐/;
+
+  /* '로봇 움직여 봐' — 화면 안 시뮬레이션: 눈·얼굴이 신나하며 짧게 좌우로 흔들리고 뛰어오른다.
+     실제 로봇은 움직이지 않으며, 화면 데모에서만 움직였다고 알려 준다. */
+  var driveTimer = 0;
+  function driveDemo() {
+    setFace('happy', true);
+    wiggle();
+    if (phone) {
+      phone.classList.remove('is-driving');
+      void phone.offsetWidth;
+      phone.classList.add('is-driving');
+      window.clearTimeout(driveTimer);
+      driveTimer = window.setTimeout(function () { phone.classList.remove('is-driving'); }, 950);
+    }
+    addSys('시뮬레이션 · 바퀴/눈 움직임 실행 — 화면 데모에서만 움직였어! 실제 로봇은 ESP32로 연결돼');
+  }
+
   function replyFor(text) {
     var t = text.replace(/\s+/g, ' ').trim();
     var offline = mode === 'local';
@@ -1950,14 +1976,14 @@
       };
     }
 
-    if (/브리핑|날씨|미세먼지|일정|뉴스|아침/.test(t)) {
+    if (RE_BRIEF.test(t)) {
       return {
         text: '지금은 정해진 예시로만 브리핑을 보여 줄 수 있어. 날씨·일정·메모·새 소식 네 가지를 카드로 모아 뒀어.',
         face: 'smile'
       };
     }
 
-    if (/와이파이|인터넷|오프라인|끊|네트워크|로컬/.test(t)) {
+    if (RE_OFFLINE.test(t)) {
       return {
         text: '인터넷이 끊겨도 괜찮아. 지금부터 기기 안의 로컬 AI로 대화할게. 호출어와 짧은 대답은 계속 들을 수 있어.',
         face: 'think',
@@ -1966,9 +1992,9 @@
       };
     }
 
-    if (/로봇|움직|이동|모터|바퀴|앞으로|돌아|가 봐/.test(t)) {
+    if (RE_ROBOT.test(t)) {
       return {
-        text: 'ESP32로 명령 보냈어 — 앞으로 30cm 이동! 바퀴 두 개를 반대로 돌리면 제자리에서 회전도 할 수 있어.',
+        text: '시뮬레이션에서 움직여 봤어! 바퀴 두 개를 반대로 돌리면 제자리에서 회전도 할 수 있어. 실제 로봇은 ESP32로 연결돼.',
         face: 'happy',
         move: true
       };
@@ -2088,7 +2114,14 @@
 
     addMsg('user', text);
     if (input) input.value = '';
-    var wantBrief = /브리핑|날씨|미세먼지|일정|뉴스|아침/.test(text);
+    var wantBrief = RE_BRIEF.test(text);
+    var wantRobot = RE_ROBOT.test(text);
+
+    /* '와이파이 끊겼어' 같은 오프라인 의도: 실제 오프라인 로컬 AI 모드 탭으로 자동 전환 */
+    if (RE_OFFLINE.test(text) && mode !== 'local') {
+      setMode('local', { silent: true });
+      addSys('오프라인 로컬 AI 모드로 전환했어요 · 기기 안 AI가 답합니다');
+    }
 
     /* 오프라인 모드: 서버를 부르지 않고 기기 안 AI 역할의 예시 답변으로 이어 간다 */
     if (mode === 'local') {
@@ -2098,7 +2131,8 @@
         removeTyping(localTyping);
         addMsg('bot', local.text);
         if (local.face) setFace(local.face, true);
-        if (wantBrief) addSys('예시 브리핑 카드는 위 ☀️ NOVA BRIEF 탭에서 볼 수 있어');
+        if (wantRobot) driveDemo();
+        if (wantBrief) setMode('brief');
       }, 520 + Math.min(text.length * 10, 380)));
       return;
     }
@@ -2115,8 +2149,8 @@
       setFace(answer.face, true);
       if (answer.model && MODEL_LABEL[answer.model]) badge.textContent = MODEL_LABEL[answer.model];
       pushHistory(text, answer.text);
-      if (answer.move) wiggle();
-      if (wantBrief) addSys('예시 브리핑 카드는 위 ☀️ NOVA BRIEF 탭에서 볼 수 있어');
+      if (wantRobot) driveDemo();
+      if (wantBrief) setMode('brief');
     }).catch(function (reason) {
       if (myRun !== runId) return;
       removeTyping(typing);
@@ -2124,7 +2158,8 @@
       var fallback = replyFor(text);
       addMsg('bot', fallback.text);
       setFace(fallback.face || 'smile', true);
-      if (wantBrief) addSys('예시 브리핑 카드는 위 ☀️ NOVA BRIEF 탭에서 볼 수 있어');
+      if (wantRobot) driveDemo();
+      if (wantBrief) setMode('brief');
     });
   }
 
