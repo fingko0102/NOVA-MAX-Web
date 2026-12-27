@@ -1,13 +1,16 @@
 /* NOVA Call Link — call.js
-   - 링크 하나로 설치 없이 여는 실시간 AI 통역 음성 통화 화면입니다.
+   - 링크 하나로 설치 없이 여는 AI 대화 · 실시간 통역 음성 통화 화면입니다.
    - 모든 텍스트는 textContent / DOM 노드로만 그립니다.
    - API 키·설정은 이 기기 브라우저(localStorage)에만 저장하고, console에는 아무것도 출력하지 않습니다.
-   - 외부 통신은 https://generativelanguage.googleapis.com, https://api.groq.com 두 곳만 허용합니다.
+   - 외부 통신은 https://nova-max-api.fingko.workers.dev(NOVA AI), https://generativelanguage.googleapis.com, https://api.groq.com 세 곳만 허용합니다.
    - API 키는 주소(URL)에 절대 넣지 않으며, 주소에 키가 들어오면 안전하게 지웁니다. */
 (function () {
   'use strict';
 
-  var PAGE_VERSION = '1.0.0';
+  var PAGE_VERSION = '1.1.0';
+  var NOVA_API_BASE = 'https://nova-max-api.fingko.workers.dev';
+  var CALL_TRANSLATE_API = NOVA_API_BASE + '/call-translate';
+  var WEB_DEMO_API = NOVA_API_BASE + '/web-demo';
   var GEMINI_HOST = 'generativelanguage.googleapis.com';
   var GROQ_HOST = 'api.groq.com';
   var STORE = {
@@ -264,12 +267,12 @@
 
   /* ─────────────────────────── 다국어 문구 ─────────────────────────── */
   var TEXTS = {
-    demo_tip: {
-      ko: '지금은 체험 모드예요. 자주 쓰는 표현 20가지만 통역해요. ⚙ 설정에서 Gemini나 Groq 키를 넣으면 어떤 말이든 실시간으로 통역해요.',
-      en: 'This is demo mode: only 20 common phrases are translated. Add a Gemini or Groq key in ⚙ Settings for full real-time translation.',
-      ja: 'いまは体験モードです。よく使う20フレーズだけ翻訳します。⚙設定でGeminiかGroqのキーを入れると、何でもリアルタイムで通訳できます。',
-      zh: '现在是体验模式，只会翻译 20 句常用表达。在 ⚙ 设置里填入 Gemini 或 Groq 密钥后，就能实时翻译任何话。',
-      es: 'Estás en modo de prueba: solo se traducen 20 frases comunes. Añade una clave de Gemini o Groq en ⚙ Ajustes para traducir todo en tiempo real.'
+    chat_err: {
+      ko: '잠시 연결이 원활하지 않아요. 다시 말씀해 주세요.',
+      en: 'The connection is a little unstable right now. Please tell me again.',
+      ja: 'いま接続が不安定です。もう一度話しかけてください。',
+      zh: '现在连接不太顺畅，请再说一次。',
+      es: 'La conexión no va bien ahora mismo. Dímelo otra vez, por favor.'
     },
     block: {
       ko: '그 주제는 도와드리기 어려워요. 안전하고 도움이 되는 다른 이야기를 해 볼까요?',
@@ -293,11 +296,11 @@
       es: 'Esto no lo puedo traducir. ¿Me dices algo seguro?'
     },
     err_net: {
-      ko: 'AI에 연결하지 못했어요. 인터넷이나 ⚙ 설정의 키를 확인해 주세요. 체험 모드는 그대로 쓸 수 있어요.',
-      en: 'Could not reach the AI. Check the internet or your key in ⚙ Settings. Demo mode still works.',
-      ja: 'AIに接続できませんでした。インターネットか⚙設定のキーを確認してください。体験モードはそのまま使えます。',
-      zh: '没能连上 AI。请检查网络或 ⚙ 设置里的密钥。体验模式仍可使用。',
-      es: 'No se pudo conectar con la IA. Revisa el internet o la clave en ⚙ Ajustes. El modo de prueba sigue funcionando.'
+      ko: '잠시 연결이 원활하지 않아요. 다시 말씀해 주세요.',
+      en: 'The connection is a little unstable right now. Please say that again.',
+      ja: 'いま接続が不安定です。もう一度言ってください。',
+      zh: '现在连接不太顺畅，请再说一次。',
+      es: 'La conexión no va bien ahora mismo. Repítelo, por favor.'
     },
     err_auth: {
       ko: 'API 키가 맞지 않거나 권한이 없어요. ⚙ 설정에서 키를 다시 확인해 주세요.',
@@ -307,11 +310,11 @@
       es: 'La clave de API es incorrecta o no tiene permiso. Revísala en ⚙ Ajustes.'
     },
     err_quota: {
-      ko: 'AI 사용 한도에 걸렸어요. 잠시 뒤 다시 말해 주세요.',
-      en: 'The AI usage limit was reached. Please try again in a moment.',
-      ja: 'AIの利用上限に達しました。少し待ってからもう一度話してください。',
-      zh: '达到了 AI 使用上限。请稍后再试一次。',
-      es: 'Se alcanzó el límite de uso de la IA. Inténtalo de nuevo en un momento.'
+      ko: '잠시 연결이 원활하지 않아요. 잠깐 뒤 다시 말씀해 주세요.',
+      en: 'The connection is a little unstable right now. Please try again in a moment.',
+      ja: 'いま接続が不安定です。少し待ってからもう一度話してください。',
+      zh: '现在连接不太顺畅，请稍后再试一次。',
+      es: 'La conexión no va bien ahora mismo. Inténtalo de nuevo en un momento.'
     },
     care_say: {
       ko: '많이 힘들었겠어요. 혼자 감당하지 않아도 괜찮아요. 지금 바로 이야기할 수 있는 곳이 있어요. 자살예방 상담 전화 109, 응급 119, 경찰 112, 청소년 상담 1388.',
@@ -358,7 +361,7 @@
     }
   };
 
-  /* ─────────────────────────── 체험 모드 표현집 (5개 언어 · 20개) ─────────────────────────── */
+  /* ─────────────────────────── 빠른 표현 칩 데이터 (5개 언어) ─────────────────────────── */
   var PHRASES = [
     { id: 'hello', ko: '안녕하세요', en: 'Hello', ja: 'こんにちは', zh: '你好', es: 'Hola', alt: { ko: ['안녕', '하이'], en: ['hi', 'hey'], ja: ['やあ'], zh: ['您好'], es: ['buenas'] } },
     { id: 'thanks', ko: '감사합니다', en: 'Thank you', ja: 'ありがとうございます', zh: '谢谢', es: 'Gracias', alt: { ko: ['고마워요', '고마워'], en: ['thanks', 'thank you so much'], ja: ['ありがとう'], zh: ['谢谢你'], es: ['muchas gracias'] } },
@@ -385,45 +388,18 @@
   (function () { for (var i = 0; i < PHRASES.length; i++) PHRASE_BY_ID[PHRASES[i].id] = PHRASES[i]; })();
   var CHIP_IDS = ['hello', 'thanks', 'nice', 'name', 'howru', 'toilet', 'price', 'help'];
 
-  function matchNorm(s) {
-    var t = String(s == null ? '' : s);
-    try { t = t.normalize('NFKC'); } catch (e) {}
-    t = t.toLowerCase();
-    t = t.replace(/[\s\u00A0]+/g, '');
-    t = t.replace(/[.,!?~。、！？¿¡…'"“”‘’\-_:;()\[\]{}\/\\]/g, '');
-    return t;
-  }
-  function matchPhrase(text) {
-    var n = matchNorm(text);
-    if (!n) return null;
-    for (var i = 0; i < PHRASES.length; i++) {
-      var p = PHRASES[i];
-      var keys = ['ko', 'en', 'ja', 'zh', 'es'];
-      for (var k = 0; k < keys.length; k++) {
-        var lk = keys[k];
-        var vars = [p[lk]];
-        if (p.alt && p.alt[lk]) vars = vars.concat(p.alt[lk]);
-        for (var v = 0; v < vars.length; v++) {
-          if (vars[v] && matchNorm(vars[v]) === n) return p;
-        }
-      }
-    }
-    return null;
-  }
-  function demoTranslate(text, speakerLang, otherLang) {
-    var phrase = matchPhrase(text);
-    if (phrase) return { ok: true, dst: phrase[langKey(otherLang)], back: '', source: 'demo' };
-    return { ok: false, dst: pickText(TEXTS.demo_tip, otherLang), back: pickText(TEXTS.demo_tip, speakerLang), source: 'demo' };
-  }
-
   /* ─────────────────────────── 상태 ─────────────────────────── */
   function defaultSettings() {
-    return { provider: 'offline', geminiKey: '', geminiModel: 'gemini-2.5-flash', groqKey: '', groqModel: 'llama-3.3-70b-versatile', voiceOn: true, subtitleOn: true };
+    return { provider: 'nova', geminiKey: '', geminiModel: 'gemini-2.5-flash', groqKey: '', groqModel: 'llama-3.3-70b-versatile', voiceOn: true, subtitleOn: true };
   }
   var settings = loadStore(STORE.settings, null);
   if (!settings || typeof settings !== 'object') settings = defaultSettings();
 
   var state = {
+    mode: 'chat',
+    reqSeq: 0,
+    chatLog: [],
+    chatHistory: [],
     face: 'idle',
     side: 'me',
     myLang: 'ko-KR',
@@ -461,6 +437,7 @@
 
   /* DOM */
   var providerBadge, linkBtn, settingsBtn, linkBanner, linkBannerText, greetPlayBtn,
+    tabChat, tabTranslate, langBar,
     myLangSelect, swapLangBtn, partnerLangSelect, stage, mainFace, statusText, callTimer, turnIndicator,
     subtitleCard, subRowA, subTagA, subTextA, subRowB, subTagB, subTextB,
     quickChips, callLog, textForm, textInput, muteBtn, voiceBtn, micBtn, subBtn, endBtn,
@@ -475,6 +452,7 @@
     providerBadge = $('providerBadge');
     linkBtn = $('linkBtn'); settingsBtn = $('settingsBtn');
     linkBanner = $('linkBanner'); linkBannerText = $('linkBannerText'); greetPlayBtn = $('greetPlayBtn');
+    tabChat = $('tabChat'); tabTranslate = $('tabTranslate'); langBar = $('langBar');
     myLangSelect = $('myLangSelect'); swapLangBtn = $('swapLangBtn'); partnerLangSelect = $('partnerLangSelect');
     stage = $('stage'); mainFace = $('mainFace'); statusText = $('statusText'); callTimer = $('callTimer'); turnIndicator = $('turnIndicator');
     subtitleCard = $('subtitleCard'); subRowA = $('subRowA'); subTagA = $('subTagA'); subTextA = $('subTextA');
@@ -530,16 +508,30 @@
 
   function updateTurnUI() {
     if (turnIndicator) {
-      turnIndicator.textContent = state.side === 'me'
-        ? ('지금 차례: 내가 말해요 · ' + langLabel(state.myLang))
-        : ('지금 차례: ' + partnerLabel() + '가 말해요 · ' + langLabel(state.partnerLang));
+      if (state.mode === 'chat') {
+        turnIndicator.textContent = '노바와 자유롭게 이야기해 보세요 · 한국어';
+      } else {
+        turnIndicator.textContent = state.side === 'me'
+          ? ('지금 차례: 내가 말해요 · ' + langLabel(state.myLang))
+          : ('지금 차례: ' + partnerLabel() + '가 말해요 · ' + langLabel(state.partnerLang));
+      }
     }
     renderChips();
   }
 
+  var CHAT_CHIPS = ['안녕 노바!', '오늘 브리핑해 줘', '로봇 움직여 봐', '너는 누구야?'];
   function renderChips() {
     if (!quickChips) return;
     clearNode(quickChips);
+    if (state.mode === 'chat') {
+      for (var c = 0; c < CHAT_CHIPS.length; c++) {
+        var cb = el('button', 'quick-chip', CHAT_CHIPS[c]);
+        cb.type = 'button';
+        cb.setAttribute('data-chat-chip', CHAT_CHIPS[c]);
+        quickChips.appendChild(cb);
+      }
+      return;
+    }
     var k = langKey(currentSpeakerLang());
     for (var i = 0; i < CHIP_IDS.length; i++) {
       var p = PHRASE_BY_ID[CHIP_IDS[i]];
@@ -583,15 +575,56 @@
   }
   function resetSubtitlePlaceholder() {
     if (!subTextA) return;
-    subTagA.textContent = langShort(currentSpeakerLang());
-    subTextA.classList.add('is-placeholder');
-    subTextA.textContent = '마이크를 누르거나 아래에 글로 써서 말을 걸어 보세요.';
+    if (state.mode === 'chat') {
+      subTagA.textContent = '나';
+      subTextA.classList.add('is-placeholder');
+      subTextA.textContent = '마이크를 누르거나 아래에 글로 써서 노바에게 말을 걸어 보세요.';
+    } else {
+      subTagA.textContent = langShort(currentSpeakerLang());
+      subTextA.classList.add('is-placeholder');
+      subTextA.textContent = '마이크를 누르거나 아래에 글로 써서 말을 걸어 보세요.';
+    }
     if (subRowB) subRowB.hidden = true;
     if (subTextB) subTextB.textContent = '';
+  }
+  function updateChatSubtitle(userText, botText) {
+    if (subTagA) subTagA.textContent = '나';
+    if (subTextA) {
+      subTextA.classList.remove('is-placeholder');
+      subTextA.textContent = userText || '';
+    }
+    if (subRowB && subTextB && subTagB) {
+      if (botText) {
+        subTagB.textContent = 'NOVA';
+        subTextB.textContent = botText;
+        subRowB.hidden = false;
+      } else {
+        subTextB.textContent = '';
+        subRowB.hidden = true;
+      }
+    }
+  }
+  function restoreSubtitleForMode() {
+    if (state.mode === 'chat') {
+      var lastUser = '', lastBot = '';
+      for (var i = 0; i < state.chatLog.length; i++) {
+        var c = state.chatLog[i];
+        if (c.role === 'user') { lastUser = c.text; lastBot = ''; }
+        else if (c.role === 'bot') { lastBot = c.text; }
+      }
+      if (lastUser || lastBot) { updateChatSubtitle(lastUser, lastBot); return; }
+    } else {
+      for (var j = state.log.length - 1; j >= 0; j--) {
+        var e = state.log[j];
+        if (e.kind === 'exchange' || e.kind === 'greet') { updateSubtitle(e.srcLang, e.srcText, e.dstLang, e.dstText); return; }
+      }
+    }
+    resetSubtitlePlaceholder();
   }
 
   /* ─────────────────────────── 대화 기록 ─────────────────────────── */
   function trimLog() { if (state.log.length > MAX_LOG) state.log = state.log.slice(state.log.length - MAX_LOG); }
+  function trimChatLog() { if (state.chatLog.length > MAX_LOG) state.chatLog = state.chatLog.slice(state.chatLog.length - MAX_LOG); }
 
   function buildCareCard() {
     var card = el('div', 'care-card');
@@ -637,14 +670,43 @@
       return wrap;
     }
 
-    var replyTag = langShort(e.dstLang) + ' · ' + (e.ok ? '통역' : '안내') + (e.source === 'ai' ? ' · AI' : (e.source === 'demo' ? ' · 체험' : ''));
+    var replyTag = langShort(e.dstLang) + ' · ' + (e.ok ? '통역' : '안내') + (e.source === 'ai' ? ' · AI' : '');
     var bReply = el('div', 'bubble ' + (e.ok ? 'reply' : 'same'));
     bReply.appendChild(el('span', 'bubble-tag', replyTag));
     bReply.appendChild(el('span', 'bubble-text', e.dstText || ''));
     if (e.backText) bReply.appendChild(el('span', 'bubble-back', '↩ ' + langShort(e.srcLang) + ' · ' + e.backText));
     wrap.appendChild(bReply);
 
-    if (e.source === 'ai' || e.source === 'demo') {
+    if (e.source === 'ai') {
+      var meta = el('div', 'turn-meta');
+      var rb = el('button', 'report-btn', '🚩 신고');
+      rb.type = 'button';
+      rb.setAttribute('aria-label', '이 답변 신고');
+      rb.setAttribute('data-report-id', e.id);
+      meta.appendChild(rb);
+      wrap.appendChild(meta);
+    }
+    return wrap;
+  }
+
+  function buildChatNode(e) {
+    var wrap = el('div', 'turn');
+    if (e.role === 'user') {
+      var bu = el('div', 'bubble src');
+      bu.appendChild(el('span', 'bubble-tag', '🗣️ 나'));
+      bu.appendChild(el('span', 'bubble-text', e.text));
+      wrap.appendChild(bu);
+      return wrap;
+    }
+    if (state.reported[e.id]) {
+      wrap.appendChild(el('div', 'bubble-hidden', '🚩 신고해서 숨긴 답변이에요.'));
+      return wrap;
+    }
+    var bb = el('div', 'bubble ' + (e.ok === false ? 'same' : 'reply'));
+    bb.appendChild(el('span', 'bubble-tag', e.ok === false ? 'NOVA · 안내' : 'NOVA · AI'));
+    bb.appendChild(el('span', 'bubble-text', e.text || ''));
+    wrap.appendChild(bb);
+    if (e.ok !== false) {
       var meta = el('div', 'turn-meta');
       var rb = el('button', 'report-btn', '🚩 신고');
       rb.type = 'button';
@@ -659,6 +721,15 @@
   function renderLog() {
     if (!callLog) return;
     clearNode(callLog);
+    if (state.mode === 'chat') {
+      if (!state.chatLog.length) {
+        callLog.appendChild(el('p', 'log-empty', '아직 나눈 대화가 없어요. 마이크를 누르거나 빠른 칩을 눌러 노바와 이야기해 보세요.'));
+        return;
+      }
+      for (var c = 0; c < state.chatLog.length; c++) callLog.appendChild(buildChatNode(state.chatLog[c]));
+      callLog.scrollTop = callLog.scrollHeight;
+      return;
+    }
     if (!state.log.length) {
       callLog.appendChild(el('p', 'log-empty', '아직 주고받은 말이 없어요. 마이크를 누르거나 빠른 표현을 눌러 시작해 보세요.'));
       return;
@@ -977,11 +1048,11 @@
     }
   }
 
-  /* ─────────────────────────── AI 연결 (Gemini · Groq) ─────────────────────────── */
+  /* ─────────────────────────── AI 연결 (NOVA AI · Gemini · Groq) ─────────────────────────── */
   function activeProvider() {
     if (settings.provider === 'gemini' && settings.geminiKey) return 'gemini';
     if (settings.provider === 'groq' && settings.groqKey) return 'groq';
-    return 'offline';
+    return 'nova';
   }
   function securePage() {
     return location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
@@ -991,9 +1062,8 @@
   function updateProviderBadge() {
     if (!providerBadge) return;
     var p = activeProvider();
-    providerBadge.textContent = p === 'gemini' ? 'Gemini 연결됨' : (p === 'groq' ? 'Groq 연결됨' : '체험 모드');
-    if (p === 'offline') providerBadge.classList.remove('is-live');
-    else providerBadge.classList.add('is-live');
+    providerBadge.textContent = p === 'gemini' ? '내 키 · Gemini' : (p === 'groq' ? '내 키 · Groq' : '실시간 연결');
+    providerBadge.classList.add('is-live');
   }
   function updateKeyMasks() {
     if (geminiMask) geminiMask.textContent = settings.geminiKey ? ('저장된 키: ' + maskKey(settings.geminiKey)) : '저장된 키 없음';
@@ -1148,14 +1218,53 @@
     return { partner: partner, mine: mine };
   }
 
+  /* NOVA AI 서버(nova-max-api) 번역 — API 키는 브라우저 코드에 없다. */
+  function callNovaTranslate(text, speakerLang, otherLang) {
+    return fetchWithTimeout(CALL_TRANSLATE_API, {
+      method: 'POST', mode: 'cors', credentials: 'omit', cache: 'no-store',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: text, from: speakerLang, to: otherLang })
+    }, 25000).then(function (res) {
+      if (res.status === 429) throw new Error('nova-429');
+      if (!res.ok) throw new Error('nova-http-' + res.status);
+      return res.json();
+    }).then(function (data) {
+      if (!data || data.ok !== true || typeof data.translation !== 'string') throw new Error('nova-empty');
+      var out = cleanAiLine(data.translation);
+      if (!out) throw new Error('nova-empty');
+      return { text: out, provider: data.provider || 'nova', model: data.model || '' };
+    });
+  }
+
+  /* NOVA AI 서버(nova-max-api) /web-demo — 노바와의 실제 대화 */
+  function chatWithNova(text) {
+    var history = state.chatHistory.slice(-8);
+    return fetchWithTimeout(WEB_DEMO_API, {
+      method: 'POST', mode: 'cors', credentials: 'omit', cache: 'no-store',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: text, history: history })
+    }, 25000).then(function (res) {
+      if (res.status === 429) throw new Error('nova-429');
+      if (!res.ok) throw new Error('nova-http-' + res.status);
+      return res.json();
+    }).then(function (data) {
+      if (!data || data.ok !== true || typeof data.reply !== 'string' || !data.reply.trim()) throw new Error('nova-empty');
+      return { text: data.reply.trim(), mood: data.mood || '', model: data.model || '' };
+    });
+  }
+
   function aiTranslate(text, speakerLang, otherLang) {
     if (!securePage()) return Promise.reject(new Error('insecure-page'));
     var prov = activeProvider();
+    if (prov === 'nova') {
+      return callNovaTranslate(text, speakerLang, otherLang).then(function (res) {
+        return { ok: true, dst: res.text, back: '', source: 'ai' };
+      });
+    }
     var prompt = buildInterpreterPrompt(speakerLang, otherLang);
     var p;
     if (prov === 'gemini') p = callGemini(prompt, buildGeminiContents(text, speakerLang));
-    else if (prov === 'groq') p = callGroq(prompt, buildGroqMessages(prompt, text, speakerLang));
-    else return Promise.reject(new Error('no-provider'));
+    else p = callGroq(prompt, buildGroqMessages(prompt, text, speakerLang));
     return p.then(function (res) {
       if (res && res.blocked) return { ok: false, dst: pickText(TEXTS.safe_ai, speakerLang), back: '', source: 'ai' };
       var parsed = parseInterpreterOutput(res.text);
@@ -1209,7 +1318,8 @@
     if (isCrisis(text)) { addCareTurn(side, speakerLang, text); return; }
     if (isUnsafe(text)) { addBlockedTurn(side, speakerLang, text); return; }
 
-    var entry = { id: newId(), kind: 'exchange', side: side, srcLang: speakerLang, dstLang: otherLang, srcText: text, dstText: '', backText: '', ok: true, source: 'demo', ts: Date.now() };
+    var seq = state.reqSeq;
+    var entry = { id: newId(), kind: 'exchange', side: side, srcLang: speakerLang, dstLang: otherLang, srcText: text, dstText: '', backText: '', ok: true, source: 'ai', ts: Date.now() };
     state.log.push(entry);
     trimLog();
     renderLog();
@@ -1217,16 +1327,8 @@
     setFace('thinking');
     state.busy = true;
 
-    var prov = activeProvider();
-    var task;
-    if (prov === 'offline') {
-      var demo = demoTranslate(text, speakerLang, otherLang);
-      task = Promise.resolve({ ok: demo.ok, dst: demo.dst, back: demo.back || '', source: 'demo' });
-    } else {
-      task = aiTranslate(text, speakerLang, otherLang).then(function (r) { r.source = 'ai'; return r; });
-    }
-
-    task.then(function (res) {
+    aiTranslate(text, speakerLang, otherLang).then(function (r) { r.source = 'ai'; return r; }).then(function (res) {
+      if (seq !== state.reqSeq) return;
       state.busy = false;
       var out = String(res && res.dst != null ? res.dst : '').trim();
       var ok = !!(res && res.ok !== false);
@@ -1234,14 +1336,11 @@
       if (!out) { out = pickText(TEXTS.safe_out, speakerLang); ok = false; }
       entry.dstText = out;
       entry.backText = (res && res.back) ? String(res.back) : '';
-      entry.source = res.source || 'demo';
+      entry.source = res.source || 'ai';
       entry.ok = ok;
       if (!ok) entry.dstLang = speakerLang;
       renderLog();
       updateSubtitle(entry.srcLang, entry.srcText, entry.dstLang, entry.dstText);
-      if (entry.source === 'demo' && !ok) {
-        showToast('체험 모드: 자주 쓰는 표현만 통역해요. ⚙ 설정에서 Gemini나 Groq 키를 넣으면 모두 통역돼요.', 3400);
-      }
       if (ok && entry.source === 'ai') {
         state.aiTurns.push({ speakerLang: speakerLang, otherLang: otherLang, src: text, partner: entry.dstText, mine: entry.backText });
         if (state.aiTurns.length > 8) state.aiTurns = state.aiTurns.slice(-8);
@@ -1249,6 +1348,7 @@
       if (ok) setSide(side === 'me' ? 'partner' : 'me');
       speakReply(entry.dstText, entry.dstLang);
     }).catch(function (err) {
+      if (seq !== state.reqSeq) return;
       state.busy = false;
       entry.dstText = aiErrorText(err, speakerLang);
       entry.backText = '';
@@ -1259,6 +1359,80 @@
       updateSubtitle(entry.srcLang, entry.srcText, entry.dstLang, entry.dstText);
       setFace('idle');
     });
+  }
+
+  /* AI 대화 탭: 노바와 직접 대화 (POST /web-demo) */
+  function handleChatText(raw) {
+    if (!state.callActive) { showToast('통화가 끝났어요. 통화 종료 창에서 "다시 걸기"를 눌러 주세요.'); return; }
+    var text = String(raw == null ? '' : raw).replace(/[\u0000-\u0008\u000B-\u001F\u007F]/g, '').replace(/\s+/g, ' ').trim();
+    if (!text) return;
+    if (text.length > MAX_TEXT) text = text.slice(0, MAX_TEXT);
+    if (state.busy) { showToast('노바가 생각 중이에요. 잠시만요.'); return; }
+
+    stopSpeaking(true);
+    if (state.listening) abortRecognitionForAudio();
+
+    var seq = state.reqSeq;
+    if (isCrisis(text)) {
+      var careLine = pickText(TEXTS.care_say, 'ko-KR');
+      state.chatLog.push({ id: newId(), role: 'user', text: text, ts: Date.now() });
+      state.chatLog.push({ id: newId(), role: 'bot', text: careLine, ok: true, source: 'rule', ts: Date.now() });
+      trimChatLog();
+      renderLog();
+      updateChatSubtitle(text, careLine);
+      speakReply(careLine, 'ko-KR');
+      return;
+    }
+    if (isUnsafe(text)) {
+      var blockLine = pickText(TEXTS.block, 'ko-KR');
+      state.chatLog.push({ id: newId(), role: 'user', text: text, ts: Date.now() });
+      state.chatLog.push({ id: newId(), role: 'bot', text: blockLine, ok: false, source: 'rule', ts: Date.now() });
+      trimChatLog();
+      renderLog();
+      updateChatSubtitle(text, blockLine);
+      speakReply(blockLine, 'ko-KR');
+      return;
+    }
+
+    state.chatLog.push({ id: newId(), role: 'user', text: text, ts: Date.now() });
+    trimChatLog();
+    renderLog();
+    updateChatSubtitle(text, '');
+    setFace('thinking');
+    state.busy = true;
+
+    chatWithNova(text).then(function (res) {
+      if (seq !== state.reqSeq) return;
+      state.busy = false;
+      var out = res && res.text ? String(res.text).trim() : '';
+      var ok = !!out;
+      if (ok && isUnsafe(out)) { out = pickText(TEXTS.safe_out, 'ko-KR'); ok = false; }
+      if (!out) out = pickText(TEXTS.chat_err, 'ko-KR');
+      state.chatLog.push({ id: newId(), role: 'bot', text: out, ok: ok, source: ok ? 'ai' : 'error', ts: Date.now() });
+      trimChatLog();
+      if (ok) {
+        state.chatHistory.push({ role: 'user', content: text });
+        state.chatHistory.push({ role: 'assistant', content: out });
+        if (state.chatHistory.length > 16) state.chatHistory = state.chatHistory.slice(-16);
+      }
+      renderLog();
+      updateChatSubtitle(text, out);
+      speakReply(out, 'ko-KR');
+    }).catch(function (err) {
+      if (seq !== state.reqSeq) return;
+      state.busy = false;
+      var msg = pickText(TEXTS.chat_err, 'ko-KR');
+      state.chatLog.push({ id: newId(), role: 'bot', text: msg, ok: false, source: 'error', ts: Date.now() });
+      trimChatLog();
+      renderLog();
+      updateChatSubtitle(text, msg);
+      setFace('idle');
+    });
+  }
+
+  function routeUserText(raw) {
+    if (state.mode === 'chat') handleChatText(raw);
+    else handleUserText(raw);
   }
 
   function setSide(side) {
@@ -1287,6 +1461,7 @@
   function countTurns() {
     var n = 0;
     for (var i = 0; i < state.log.length; i++) if (state.log[i].kind === 'exchange') n++;
+    for (var c = 0; c < state.chatLog.length; c++) if (state.chatLog[c].role === 'user') n++;
     return n;
   }
   function openEndModal(durationText) {
@@ -1310,11 +1485,14 @@
     closeModal(endModal);
     abortRecognitionForAudio();
     stopSpeaking(true);
+    state.reqSeq += 1;
     state.callActive = true;
     state.busy = false;
     state.side = 'me';
     state.log = [];
     state.aiTurns = [];
+    state.chatLog = [];
+    state.chatHistory = [];
     document.body.classList.remove('call-ended');
     renderLog();
     updateTurnUI();
@@ -1338,8 +1516,8 @@
     if (state.listening) { try { state.recognition.stop(); } catch (e) {} return; }
 
     stopSpeaking(true);
-    var speakerLang = currentSpeakerLang();
-    var otherLang = currentOtherLang();
+    var speakerLang = state.mode === 'chat' ? 'ko-KR' : currentSpeakerLang();
+    var otherLang = state.mode === 'chat' ? 'ko-KR' : currentOtherLang();
     var rec;
     try { rec = new SR(); } catch (e) { showToast('음성 인식을 시작하지 못했어요. 글로 입력해 주세요.'); return; }
     rec.lang = speakerLang;
@@ -1361,7 +1539,10 @@
       }
       if (fin) state.micFinal += fin;
       var show = (state.micFinal + interim).trim();
-      if (show) updateSubtitle(speakerLang, show.slice(0, MAX_TEXT), otherLang, '');
+      if (show) {
+        if (state.mode === 'chat') updateChatSubtitle(show.slice(0, MAX_TEXT), '');
+        else updateSubtitle(speakerLang, show.slice(0, MAX_TEXT), otherLang, '');
+      }
     };
     rec.onerror = function (ev) {
       var code = ev && ev.error ? ev.error : 'unknown';
@@ -1383,7 +1564,7 @@
       state.micFinal = '';
       if (was && said) {
         if (textInput) textInput.value = '';
-        handleUserText(said);
+        routeUserText(said);
       }
     };
     try {
@@ -1410,7 +1591,7 @@
 
   /* ─────────────────────────── 설정 ─────────────────────────── */
   function openSettings() {
-    if (providerSelect) providerSelect.value = activeProvider() === 'offline' ? (settings.provider === 'gemini' || settings.provider === 'groq' ? settings.provider : 'offline') : settings.provider;
+    if (providerSelect) providerSelect.value = settings.provider;
     if (geminiModel) geminiModel.value = settings.geminiModel;
     if (groqModel) groqModel.value = settings.groqModel;
     if (geminiKey) geminiKey.value = '';
@@ -1420,8 +1601,8 @@
     openModal(settingsModal);
   }
   function saveSettings() {
-    var prov = providerSelect ? providerSelect.value : 'offline';
-    if (prov !== 'gemini' && prov !== 'groq') prov = 'offline';
+    var prov = providerSelect ? providerSelect.value : 'nova';
+    if (prov !== 'gemini' && prov !== 'groq') prov = 'nova';
     var gKeyIn = geminiKey ? geminiKey.value.trim() : '';
     var rKeyIn = groqKey ? groqKey.value.trim() : '';
     var gKey = gKeyIn ? sanitizeKey(gKeyIn) : (settings.geminiKey || '');
@@ -1433,8 +1614,8 @@
     settings.geminiModel = sanitizeModel(geminiModel ? geminiModel.value : '', 'gemini-2.5-flash');
     settings.groqModel = sanitizeModel(groqModel ? groqModel.value : '', 'llama-3.3-70b-versatile');
     var note = '';
-    if (prov === 'gemini' && !settings.geminiKey) { prov = 'offline'; note = ' Gemini 키가 없어서 체험 모드로 저장했어요.'; }
-    if (prov === 'groq' && !settings.groqKey) { prov = 'offline'; note = ' Groq 키가 없어서 체험 모드로 저장했어요.'; }
+    if (prov === 'gemini' && !settings.geminiKey) { prov = 'nova'; note = ' Gemini 키가 없어서 NOVA AI 실시간 연결로 저장했어요.'; }
+    if (prov === 'groq' && !settings.groqKey) { prov = 'nova'; note = ' Groq 키가 없어서 NOVA AI 실시간 연결로 저장했어요.'; }
     settings.provider = prov;
     saveSettingsStore();
     if (geminiKey) geminiKey.value = '';
@@ -1443,17 +1624,17 @@
     updateProviderBadge();
     closeModal(settingsModal);
     var p = activeProvider();
-    var base = p === 'gemini' ? '설정을 저장했어요. Gemini AI 통역이 켜졌어요.' : (p === 'groq' ? '설정을 저장했어요. Groq AI 통역이 켜졌어요.' : '설정을 저장했어요. 체험 모드로 동작해요.');
+    var base = p === 'gemini' ? '설정을 저장했어요. Gemini AI 통역이 켜졌어요.' : (p === 'groq' ? '설정을 저장했어요. Groq AI 통역이 켜졌어요.' : '설정을 저장했어요. NOVA AI 실시간 연결로 동작해요.');
     showToast(base + note, 3200);
   }
   function clearKey(which) {
     if (which === 'gemini') {
       settings.geminiKey = '';
-      if (settings.provider === 'gemini') settings.provider = 'offline';
+      if (settings.provider === 'gemini') settings.provider = 'nova';
       if (geminiKey) geminiKey.value = '';
     } else {
       settings.groqKey = '';
-      if (settings.provider === 'groq') settings.provider = 'offline';
+      if (settings.provider === 'groq') settings.provider = 'nova';
       if (groqKey) groqKey.value = '';
     }
     saveSettingsStore();
@@ -1912,15 +2093,15 @@
   /* ─────────────────────────── 초기화 · 적용 ─────────────────────────── */
   function loadStateFromStore() {
     var d = defaultSettings();
-    settings.provider = (settings.provider === 'gemini' || settings.provider === 'groq') ? settings.provider : 'offline';
+    settings.provider = (settings.provider === 'gemini' || settings.provider === 'groq') ? settings.provider : 'nova';
     var gk = sanitizeKey(settings.geminiKey); settings.geminiKey = gk || '';
     var rk = sanitizeKey(settings.groqKey); settings.groqKey = rk || '';
     settings.geminiModel = sanitizeModel(settings.geminiModel, d.geminiModel);
     settings.groqModel = sanitizeModel(settings.groqModel, d.groqModel);
     settings.voiceOn = settings.voiceOn !== false;
     settings.subtitleOn = settings.subtitleOn !== false;
-    if (settings.provider === 'gemini' && !settings.geminiKey) settings.provider = 'offline';
-    if (settings.provider === 'groq' && !settings.groqKey) settings.provider = 'offline';
+    if (settings.provider === 'gemini' && !settings.geminiKey) settings.provider = 'nova';
+    if (settings.provider === 'groq' && !settings.groqKey) settings.provider = 'nova';
     state.voiceOn = settings.voiceOn;
     state.subtitleOn = settings.subtitleOn;
 
@@ -2006,6 +2187,36 @@
     } catch (e) {}
   }
 
+  /* ─────────────────────────── 모드 탭 (AI 대화 · 실시간 통역) ─────────────────────────── */
+  function syncModeUI() {
+    var isChat = state.mode !== 'translate';
+    if (tabChat) {
+      tabChat.classList.toggle('is-active', isChat);
+      tabChat.setAttribute('aria-selected', isChat ? 'true' : 'false');
+    }
+    if (tabTranslate) {
+      tabTranslate.classList.toggle('is-active', !isChat);
+      tabTranslate.setAttribute('aria-selected', isChat ? 'false' : 'true');
+    }
+    if (langBar) langBar.hidden = isChat;
+    if (document.body) document.body.setAttribute('data-mode', isChat ? 'chat' : 'translate');
+  }
+  function setMode(next) {
+    next = next === 'translate' ? 'translate' : 'chat';
+    if (state.mode === next) return;
+    state.mode = next;
+    state.reqSeq += 1;
+    abortRecognitionForAudio();
+    stopSpeaking(true);
+    state.busy = false;
+    if (state.face !== 'idle') setFace('idle');
+    syncModeUI();
+    restoreSubtitleForMode();
+    updateTurnUI();
+    renderLog();
+    updateStatus();
+  }
+
   /* ─────────────────────────── 이벤트 ─────────────────────────── */
   function onStageActivate() {
     if (!state.callActive) { openEndModal(state.lastDuration); return; }
@@ -2013,6 +2224,8 @@
   }
 
   function bindEvents() {
+    if (tabChat) tabChat.addEventListener('click', function () { setMode('chat'); });
+    if (tabTranslate) tabTranslate.addEventListener('click', function () { setMode('translate'); });
     if (settingsBtn) settingsBtn.addEventListener('click', openSettings);
     if (linkBtn) linkBtn.addEventListener('click', openLink);
     if (settingsCancel) settingsCancel.addEventListener('click', function () { closeModal(settingsModal); });
@@ -2061,10 +2274,12 @@
 
     if (quickChips) quickChips.addEventListener('click', function (ev) {
       var t = ev.target;
-      while (t && t !== quickChips && !(t.getAttribute && t.getAttribute('data-phrase'))) t = t.parentNode;
+      while (t && t !== quickChips && !(t.getAttribute && (t.getAttribute('data-phrase') || t.getAttribute('data-chat-chip')))) t = t.parentNode;
       if (t && t !== quickChips && t.getAttribute) {
+        var chatVal = t.getAttribute('data-chat-chip');
+        if (chatVal) { routeUserText(chatVal); return; }
         var p = PHRASE_BY_ID[t.getAttribute('data-phrase')];
-        if (p) handleUserText(p[langKey(currentSpeakerLang())] || p.en);
+        if (p) routeUserText(p[langKey(currentSpeakerLang())] || p.en);
       }
     });
 
@@ -2078,7 +2293,7 @@
       ev.preventDefault();
       var v = textInput ? textInput.value : '';
       if (textInput) textInput.value = '';
-      handleUserText(v);
+      routeUserText(v);
     });
 
     if (greetPlayBtn) greetPlayBtn.addEventListener('click', function () {
@@ -2098,6 +2313,8 @@
     populateSelects();
     loadStateFromStore();
     var parsed = applyCallParams();
+    if (parsed.fromLink) state.mode = 'translate';
+    syncModeUI();
     syncLangUI();
     syncToggleUI();
     updateProviderBadge();
@@ -2133,8 +2350,6 @@
       looksLikeKeyValue: looksLikeKeyValue,
       parseCallParams: parseCallParams,
       buildCallLink: buildCallLink,
-      matchPhrase: matchPhrase,
-      demoTranslate: demoTranslate,
       parseInterpreterOutput: parseInterpreterOutput,
       buildInterpreterPrompt: buildInterpreterPrompt,
       qrEncode: qrEncode,
@@ -2151,8 +2366,10 @@
       },
       getState: function () {
         return {
+          mode: state.mode,
           myLang: state.myLang, partnerLang: state.partnerLang, side: state.side, face: state.face,
           callActive: state.callActive, busy: state.busy, provider: activeProvider(), logCount: state.log.length,
+          chatCount: state.chatLog.length,
           voiceOn: state.voiceOn, subtitleOn: state.subtitleOn, muted: state.muted,
           fromName: state.fromName, greet: state.greet, fromLink: state.fromLink,
           currentLink: state.currentLink, reported: Object.keys(state.reported).length
