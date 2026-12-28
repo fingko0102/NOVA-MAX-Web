@@ -113,7 +113,8 @@
     alarmTimer: null,
     alarmActive: false,
     timerAlertTimer: null,
-    toastTimer: null
+    toastTimer: null,
+    ttsUnavailableNotified: false
   };
 
   /* ─────────────────────────── 얼굴 ─────────────────────────── */
@@ -341,6 +342,7 @@
   var TTS_CANCEL_DELAY_MS = 60;
   var TTS_STT_SILENCE_MS = 120;
   var TTS_CHUNK_GAP_MS = 70;
+  var TTS_START_TIMEOUT_MS = 1500;
 
   var EMOJI_RE = (function () {
     try {
@@ -351,6 +353,13 @@
   })();
 
   function canSpeak() { return ('speechSynthesis' in window) && (typeof SpeechSynthesisUtterance !== 'undefined'); }
+
+  /* 안드로이드 TV 브라우저 등 TTS 엔진이 없거나 반응하지 않는 기기에서 한 번만 안내 */
+  function notifyTtsUnavailable() {
+    if (state.ttsUnavailableNotified) return;
+    state.ttsUnavailableNotified = true;
+    showToast('이 기기 브라우저는 말하기(TTS) 엔진이 없어 글자로 답해요.', 4200);
+  }
 
   function cleanTextForSpeech(text) {
     var s = String(text == null ? '' : text);
@@ -464,6 +473,10 @@
   function speakWhenVoicesReady(cb) {
     var voices = loadTtsVoices();
     if (voices.length || !canSpeak()) { cb(); return; }
+    /* TV 브라우저처럼 getVoices()가 아예 없거나 계속 비어 있는 경우에도 오래 기다리지 않고 기본 목소리로 시도한다 */
+    try {
+      if (typeof window.speechSynthesis.getVoices !== 'function') { cb(); return; }
+    } catch (e) { cb(); return; }
     var done = false;
     var finish = function () {
       if (done) return;
@@ -547,14 +560,21 @@
     u.rate = TTS_RATE;
     u.pitch = TTS_PITCH;
     u.volume = TTS_VOLUME;
-    if (voice) { try { u.voice = voice; } catch (e) {} }
+    /* Android TV 등 getVoices()가 비어 한국어 voice를 못 찾아도 바로 포기하지 않고
+       u.lang='ko-KR' · u.voice=null(기본 목소리)로 synth.speak(u)를 1회 시도한다 */
+    try { u.voice = voice || null; } catch (e2) {}
+
     var settled = false;
+    var started = false;
+    var startTimer = null;
+
     function next() {
       if (settled) return;
       settled = true;
+      if (startTimer) { clearTimeout(startTimer); startTimer = null; }
       if (state.speakChunkTimer) { clearTimeout(state.speakChunkTimer); state.speakChunkTimer = null; }
       if (state.speakToken !== token) return;
-      if (index + 1 < chunks.length) {
+      if (index + 1 < chunks.length && started) {
         state.speakTimer = setTimeout(function () {
           state.speakTimer = null;
           if (state.speakToken !== token) return;
@@ -564,11 +584,31 @@
         finishSpeech(token);
       }
     }
+    function failStart() {
+      if (settled || started) return;
+      settled = true;
+      if (startTimer) { clearTimeout(startTimer); startTimer = null; }
+      if (state.speakChunkTimer) { clearTimeout(state.speakChunkTimer); state.speakChunkTimer = null; }
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+      if (state.speakToken !== token) return;
+      notifyTtsUnavailable();
+      finishSpeech(token);
+    }
+
+    u.onstart = function () {
+      started = true;
+      if (startTimer) { clearTimeout(startTimer); startTimer = null; }
+    };
     u.onend = next;
-    u.onerror = next;
+    u.onerror = function () { if (!started) failStart(); else next(); };
+    /* onstart가 1.5초 안에 오지 않으면 TTS 엔진이 없는 기기로 보고 안전하게 onDone() 호출 */
+    if (index === 0) startTimer = setTimeout(failStart, TTS_START_TIMEOUT_MS);
     /* onend가 오지 않는 기기 대비 워치독: 예상 길이의 1.8배 + 2.5초 */
     state.speakChunkTimer = setTimeout(next, Math.max(2500, chunk.length * 190 + 1500));
-    try { synth.speak(u); } catch (e) { next(); }
+    try {
+      if (synth.paused && synth.resume) synth.resume();
+      synth.speak(u);
+    } catch (e) { failStart(); }
   }
   function speakText(text, onDone) {
     if (!canSpeak()) { if (onDone) { try { onDone(); } catch (e) {} } return; }
@@ -611,7 +651,8 @@
       speakText(spoken, finish);
       if (!done) state.speakFallback = setTimeout(finish, Math.min(60000, 4500 + spoken.length * 115));
     } else if (settings.tts && !canSpeak()) {
-      /* TTS를 지원하지 않는 브라우저: 조용히 넘어감 */
+      /* 이 브라우저에는 TTS 엔진 자체가 없다: 글자로 답하고 한 번만 안내 */
+      notifyTtsUnavailable();
     } else {
       setFace('speaking');
       setTimeout(function () { if (state.face === 'speaking') setFace('idle'); }, 800);
