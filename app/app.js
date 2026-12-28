@@ -1,11 +1,13 @@
 /* NOVA MAX 웹앱 — app.js
    - 모든 텍스트는 textContent / DOM 노드로만 렌더링합니다 (innerHTML 사용 안 함).
    - API 키·대화는 이 기기 브라우저(localStorage)에만 저장하고, console에는 아무것도 출력하지 않습니다.
-   - 외부 통신은 https://generativelanguage.googleapis.com, https://api.groq.com 두 곳만 허용합니다. */
+   - 외부 통신은 https://nova-max-api.fingko.workers.dev(NOVA MAX AI 기본 서버), https://generativelanguage.googleapis.com, https://api.groq.com 세 곳만 허용합니다. */
 (function () {
   'use strict';
 
   var APP_VERSION = '1.0.0';
+  var NOVA_API_BASE = 'https://nova-max-api.fingko.workers.dev';
+  var NOVA_DEMO_API = NOVA_API_BASE + '/web-demo';
   var GEMINI_HOST = 'generativelanguage.googleapis.com';
   var GROQ_HOST = 'api.groq.com';
 
@@ -61,13 +63,13 @@
 
   /* ─────────────────────────── 상태 ─────────────────────────── */
   function defaultSettings() {
-    return { provider: 'offline', geminiKey: '', geminiModel: 'gemini-2.5-flash', groqKey: '', groqModel: 'llama-3.3-70b-versatile', tts: true };
+    return { provider: 'nova', geminiKey: '', geminiModel: 'gemini-2.5-flash', groqKey: '', groqModel: 'llama-3.3-70b-versatile', tts: true };
   }
   var settings = loadStore(STORE.settings, null);
   if (!settings || typeof settings !== 'object') settings = defaultSettings();
   (function normalizeSettings() {
     var d = defaultSettings();
-    settings.provider = (settings.provider === 'gemini' || settings.provider === 'groq') ? settings.provider : 'offline';
+    settings.provider = (settings.provider === 'nova' || settings.provider === 'offline' || settings.provider === 'gemini' || settings.provider === 'groq') ? settings.provider : 'nova';
     settings.geminiKey = typeof settings.geminiKey === 'string' ? settings.geminiKey : '';
     settings.groqKey = typeof settings.groqKey === 'string' ? settings.groqKey : '';
     settings.geminiModel = typeof settings.geminiModel === 'string' && settings.geminiModel ? settings.geminiModel : d.geminiModel;
@@ -310,7 +312,7 @@
   function defaultWelcome() {
     return {
       id: newId(), role: 'assistant', kind: 'welcome', ts: Date.now(),
-      text: '안녕! 나는 노바야. 검은 화면 위 파란 두 눈으로 너와 이야기할게.\n\n• 키 없이도 시간·날짜·계산·타이머·메모·초성 인사(ㅎㅇ·ㄱㅅ·ㅇㅋ)를 바로 답해.\n• ⚙ 설정에서 Gemini나 Groq 키를 넣으면 어떤 질문이든 대화할 수 있어.\n• 위쪽 눈을 탭하면 눈만 크게 보는 전체 화면으로 바뀌어.'
+      text: '안녕! 나는 노바야. 검은 화면 위 파란 두 눈으로 너와 이야기할게.\n\n• 키 없이도 시간·날짜·계산·타이머·메모·초성 인사(ㅎㅇ·ㄱㅅ·ㅇㅋ)를 바로 답해.\n• 기본으로 연결된 NOVA MAX AI와 키 없이 바로 대화할 수 있어. ⚙ 설정에서 Gemini·Groq 키를 직접 넣을 수도 있어.\n• 위쪽 눈을 탭하면 눈만 크게 보는 전체 화면으로 바뀌어.'
     };
   }
 
@@ -703,49 +705,9 @@
     return { text: pro + '\n\n' + con + '\n\n' + verdict, views: { pro: pro, con: con, verdict: verdict }, source: 'offline' };
   }
 
-  function offlineBrain(raw) {
-    var text = String(raw || '').trim();
-    var lower = text.toLowerCase();
+  /* 오프라인 즉시 처리 명령 — 시간·날짜, 메모, 타이머, 계산. 해당 없으면 null. */
+  function offlineCommand(text) {
     var now = new Date();
-
-    /* 초성 인사 */
-    var onlyConsonant = text.replace(/[\s!?.,~"'`]+/g, '');
-    var consonantMap = {
-      'ㅎㅇ': '안녕! 나는 노바야. 오늘은 뭐 하고 놀까?',
-      'ㅎㅇㅇ': '안녕안녕! 오늘도 반가워.',
-      'ㅎㅇㅎㅇ': '안녕! 여러 번 불러도 고마워 😊',
-      'ㄱㅅ': '천만에! 언제든 불러 줘.',
-      'ㄱㅅㅇ': '정말 고마워!',
-      'ㅇㅋ': '오케이! 👍',
-      'ㅇㅋㅇㅋ': '오케이 오케이!',
-      'ㅂㅂ': '잘 가! 또 불러 줘.',
-      'ㅃㅂ': '잘 가! 또 봐.',
-      'ㅅㄱ': '수고했어요!',
-      'ㅇㅇ': '응, 알겠어.',
-      'ㄴㄴ': '괜찮아, 신경 쓰지 마.',
-      'ㅈㅅ': '괜찮아요!',
-      'ㅊㅋ': '축하해요! 🎉',
-      'ㅎㅎ': 'ㅎㅎ 나도 기뻐.',
-      'ㅋㅋ': 'ㅋㅋㅋ',
-      'ㄳ': '고마워!'
-    };
-    if (consonantMap[onlyConsonant]) return { text: consonantMap[onlyConsonant], source: 'offline' };
-
-    /* 인사말 */
-    if (/^(안녕|하이|헬로|hello|hi|hey|반가워|좋은\s*(아침|점심|저녁))/.test(lower)) {
-      return { text: '안녕! 나는 노바야. 오늘은 무엇을 해 볼까?', source: 'offline' };
-    }
-
-    /* 누구/기능 */
-    if (/누구(야|니|세요|임)|정체가|이름이\s*뭐|뭐야\s*너|너\s*누구/.test(lower)) {
-      return { text: '나는 NOVA MAX AI 웹앱의 파트너 ‘노바’야. 책상 위의 작은 로봇을 웹으로 옮겨 온 웹앱이지. 지금은 기기 안의 오프라인 두뇌로 답하고 있어. ⚙ 설정에서 Gemini나 Groq 키를 넣으면 더 똑똑한 AI와 이야기할 수 있어!', source: 'offline' };
-    }
-    if (/뭐\s*할\s*수|할\s*수\s*있|기능|도움말|명령어|사용법|도와줘$/.test(lower)) {
-      return {
-        text: '내가 지금 할 수 있는 것들이야.\n• 시간·날짜 — "지금 몇 시야?", "오늘 무슨 요일?"\n• 간단한 계산 — "12*8", "25의 20%는?"\n• 타이머 — "3분 타이머", "10초 후에 알려줘"\n• 메모 — "메모: 우유 사기" (🧰 도구 탭에서 보기)\n• 초성 인사 — ㅎㅇ, ㄱㅅ, ㅇㅋ, ㅂㅂ\n• 3관점 분석 — "3관점으로 ~ 알려 줘"\n⚙ 설정에서 Gemini나 Groq 키를 넣으면 어떤 질문이든 대화할 수 있어!',
-        source: 'offline'
-      };
-    }
 
     /* 날짜·시간 */
     var askTime = /(몇\s*시(?!\s*간)|지금\s*(시간|시각)|현재\s*(시간|시각)|시각\s*(알려|좀)|시간\s*(좀\s*)?알려)/.test(text);
@@ -802,6 +764,56 @@
       if (val !== null) return { text: em[0].replace(/\s+/g, '') + ' = ' + fmtNum(val) + ' 이야.', source: 'offline' };
     }
 
+    return null;
+  }
+
+  function offlineBrain(raw) {
+    var text = String(raw || '').trim();
+    var lower = text.toLowerCase();
+
+    /* 초성 인사 */
+    var onlyConsonant = text.replace(/[\s!?.,~"'`]+/g, '');
+    var consonantMap = {
+      'ㅎㅇ': '안녕! 나는 노바야. 오늘은 뭐 하고 놀까?',
+      'ㅎㅇㅇ': '안녕안녕! 오늘도 반가워.',
+      'ㅎㅇㅎㅇ': '안녕! 여러 번 불러도 고마워 😊',
+      'ㄱㅅ': '천만에! 언제든 불러 줘.',
+      'ㄱㅅㅇ': '정말 고마워!',
+      'ㅇㅋ': '오케이! 👍',
+      'ㅇㅋㅇㅋ': '오케이 오케이!',
+      'ㅂㅂ': '잘 가! 또 불러 줘.',
+      'ㅃㅂ': '잘 가! 또 봐.',
+      'ㅅㄱ': '수고했어요!',
+      'ㅇㅇ': '응, 알겠어.',
+      'ㄴㄴ': '괜찮아, 신경 쓰지 마.',
+      'ㅈㅅ': '괜찮아요!',
+      'ㅊㅋ': '축하해요! 🎉',
+      'ㅎㅎ': 'ㅎㅎ 나도 기뻐.',
+      'ㅋㅋ': 'ㅋㅋㅋ',
+      'ㄳ': '고마워!'
+    };
+    if (consonantMap[onlyConsonant]) return { text: consonantMap[onlyConsonant], source: 'offline' };
+
+    /* 인사말 */
+    if (/^(안녕|하이|헬로|hello|hi|hey|반가워|좋은\s*(아침|점심|저녁))/.test(lower)) {
+      return { text: '안녕! 나는 노바야. 오늘은 무엇을 해 볼까?', source: 'offline' };
+    }
+
+    /* 누구/기능 */
+    if (/누구(야|니|세요|임)|정체가|이름이\s*뭐|뭐야\s*너|너\s*누구/.test(lower)) {
+      return { text: '나는 NOVA MAX AI 웹앱의 파트너 ‘노바’야. 책상 위의 작은 로봇을 웹으로 옮겨 온 웹앱이지. 지금은 기기 안의 오프라인 두뇌로 답하고 있어. ⚙ 설정에서 NOVA MAX AI(기본 · 키 없음)로 바꾸면 바로 대화할 수 있어!', source: 'offline' };
+    }
+    if (/뭐\s*할\s*수|할\s*수\s*있|기능|도움말|명령어|사용법|도와줘$/.test(lower)) {
+      return {
+        text: '내가 지금 할 수 있는 것들이야.\n• 시간·날짜 — "지금 몇 시야?", "오늘 무슨 요일?"\n• 간단한 계산 — "12*8", "25의 20%는?"\n• 타이머 — "3분 타이머", "10초 후에 알려줘"\n• 메모 — "메모: 우유 사기" (🧰 도구 탭에서 보기)\n• 초성 인사 — ㅎㅇ, ㄱㅅ, ㅇㅋ, ㅂㅂ\n• 3관점 분석 — "3관점으로 ~ 알려 줘"\n⚙ 설정에서 기본 NOVA MAX AI(키 없음)로 대화하거나, Gemini·Groq 키를 직접 넣을 수도 있어!',
+        source: 'offline'
+      };
+    }
+
+    /* 날짜·시간 · 메모 · 타이머 · 계산 (오프라인 즉시 처리) */
+    var cmd = offlineCommand(text);
+    if (cmd) return cmd;
+
     /* 3관점 오프라인 */
     if (isParadox(text)) return offlineParadox(text);
 
@@ -810,12 +822,12 @@
     if (/(미안|사과|sorry)/i.test(lower)) return { text: '괜찮아! 신경 쓰지 마.', source: 'offline' };
 
     return {
-      text: '지금은 인터넷 AI에 연결되어 있지 않아서 기기 안의 오프라인 두뇌로 답하고 있어. 이런 건 바로 답해 줄 수 있어: 시간·날짜, 간단한 계산(12*8), 타이머(3분 타이머), 메모(메모: 우유 사기), 초성 인사(ㅎㅇ·ㄱㅅ·ㅇㅋ), 3관점 분석(3관점으로 …). ⚙ 설정에서 Gemini나 Groq 키를 넣으면 어떤 질문이든 대화할 수 있어!',
+      text: '지금은 인터넷 AI에 연결되어 있지 않아서 기기 안의 오프라인 두뇌로 답하고 있어. 이런 건 바로 답해 줄 수 있어: 시간·날짜, 간단한 계산(12*8), 타이머(3분 타이머), 메모(메모: 우유 사기), 초성 인사(ㅎㅇ·ㄱㅅ·ㅇㅋ), 3관점 분석(3관점으로 …). ⚙ 설정에서 기본 NOVA MAX AI(키 없음)로 대화하거나 Gemini·Groq 키를 직접 넣을 수도 있어!',
       source: 'offline'
     };
   }
 
-  /* ─────────────────────────── AI 연결 (Gemini · Groq) ─────────────────────────── */
+  /* ─────────────────────────── AI 연결 (NOVA MAX AI · Gemini · Groq) ─────────────────────────── */
   function sanitizeKey(k) {
     var s = String(k == null ? '' : k).trim();
     if (!s) return '';
@@ -829,6 +841,7 @@
     return s;
   }
   function activeProvider() {
+    if (settings.provider === 'nova') return 'nova';
     if (settings.provider === 'gemini' && settings.geminiKey) return 'gemini';
     if (settings.provider === 'groq' && settings.groqKey) return 'groq';
     return 'offline';
@@ -869,6 +882,84 @@
     }
     if (out.length && out[0].role === 'model') out.shift();
     return out;
+  }
+
+  /* NOVA MAX AI(/web-demo)에 보낼 최근 대화 기록 — 현재 보내는 메시지는 빼고 최대 8개 */
+  function buildNovaHistory(currentText) {
+    var src = [];
+    for (var i = 0; i < chat.length; i++) {
+      var m = chat[i];
+      if (!m || typeof m.text !== 'string' || !m.text) continue;
+      if (m.role === 'assistant' && (m.kind === 'care' || m.kind === 'welcome')) continue;
+      if (isReported(m.id)) continue;
+      if (i === chat.length - 1 && m.role === 'user' && m.text === currentText) continue;
+      src.push(m);
+    }
+    src = src.slice(-8);
+    var out = [];
+    for (var j = 0; j < src.length; j++) {
+      out.push({ role: src[j].role === 'user' ? 'user' : 'assistant', content: src[j].text });
+    }
+    return out;
+  }
+
+  function fetchWithTimeout(url, opts, ms) {
+    return new Promise(function (resolve, reject) {
+      var ctrl = null, timer = null, done = false;
+      try {
+        if (typeof AbortController !== 'undefined') { ctrl = new AbortController(); opts.signal = ctrl.signal; }
+      } catch (e) {}
+      timer = setTimeout(function () {
+        if (done) return;
+        done = true;
+        if (ctrl) { try { ctrl.abort(); } catch (e) {} }
+        reject(new Error('timeout'));
+      }, ms || 25000);
+      fetch(url, opts).then(function (res) {
+        if (done) return;
+        done = true; clearTimeout(timer); resolve(res);
+      }, function (err) {
+        if (done) return;
+        done = true; clearTimeout(timer); reject(err);
+      });
+    });
+  }
+
+  /* NOVA MAX AI 서버(nova-max-api) /web-demo — API 키는 브라우저 코드에 없다. */
+  function callNova(text, history) {
+    return fetchWithTimeout(NOVA_DEMO_API, {
+      method: 'POST', mode: 'cors', credentials: 'omit', cache: 'no-store',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: text, history: history || [] })
+    }, 25000).then(function (res) {
+      if (res.status === 429) throw new Error('nova-429');
+      if (!res.ok) throw new Error('nova-http-' + res.status);
+      return res.json();
+    }).then(function (data) {
+      if (!data || data.ok !== true || typeof data.reply !== 'string' || !data.reply.trim()) throw new Error('nova-empty');
+      return { text: data.reply.trim(), mood: data.mood || '', model: data.model || '' };
+    });
+  }
+
+  /* 응답 mood → 기존 얼굴 표정(idle·listening·thinking·speaking)에만 안전하게 매핑 */
+  var MOOD_FACE = {
+    curious: 'thinking', think: 'thinking', thinking: 'thinking',
+    happy: 'speaking', smile: 'speaking', excited: 'speaking', cheerful: 'speaking',
+    sleepy: 'idle', sleep: 'idle', calm: 'idle', neutral: 'idle', sad: 'idle'
+  };
+  function applyMoodFace(mood) {
+    var key = String(mood == null ? '' : mood).trim().toLowerCase();
+    if (!key) return;
+    if (!Object.prototype.hasOwnProperty.call(MOOD_FACE, key)) return;
+    var next = MOOD_FACE[key];
+    if (next && FACE_LABEL[next]) setFace(next);
+  }
+
+  function novaFallbackNote(err) {
+    var code = String(err && err.message || '');
+    if (code === 'nova-429') return '⚠️ 지금 NOVA MAX AI가 잠시 바빠서 기기 안 두뇌가 대신 답했어.';
+    if (code === 'timeout') return '⚠️ NOVA MAX AI 응답이 늦어서 기기 안 두뇌가 대신 답했어.';
+    return '⚠️ NOVA MAX AI에 연결하지 못해서 기기 안 두뇌가 대신 답했어.';
   }
 
   function callGemini(paradox) {
@@ -951,7 +1042,6 @@
     if (prov === 'groq') return callGroq(paradox);
     return Promise.reject(new Error('no-provider'));
   }
-
   function parseParadox(text) {
     var t = String(text || '').replace(/\r/g, '');
     var lines = t.split(/\n+/);
@@ -995,12 +1085,13 @@
   function normalizeAiResult(res, paradox) {
     var text = String(res && res.text != null ? res.text : '').trim();
     if (!text) throw new Error('empty');
-    if (res.blocked) return { text: text, source: 'ai', blocked: true };
+    var mood = (res && typeof res.mood === 'string') ? res.mood : '';
+    if (res.blocked) return { text: text, source: 'ai', blocked: true, mood: mood };
     if (paradox) {
       var v = parseParadox(text);
-      if (v) return { text: v.pro + '\n\n' + v.con + '\n\n' + v.verdict, views: v, source: 'ai' };
+      if (v) return { text: v.pro + '\n\n' + v.con + '\n\n' + v.verdict, views: v, source: 'ai', mood: mood };
     }
-    return { text: text, source: 'ai' };
+    return { text: text, source: 'ai', mood: mood };
   }
 
   /* ─────────────────────────── 대화 흐름 ─────────────────────────── */
@@ -1016,7 +1107,7 @@
       text = SAFE_OUTPUT_REPLY;
       views = null;
     }
-    if (out.fallback) text = '⚠️ AI에 연결하지 못해서 기기 안 두뇌가 대신 답했어.\n\n' + text;
+    if (out.fallback) text = (out.fallbackNote || '⚠️ AI에 연결하지 못해서 기기 안 두뇌가 대신 답했어.') + '\n\n' + text;
     var msg = { id: newId(), role: 'assistant', text: text, ts: Date.now() };
     if (views) msg.views = views;
     chat.push(msg);
@@ -1024,6 +1115,7 @@
     renderMessage(msg);
     scrollChatBottom();
     setSendBusy(false);
+    if (out.mood) applyMoodFace(out.mood);
     var speech = views ? ('찬성. ' + views.pro + ' 반대. ' + views.con + ' 종합 판단. ' + views.verdict) : text;
     afterReplySay(speech);
   }
@@ -1035,7 +1127,32 @@
     var paradox = isParadox(text);
     var prov = activeProvider();
 
-    if (prov !== 'offline' && securePage()) {
+    if (prov === 'nova' && securePage()) {
+      /* 오프라인 즉시 처리 명령(시간·계산·타이머·메모·3관점)은 먼저 로컬에서 답한다 */
+      var quick = offlineCommand(text);
+      if (!quick && paradox) quick = offlineParadox(text);
+      if (quick) {
+        setTimeout(function () {
+          removeTyping(typing);
+          finishReply(quick);
+        }, 220);
+        return;
+      }
+      callNova(text, buildNovaHistory(text)).then(function (res) {
+        return normalizeAiResult(res, paradox);
+      }).catch(function (err) {
+        var o;
+        try { o = offlineBrain(text); }
+        catch (e) { o = null; }
+        if (!o) o = { text: '앗, 답을 만들다가 문제가 생겼어. 다시 한 번 물어봐 줄래?', source: 'offline' };
+        o.fallback = true;
+        o.fallbackNote = novaFallbackNote(err);
+        return o;
+      }).then(function (out) {
+        removeTyping(typing);
+        finishReply(out);
+      });
+    } else if (prov !== 'offline' && securePage()) {
       aiReply(paradox).then(function (res) {
         return normalizeAiResult(res, paradox);
       }).catch(function () {
@@ -1398,7 +1515,7 @@
     var badge = $('providerBadge');
     if (!badge) return;
     var p = activeProvider();
-    badge.textContent = p === 'gemini' ? 'Gemini 연결됨' : p === 'groq' ? 'Groq 연결됨' : '오프라인 두뇌';
+    badge.textContent = p === 'nova' ? 'NOVA MAX AI 연결됨' : p === 'gemini' ? 'Gemini 연결됨' : p === 'groq' ? 'Groq 연결됨' : '오프라인 두뇌';
   }
   function updateTtsBtn() {
     var btn = $('ttsToggle');
@@ -1408,9 +1525,13 @@
     btn.setAttribute('aria-label', settings.tts ? '읽어 주기 끄기' : '읽어 주기 켜기');
   }
   function updateKeyMasks() {
-    var gm = $('geminiMask'), rm = $('groqMask');
+    var gm = $('geminiMask'), rm = $('groqMask'), pm = $('providerMask');
     if (gm) gm.textContent = settings.geminiKey ? ('저장된 키: ' + maskKey(settings.geminiKey)) : '저장된 키 없음';
     if (rm) rm.textContent = settings.groqKey ? ('저장된 키: ' + maskKey(settings.groqKey)) : '저장된 키 없음';
+    if (pm) {
+      var p = activeProvider();
+      pm.textContent = p === 'nova' ? 'NOVA MAX AI (키 없이 바로)' : p === 'gemini' ? 'Google Gemini 사용 중' : p === 'groq' ? 'Groq 사용 중' : '오프라인 두뇌만 사용 중';
+    }
   }
   function openSettings() {
     if (!settingsModal) return;
@@ -1425,7 +1546,7 @@
   function closeSettings() { if (settingsModal) settingsModal.hidden = true; }
   function saveSettings() {
     var prov = $('providerSelect').value;
-    if (prov !== 'gemini' && prov !== 'groq') prov = 'offline';
+    if (prov !== 'nova' && prov !== 'offline' && prov !== 'gemini' && prov !== 'groq') prov = 'nova';
     var gKey = sanitizeKey($('geminiKey').value);
     var rKey = sanitizeKey($('groqKey').value);
     if (gKey === null) { showToast('Gemini 키 형식이 올바르지 않아요. (영문·숫자·- _ . 만)'); return; }
@@ -1444,7 +1565,7 @@
     updateProviderUi();
     updateKeyMasks();
     closeSettings();
-    if (prov !== 'offline' && settings.provider === 'offline') showToast('키가 비어 있어서 오프라인 두뇌로 동작할게요.');
+    if ((prov === 'gemini' || prov === 'groq') && settings.provider === 'offline') showToast('키가 비어 있어서 오프라인 두뇌로 동작할게요.');
     else showToast('설정을 저장했어요.');
   }
   function clearKey(which) {

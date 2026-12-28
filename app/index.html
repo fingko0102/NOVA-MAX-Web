@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://generativelanguage.googleapis.com https://api.groq.com; manifest-src 'self'; worker-src 'self'; media-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://nova-max-api.fingko.workers.dev https://generativelanguage.googleapis.com https://api.groq.com; manifest-src 'self'; worker-src 'self'; media-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#05070e">
@@ -29,7 +29,7 @@
     </div>
     <h2 id="consentTitle">NOVA MAX 웹앱을 반갑게 환영해요!</h2>
     <ul class="consent-list">
-      <li>대화·메모·설정과 API 키는 <b>이 기기 브라우저에만</b> 저장돼요. 서버로 보내지 않아요.</li>
+      <li>대화·메모·설정과 API 키는 <b>이 기기 브라우저에만</b> 저장돼요. AI 대화를 보내면 그 메시지는 고른 AI 서버로만 <b>https</b>로 전송돼요.</li>
       <li>AI 답변은 틀릴 수 있어요. 중요한 결정은 믿을 수 있는 어른과 함께 확인해요.</li>
       <li>불편하거나 위험한 답변은 <b>🚩 신고</b> 버튼으로 바로 숨길 수 있어요.</li>
       <li>위험하거나 안전하지 않은 요청에는 답하지 않아요.</li>
@@ -205,11 +205,13 @@
     <div class="field">
       <label for="providerSelect">AI 연결</label>
       <select id="providerSelect">
-        <option value="offline">오프라인 두뇌만 (기본)</option>
+        <option value="nova">NOVA MAX AI (기본 · 키 없음)</option>
+        <option value="offline">오프라인 두뇌만</option>
         <option value="gemini">Google Gemini</option>
         <option value="groq">Groq</option>
       </select>
-      <p class="tool-note">키를 넣지 않아도 시간·계산·타이머·메모·초성 인사·3관점 분석은 바로 돼요.</p>
+      <p class="key-mask" id="providerMask">NOVA MAX AI (키 없이 바로)</p>
+      <p class="tool-note">NOVA MAX AI를 고르면 API 키 없이 바로 대화할 수 있어요. 직접 넣은 Gemini·Groq 키는 이 브라우저에만 저장돼요.</p>
     </div>
 
     <div class="key-block">
@@ -232,7 +234,7 @@
       <button class="mini-btn" id="clearGroqKey" type="button">Groq 키 삭제</button>
     </div>
 
-    <p class="tool-note">키는 이 브라우저(localStorage)에만 저장되고, 고른 AI 제공자에게 <b>https</b>로만 전송돼요. 이 앱의 서버나 개발자에게는 전송되지 않아요.</p>
+    <p class="tool-note">직접 넣은 Gemini·Groq 키는 이 브라우저(localStorage)에만 저장되고, 고른 AI 제공자에게 <b>https</b>로만 전송돼요. NOVA MAX AI를 고르면 API 키 없이 NOVA MAX AI 서버로 대화가 <b>https</b> 전송돼요.</p>
 
     <div class="modal-actions">
       <button class="modal-btn danger" id="settingsResetData" type="button">전체 데이터 초기화</button>
@@ -244,6 +246,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="./app.js?v=3" defer></script>
+<script src="./app.js?v=4" defer></script>
 </body>
 </html>

@@ -1,11 +1,12 @@
 /* NOVA MAX 웹앱 — 서비스 워커 (app/ 전용 범위)
    - app/ 안의 정적 셸(index.html · app.css · app.js · 아이콘)만 캐시합니다.
-   - AI API(generativelanguage.googleapis.com, api.groq.com) 등 외부 출처 요청은
-     절대 가로채지 않고 그대로 통과시킵니다 (대화 내용은 캐시에 남지 않습니다).
+   - AI API(nova-max-api.fingko.workers.dev, generativelanguage.googleapis.com, api.groq.com)는
+     외부 출처라 fetch 핸들러에서 절대 가로채지 않고 그대로 통과시킵니다.
+     (/web-demo 대화 요청은 POST + no-store라 캐시에 남지 않고 항상 네트워크로 갑니다.)
    - 새 버전 배포 시 install에서 skipWaiting(), activate에서 이전 캐시 삭제 + clients.claim(). */
 'use strict';
 
-var VERSION = 'nova-max-app-shell-v3';
+var VERSION = 'nova-max-app-shell-v4';
 var SHELL_CACHE = VERSION;
 var SHELL_ASSETS = [
   './',
@@ -51,13 +52,15 @@ self.addEventListener('activate', function (event) {
 
 self.addEventListener('fetch', function (event) {
   var req = event.request;
+  /* GET이 아니면(POST /web-demo 등) 가로채지 않고 그대로 네트워크로 */
   if (req.method !== 'GET') return;
 
   var url;
   try { url = new URL(req.url); } catch (e) { return; }
 
-  /* 외부 출처(AI API 등)는 가로채지 않음 */
+  /* 외부 출처(AI API — nova-max-api.fingko.workers.dev 포함)는 가로채지 않음 */
   if (url.origin !== self.location.origin) return;
+  if (url.hostname === 'nova-max-api.fingko.workers.dev') return;
   if (!/^https?:$/.test(url.protocol)) return;
   if (req.headers && req.headers.has('range')) return;
 
