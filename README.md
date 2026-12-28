@@ -9,8 +9,8 @@
 검은 화면 위 파란 두 눈으로 대화하고, 감정을 표현하고, 주변을 살피는 개인용 데스크톱 로봇.<br />
 인터넷이 끊겨도 기기 안의 AI가 이어받는 하이브리드 구조로, 혼자서 만들고 함께 자라나는 프로젝트입니다.
 
-<a href="https://github.com/fingko0102/NOVA-MAX-Web/releases/download/v1.4.27/NOVA-1.4.27-A53.apk">
-  <img src="https://img.shields.io/badge/APK_다운로드-v1.4.27-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="NOVA MAX AI v1.4.27 APK 다운로드" />
+<a href="https://github.com/fingko0102/NOVA-MAX-Web/releases/download/v1.4.30/NOVA-1.4.30-TV-UNIVERSAL.apk">
+  <img src="https://img.shields.io/badge/APK_다운로드-v1.4.30-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="NOVA MAX AI v1.4.30 APK 다운로드" />
 </a>
 <a href="https://fingko0102.github.io/NOVA-MAX-Web/">
   <img src="https://img.shields.io/badge/LIVE_DEMO-데모_바로_보기-398BFF?style=for-the-badge&logo=githubpages&logoColor=white" alt="라이브 데모 바로 보기" />
@@ -18,9 +18,9 @@
 <img src="https://img.shields.io/badge/Android-10%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android 10+" />
 <img src="https://img.shields.io/badge/Kotlin-2.0-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white" alt="Kotlin 2.0" />
 <img src="https://img.shields.io/badge/ESP32-WROOM--32-E7352C?style=for-the-badge&logo=espressif&logoColor=white" alt="ESP32-WROOM-32" />
-<img src="https://img.shields.io/badge/v1.4.27-NOVA_MAX_AI-398BFF?style=for-the-badge" alt="NOVA MAX AI v1.4.27" />
+<img src="https://img.shields.io/badge/v1.4.30-NOVA_MAX_AI-398BFF?style=for-the-badge" alt="NOVA MAX AI v1.4.30" />
 
-[APK 다운로드 v1.4.27](https://github.com/fingko0102/NOVA-MAX-Web/releases/download/v1.4.27/NOVA-1.4.27-A53.apk) ·
+[APK 다운로드 v1.4.30](https://github.com/fingko0102/NOVA-MAX-Web/releases/download/v1.4.30/NOVA-1.4.30-TV-UNIVERSAL.apk) ·
 [라이브 데모](https://fingko0102.github.io/NOVA-MAX-Web/) ·
 [미리보기](#-미리보기) ·
 [주요 기능](#-주요-기능) ·
@@ -40,7 +40,10 @@
 - 🆓 **모든 기능 무료** (v1.1.1~): 인앱 결제·구독·인앱 상품이 없고, 기능을 잠그거나 횟수로 막지 않습니다. 무료 AI 제공자의 하루 호출 한도(모델별 80회)는 기기 안에서만 세어 다른 무료 모델로 넘어가는 데 씁니다.
 - ☁️ **Cloudflare Workers AI** (v1.1.3): 결제 없이 매일 무료 뉴런으로 답하는 AI 경로를 추가했습니다. 코딩·추론은 Cloudflare → OpenRouter → Gemini Thinking 순서로 라우팅하고, 답마다 `☁️ Cloudflare GPT-OSS` 배지로 보여 줍니다.
 - 🎙️ **호출어 정밀화** (v1.1.3): **‘헤이 노바’에만** 반응합니다. ‘노바’ 단독·‘높았다·대로 봐·해봐’ 같은 일상 단어에는 깨어나지 않고, 부분 결과 안정화 시간도 400ms로 늘렸습니다.
-- 📲 **Android APK 직접 설치**: [NOVA-1.4.27-A53.apk](https://github.com/fingko0102/NOVA-MAX-Web/releases/download/v1.4.27/NOVA-1.4.27-A53.apk) (30,698,978 B / 약 29.3 MB, `SHA-256 2d6fd694dcc5183fac3cd9a5060e3943477ca7f83ce6c7901ac3bb4250bf6659`, Android 10+). 받아서 열고 ‘출처를 알 수 없는 앱 허용’을 누른 뒤 설치하면 됩니다. 로그인·결제는 없습니다. Google Play는 신고 접수 후 정책 정지 상태로 이의제기·검토 중이며, 정식 복구 전까지 이 공식 홈페이지에서 최신 안전판 APK를 직접 받습니다.
+- 📲 **Android APK 직접 설치**: [NOVA-1.4.30-TV-UNIVERSAL.apk](https://github.com/fingko0102/NOVA-MAX-Web/releases/download/v1.4.30/NOVA-1.4.30-TV-UNIVERSAL.apk) (42,632,331 B / 약 40.7 MB, `SHA-256 8ef66904ebd4094f620b483d1f5bdfaab6b73c2218ec628755f2aa569ab33d97`, Android 10+ · **64비트 휴대폰(arm64-v8a) + 32비트 Android TV(armeabi-v7a) 범용 APK 1개**). 받아서 열고 ‘출처를 알 수 없는 앱 허용’을 누른 뒤 설치하면 됩니다. 로그인·결제는 없습니다. Google Play는 신고 접수 후 정책 정지 상태로 이의제기·검토 중이며, 정식 복구 전까지 이 공식 홈페이지에서 최신 안전판 APK를 직접 받습니다.
+- 📺 **v1.4.30 CHiQ Android TV(32비트) 호환 · 온라인 음성 자동 폴백 · 말 끊김 개선**: `abiFilters`에 `armeabi-v7a`를 더한 **범용 APK**(`lib/arm64-v8a/` + `lib/armeabi-v7a/`)로 32비트 Android TV(CHiQ 등 MediaTek ARMv7)의 “앱이 사용 중인 TV와 호환되지 않습니다” 설치 오류를 고쳤습니다. 터치스크린·leanback을 필수 아님으로 두고 `LEANBACK_LAUNCHER` 인텐트 필터와 320×180 TV 배너를 추가해 터치스크린 없는 TV에서도 설치되고 TV 홈 화면에 아이콘이 보입니다. 기기 TTS가 없거나 초기화·언어 설정·발화가 실패하면 설정의 AI 음성 스위치 없이도 `GeminiTts` 온라인 음성으로 자동 폴백하며, 둘 다 실패하면 확인 방법을 한국어 안내로 보여 줍니다. 재생 버퍼를 0.5초 이상으로 잡고 다음 문장 1개를 미리 요청(prefetch)·짧은 조각 합치기(최대 120자)로 저사양 TV의 말 끊김을 줄였습니다.
+- 🛡️ **v1.4.29 AI 콘텐츠 신고 요약 복사·개발자 전달 · 개인정보처리방침 1.9**: 신고 창에 선택형 보조 버튼 `[신고 요약 복사]`·`[개발자에게 전달 (GitHub Issues)]`를 더했습니다. 요약에는 사유·콘텐츠 종류·제공자·시각·앱 버전만 담기고 대화 원문·개인정보는 담지 않으며, 기본 `[신고하고 숨기기]` 흐름은 그대로입니다. 개인정보처리방침 **1.9**(시행일 2026-12-28)에 `7. AI 생성 콘텐츠와 안전` 장을 신설해 입력·출력 안전 필터, Google Gemini `safetySettings(BLOCK_LOW_AND_ABOVE)`, 필터 없는 무료 외부 이미지 API(Pollinations 등) 미사용, 신고 기록의 기기 내 저장·자동 미전송을 적었습니다.
+- 🛑 **v1.4.28 로봇 정지·장애물 버그 수정 · 로봇 화면 한글화**: `blocked`·`obstacle`·`obstacle-lock`·`watchdog` 신호를 받으면 `holdJob`을 즉시 취소하고 `activeDirection`을 지워 장애물을 피한 뒤 제멋대로 다시 출발하던 문제를 고쳤습니다. 정지 버튼·화면 이탈·연결 해제 때 `STOP`을 즉시 1회 + 70ms 뒤 안전 재전송 1회 보내고(그 사이 새 이동이 시작되면 두 번째 정지는 생략), 로봇 화면·통신 로그를 전진·후진·장애물 정지·준비됨 같은 한글 요약으로 바꿨습니다(JSON 값·통신 형식은 불변).
 - 🤖 **v1.4.27 기기 선택 스크롤 · NOVA 우선 정렬 · BLE→SPP 자동 폴백**: `ESP32 기기 선택`과 `BLE 찾기` 창의 목록을 `heightIn(max = 380.dp)` + `verticalScroll`로 스크롤할 수 있게 하고 하단 `새로고침`·`다시 검색`·`닫기` 버튼은 고정했습니다. `NOVA` → `ESP32`/`MAX` → 나머지 순으로 정렬해 `NOVA-MAX-ESP32`가 항상 맨 위에 오고, 기기를 눌렀을 때 BLE 연결이 실패하거나 6초 안에 붙지 않으면 같은 주소로 Classic SPP 연결을 1회 자동으로 다시 시도합니다(상태 문구 `BLE 연결 실패 → Classic SPP로 재시도 중…`).
 - 🔁 **v1.4.26 로봇 BLE 등록 기기 연결 · 방향 원탭 조종**: BLE 찾기 시트에 이미 폰에 페어링된 **등록된 기기(페어링됨)** 구역을 추가해 탭하면 바로 BLE로 연결하고(중복 MAC 병합·NOVA 이름 상단 강조), 페어링 기기 선택 시트는 BLE를 먼저 시도하며 `Classic SPP로 연결` 링크도 그대로 유지합니다. 방향 버튼은 한 번 탭하면 계속 이동하고 같은 방향 재탭·정지 버튼으로 멈추며 400ms 워치독·연결 끊김/화면 이탈 시 자동으로 정지합니다. Gemini 비전 답변 잘림을 `maxOutputTokens 4096`·`thinkingBudget 0`으로 고쳤습니다.
 - ✨ **v1.4.25 입력 4,000자 · 오탐 차단 · 제목 자동 생성**: 입력 길이 4,000자, DroidPod ‘제거’ 오탐 차단, SAFETY 연쇄 차단 격리, 웹 검색 정확도·‘더 자세히’ 후속 요약, 메모리 삭제 아이콘·인라인 편집, 대화방 제목 자동 갱신, `<linklist>` 링크 카드 변환을 넣었습니다.
@@ -51,7 +54,7 @@
 - 🔐 **소스 코드는 비공개**: 이 저장소에는 홈페이지와 배포용 APK(Releases 에셋)만 올라가고, 앱 소스·키는 비공개 저장소에서 관리합니다.
 - 📄 **약관·방침**: [개인정보처리방침](https://fingko0102.github.io/NOVA-MAX-Web/privacy.html) · [이용약관](https://fingko0102.github.io/NOVA-MAX-Web/terms.html) · 삭제 요청은 [저장소 이슈](https://github.com/fingko0102/NOVA-MAX-Web/issues)
 
-- 🖥️ **웹 데모**: 실제 앱 화면을 웹으로 옮겼습니다. 표정·대화·브리핑 카드를 직접 만질 수 있고, 대화는 사이트의 데모 전용 주소(`POST /web-demo`)로 보내져 **실제 AI 모델**이 답합니다. 로봇 하드웨어 제어와 브리핑 내용은 웹 시뮬레이션·예시 데이터입니다.
+- 🖥️ **웹 데모**: 실제 앱 화면을 웹으로 옮겼습니다. 표정·대화·브리핑 카드를 직접 체험할 수 있고, 대화는 사이트의 데모 전용 주소(`POST /web-demo`)로 보내져 **실제 AI 모델**이 답합니다. 로봇 하드웨어 제어와 브리핑 내용은 웹 시뮬레이션·예시 데이터입니다.
 - 📱 **앱 본체**: 얼굴·AI·음성·로봇 제어를 담당하는 Android 앱(Kotlin · Jetpack Compose)은 이 저장소와 별도로 개발 중입니다.
 - 🌐 **주소**: <https://fingko0102.github.io/NOVA-MAX-Web/>
 
@@ -66,7 +69,7 @@
   </tr>
   <tr>
     <td align="center"><sub>모바일</sub></td>
-    <td align="center"><sub>웹 데모 — 표정·대화·브리핑 카드를 직접 만져 볼 수 있습니다</sub></td>
+    <td align="center"><sub>웹 데모 — 표정·대화·브리핑 카드를 직접 체험해 볼 수 있습니다</sub></td>
   </tr>
 </table>
 
@@ -165,7 +168,7 @@ Galaxy A53 ↔ **Bluetooth LE (BLE NUS)** ↔ ESP32로 이어져 실제로 움�
 
 ## 🗺 프로젝트 로드맵
 
-PHASE 01부터 하나씩 쌓아 왔습니다. 지금은 앱 **v1.4.27**(기기 선택 스크롤 · NOVA 우선 정렬 · BLE 실패 시 Classic SPP 자동 폴백 · v1.4.26 로봇 BLE 등록 기기 연결·방향 원탭 조종 · v1.4.25 입력 4,000자·오탐 차단·제목 자동 생성 · DroidPod 원격 기기 직접 연결)까지 나왔고, 실물 1호기는 **HC-SR04 초음파 센서 연결·15cm 자동 정지**까지 작동을 확인했습니다.
+PHASE 01부터 하나씩 쌓아 왔습니다. 지금은 앱 **v1.4.30**(CHiQ Android TV 32비트 호환 · 기기 TTS 미지원 시 온라인 음성 자동 폴백 · 말 끊김 개선 · AI 콘텐츠 신고 요약 복사·전달 · 개인정보처리방침 1.9 · 로봇 정지·장애물 버그 수정·로봇 화면 한글화 · v1.4.27 기기 선택 스크롤·BLE→SPP 자동 폴백 · v1.4.26 로봇 BLE 등록 기기 연결·방향 원탭 조종 · DroidPod 원격 기기 직접 연결)까지 나왔고, 실물 1호기는 **HC-SR04 초음파 센서 연결·15cm 자동 정지**까지 작동을 확인했습니다.
 
 | PHASE | 이름 | 내용 | 상태 |
 | :---: | --- | --- | :---: |
@@ -240,7 +243,7 @@ The 6.5" Galaxy A53 screen shows a pair of glowing blue eyes that blink, look ar
 
 The robot layer talks to an **ESP32-WROOM-32** (USB-C · CH340) over **Bluetooth LE (BLE NUS)** with automatic **Classic SPP fallback**: differential drive through a TB6612FNG, an **HC-SR04 ultrasonic sensor (connected and working — TRIG=D5, ECHO=D18 via 10kΩ×3 divider, auto-stop within 15cm, 200ms median+EMA filter in firmware v2.1.2/v2.1.3)**, and an SG90 servo for head motion — with the chassis 3D-printed on an Ender-3 V3 SE.
 
-> Google Play is temporarily suspended pending appeal; until it is restored, download the latest safe APK (v1.4.27) directly from this official site.
+> Google Play is temporarily suspended pending appeal; until it is restored, download the latest safe APK (v1.4.30 · universal 64-bit phone + 32-bit Android TV) directly from this official site.
 
 This repository is the **official website** (a single static page, no build step, deployed with GitHub Pages) including an interactive web demo of the app's face and chat UI.
 
