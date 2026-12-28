@@ -2,11 +2,11 @@
    - app/ 안의 정적 셸(index.html · app.css · app.js · 아이콘)만 캐시합니다.
    - AI API(nova-max-api.fingko.workers.dev, generativelanguage.googleapis.com, api.groq.com)는
      외부 출처라 fetch 핸들러에서 절대 가로채지 않고 그대로 통과시킵니다.
-     (/web-demo 대화 요청은 POST + no-store라 캐시에 남지 않고 항상 네트워크로 갑니다.)
+     (/web-demo 대화 요청 · /tts 음성 요청은 POST + no-store라 캐시에 남지 않고 항상 네트워크로 갑니다.)
    - 새 버전 배포 시 install에서 skipWaiting(), activate에서 이전 캐시 삭제 + clients.claim(). */
 'use strict';
 
-var VERSION = 'nova-max-app-shell-v5';
+var VERSION = 'nova-max-app-shell-v6';
 var SHELL_CACHE = VERSION;
 var SHELL_ASSETS = [
   './',
@@ -52,7 +52,7 @@ self.addEventListener('activate', function (event) {
 
 self.addEventListener('fetch', function (event) {
   var req = event.request;
-  /* GET이 아니면(POST /web-demo 등) 가로채지 않고 그대로 네트워크로 */
+  /* GET이 아니면(POST /web-demo·/tts 등) 가로채지 않고 그대로 네트워크로 */
   if (req.method !== 'GET') return;
 
   var url;

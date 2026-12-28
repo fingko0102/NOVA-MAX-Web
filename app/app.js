@@ -1,13 +1,14 @@
 /* NOVA MAX 웹앱 — app.js
    - 모든 텍스트는 textContent / DOM 노드로만 렌더링합니다 (innerHTML 사용 안 함).
    - API 키·대화는 이 기기 브라우저(localStorage)에만 저장하고, console에는 아무것도 출력하지 않습니다.
-   - 외부 통신은 https://nova-max-api.fingko.workers.dev(NOVA MAX AI 기본 서버), https://generativelanguage.googleapis.com, https://api.groq.com 세 곳만 허용합니다. */
+   - 외부 통신은 https://nova-max-api.fingko.workers.dev(NOVA MAX AI 기본 서버 · /web-demo · /tts), https://generativelanguage.googleapis.com, https://api.groq.com 세 곳만 허용합니다. */
 (function () {
   'use strict';
 
   var APP_VERSION = '1.0.0';
   var NOVA_API_BASE = 'https://nova-max-api.fingko.workers.dev';
   var NOVA_DEMO_API = NOVA_API_BASE + '/web-demo';
+  var NOVA_TTS_API = NOVA_API_BASE + '/tts';
   var GEMINI_HOST = 'generativelanguage.googleapis.com';
   var GROQ_HOST = 'api.groq.com';
 
@@ -105,6 +106,11 @@
     speakChunkTimer: null,
     speakChunks: [],
     speakDone: null,
+    speakText: '',
+    serverAudio: null,
+    serverChunks: [],
+    serverPrefetch: [],
+    serverObjectUrls: [],
     ttsVoices: [],
     voicesHooked: false,
     audioCtx: null,
@@ -343,6 +349,8 @@
   var TTS_STT_SILENCE_MS = 120;
   var TTS_CHUNK_GAP_MS = 70;
   var TTS_START_TIMEOUT_MS = 1500;
+  var TTS_SERVER_MAX_CHARS = 400;   /* 워커 POST /tts 최대 문자 수 */
+  var TTS_SERVER_TIMEOUT_MS = 20000; /* /tts 요청 타임아웃 */
 
   var EMOJI_RE = (function () {
     try {
@@ -529,11 +537,30 @@
     if (state.speakChunkTimer) { clearTimeout(state.speakChunkTimer); state.speakChunkTimer = null; }
     if (state.speakFallback) { clearTimeout(state.speakFallback); state.speakFallback = null; }
   }
+  /* 서버 /tts 오디오(Audio 요소·blob URL) 정리 */
+  function stopServerAudio() {
+    if (state.serverAudio) {
+      try { state.serverAudio.onended = null; state.serverAudio.onerror = null; } catch (e) {}
+      try { state.serverAudio.pause(); } catch (e) {}
+      try { state.serverAudio.src = ''; } catch (e) {}
+      state.serverAudio = null;
+    }
+    if (state.serverObjectUrls && state.serverObjectUrls.length) {
+      for (var i = 0; i < state.serverObjectUrls.length; i++) {
+        try { URL.revokeObjectURL(state.serverObjectUrls[i]); } catch (e) {}
+      }
+    }
+    state.serverObjectUrls = [];
+    state.serverChunks = [];
+    state.serverPrefetch = [];
+  }
   function stopSpeaking(silent) {
     state.speakToken++;
     clearSpeakTimers();
     state.speakChunks = [];
     state.speakDone = null;
+    state.speakText = '';
+    stopServerAudio();
     if (canSpeak()) {
       try {
         window.speechSynthesis.cancel();
@@ -591,6 +618,8 @@
       if (state.speakChunkTimer) { clearTimeout(state.speakChunkTimer); state.speakChunkTimer = null; }
       try { window.speechSynthesis.cancel(); } catch (e) {}
       if (state.speakToken !== token) return;
+      /* onstart가 1.5초 안에 안 오거나 시작 전 onerror → 서버 /tts 오디오로 자동 폴백 */
+      if (index === 0 && state.speakText && scheduleServerSpeech(token, state.speakText, 0)) return;
       notifyTtsUnavailable();
       finishSpeech(token);
     }
@@ -610,10 +639,145 @@
       synth.speak(u);
     } catch (e) { failStart(); }
   }
+  /* ── 서버 TTS 폴백 (/tts) ──
+     브라우저 speechSynthesis 가 없거나(Android TV 브라우저 등) 1.5초 안에 시작하지 못하면
+     NOVA MAX AI 서버 /tts 에서 받은 오디오(WAV/MP3)를 재생한다.
+     · 긴 답변은 400자 이하 묶음으로 나누고, 현재 묶음을 재생하는 동안 다음 묶음을 미리 받아 둔다.
+     · 서버까지 실패한 경우에만 기존 1회 안내 토스트를 띄운다. */
+  function serverSpeechChunks(text) {
+    var cleaned = cleanTextForSpeech(text);
+    if (!cleaned) return [];
+    var sentences = splitSpeechSentences(cleaned);
+    var out = [];
+    var cur = '';
+    for (var i = 0; i < sentences.length; i++) {
+      var parts = splitLongSpeechPart(sentences[i], TTS_SERVER_MAX_CHARS);
+      for (var j = 0; j < parts.length; j++) {
+        var piece = parts[j];
+        if (!piece) continue;
+        if (cur && cur.length + 1 + piece.length <= TTS_SERVER_MAX_CHARS) cur += ' ' + piece;
+        else { if (cur) out.push(cur); cur = piece; }
+      }
+    }
+    if (cur) out.push(cur);
+    return out;
+  }
+
+  function fetchServerTtsBlob(chunk) {
+    return new Promise(function (resolve, reject) {
+      var settled = false;
+      var controller = null;
+      try { if (typeof AbortController !== 'undefined') controller = new AbortController(); } catch (e) { controller = null; }
+      var timer = setTimeout(function () {
+        if (settled) return;
+        settled = true;
+        try { if (controller) controller.abort(); } catch (e) {}
+        reject(new Error('tts_timeout'));
+      }, TTS_SERVER_TIMEOUT_MS);
+      var opts = {
+        method: 'POST',
+        mode: 'cors',
+        credentials: 'omit',
+        cache: 'no-store',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: chunk })
+      };
+      if (controller) opts.signal = controller.signal;
+      var request;
+      try { request = fetch(NOVA_TTS_API, opts); } catch (e) { request = Promise.reject(e); }
+      request.then(function (res) {
+        if (!res || !res.ok) throw new Error('tts_http_' + (res ? res.status : 0));
+        return res.blob();
+      }).then(function (blob) {
+        if (settled) { reject(new Error('tts_cancelled')); return; }
+        if (!blob || !blob.size) throw new Error('tts_empty');
+        settled = true;
+        clearTimeout(timer);
+        resolve(blob);
+      }).catch(function (err) {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        reject(err);
+      });
+    });
+  }
+
+  /* speechSynthesis 실패/미지원 시 같은 token 으로 서버 오디오 재생을 시작한다. */
+  function scheduleServerSpeech(token, text, delay) {
+    if (state.speakToken !== token) return false;
+    var chunks = serverSpeechChunks(text);
+    if (!chunks.length) return false;
+
+    if (state.speakTimer) { clearTimeout(state.speakTimer); state.speakTimer = null; }
+    if (state.speakChunkTimer) { clearTimeout(state.speakChunkTimer); state.speakChunkTimer = null; }
+    state.speakChunks = [];
+    stopServerAudio();
+    state.serverChunks = chunks;
+    state.serverPrefetch = [];
+    state.serverObjectUrls = [];
+
+    var prefetch = function (i) {
+      if (i >= chunks.length || state.speakToken !== token) return;
+      if (state.serverPrefetch[i]) return;
+      var p = fetchServerTtsBlob(chunks[i]);
+      p.catch(function () {});
+      state.serverPrefetch[i] = p;
+    };
+
+    var failFirst = function () {
+      if (state.speakToken !== token) return;
+      notifyTtsUnavailable();
+      finishSpeech(token);
+    };
+
+    var playAt = function (i, blob) {
+      if (state.speakToken !== token) return;
+      if (!blob) { if (i === 0) failFirst(); else finishSpeech(token); return; }
+      var url = null;
+      try {
+        url = URL.createObjectURL(blob);
+        state.serverObjectUrls.push(url);
+        var audio = new Audio(url);
+        state.serverAudio = audio;
+        var next = function (failed) {
+          if (state.speakToken !== token) return;
+          try { URL.revokeObjectURL(url); } catch (e) {}
+          if (state.serverAudio === audio) state.serverAudio = null;
+          if (failed && i === 0) { failFirst(); return; }
+          if (failed || i + 1 >= chunks.length) { finishSpeech(token); return; }
+          prefetch(i + 1);
+          state.serverPrefetch[i + 1].then(
+            function (b) { playAt(i + 1, b); },
+            function () { playAt(i + 1, null); }
+          );
+        };
+        audio.onended = function () { next(false); };
+        audio.onerror = function () { next(true); };
+        prefetch(i + 1);
+        var played = audio.play();
+        if (played && played.catch) played.catch(function () { next(true); });
+      } catch (e) {
+        if (i === 0) failFirst(); else finishSpeech(token);
+      }
+    };
+
+    state.speakTimer = setTimeout(function () {
+      state.speakTimer = null;
+      if (state.speakToken !== token) return;
+      prefetch(1);
+      fetchServerTtsBlob(chunks[0]).then(
+        function (blob) { playAt(0, blob); },
+        function () { failFirst(); }
+      );
+    }, delay || 0);
+    return true;
+  }
+
   function speakText(text, onDone) {
-    if (!canSpeak()) { if (onDone) { try { onDone(); } catch (e) {} } return; }
-    var chunks = splitForSpeech(text);
-    if (!chunks.length) { if (onDone) { try { onDone(); } catch (e) {} } return; }
+    var ssChunks = canSpeak() ? splitForSpeech(text) : [];
+    var serverText = cleanTextForSpeech(text);
+    if (!ssChunks.length && !serverText) { if (onDone) { try { onDone(); } catch (e) {} } return; }
 
     /* 새 발화: 이전 발화와 예약 발화 모두 취소 */
     stopSpeaking(true);
@@ -623,8 +787,16 @@
     var hadMic = abortRecognitionForAudio();
     var delay = hadMic ? TTS_STT_SILENCE_MS : TTS_CANCEL_DELAY_MS;
 
-    state.speakChunks = chunks;
     state.speakDone = function () { if (onDone) { try { onDone(); } catch (e) {} } };
+
+    /* speechSynthesis 자체가 없는 브라우저(Android TV 브라우저 등): 서버 /tts 오디오로 자동 폴백 */
+    if (!ssChunks.length) {
+      if (!scheduleServerSpeech(token, text, delay)) finishSpeech(token);
+      return;
+    }
+
+    state.speakChunks = ssChunks;
+    state.speakText = serverText;
 
     state.speakTimer = setTimeout(function () {
       state.speakTimer = null;
@@ -633,13 +805,13 @@
         if (state.speakToken !== token) return;
         var voice = pickKoreanVoice(loadTtsVoices());
         try { if (window.speechSynthesis.paused && window.speechSynthesis.resume) window.speechSynthesis.resume(); } catch (e) {}
-        startUtterance(token, chunks, 0, voice);
+        startUtterance(token, ssChunks, 0, voice);
       });
     }, delay);
   }
   function afterReplySay(text) {
     var spoken = cleanTextForSpeech(text);
-    if (settings.tts && canSpeak() && spoken) {
+    if (settings.tts && spoken) {
       setFace('speaking');
       var done = false;
       var finish = function () {
@@ -649,10 +821,7 @@
         if (state.face === 'speaking') setFace('idle');
       };
       speakText(spoken, finish);
-      if (!done) state.speakFallback = setTimeout(finish, Math.min(60000, 4500 + spoken.length * 115));
-    } else if (settings.tts && !canSpeak()) {
-      /* 이 브라우저에는 TTS 엔진 자체가 없다: 글자로 답하고 한 번만 안내 */
-      notifyTtsUnavailable();
+      if (!done) state.speakFallback = setTimeout(finish, Math.min(90000, 6000 + spoken.length * 140));
     } else {
       setFace('speaking');
       setTimeout(function () { if (state.face === 'speaking') setFace('idle'); }, 800);
@@ -1486,7 +1655,7 @@
     /* 이전 TTS·예약 알림을 정리하고, 마이크가 열려 있으면 먼저 끊은 뒤 120ms 기다렸다가 알림음 → TTS 순서로 재생 */
     stopSpeaking(true);
     clearTimerAlert();
-    var speakAfterAlarm = settings.tts && canSpeak();
+    var speakAfterAlarm = settings.tts;
     setFace('speaking');
     var hadMic = abortRecognitionForAudio();
     var delay = hadMic ? TTS_STT_SILENCE_MS : 0;
@@ -1501,7 +1670,7 @@
       playAlarm(function () {
         if (!speakAfterAlarm) { finish(); return; }
         var spoke = false;
-        var guard = setTimeout(function () { if (!spoke) { spoke = true; finish(); } }, 6000);
+        var guard = setTimeout(function () { if (!spoke) { spoke = true; finish(); } }, 12000);
         speakText('타이머가 끝났어요!', function () {
           if (spoke) return;
           spoke = true;
@@ -1854,8 +2023,8 @@
       saveStore(STORE.settings, settings);
       updateTtsBtn();
       if (settings.tts) {
-        if (canSpeak()) { speakText('읽어 주기를 켰어요.', null); showToast('읽어 주기를 켰어요.'); }
-        else showToast('이 브라우저는 읽어 주기(TTS)를 지원하지 않아요.', 3200);
+        speakText('읽어 주기를 켰어요.', null);
+        showToast('읽어 주기를 켰어요.');
       } else { stopSpeaking(); showToast('읽어 주기를 껐어요.'); }
     });
 

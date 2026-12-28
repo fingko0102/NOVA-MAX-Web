@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://nova-max-api.fingko.workers.dev https://generativelanguage.googleapis.com https://api.groq.com; manifest-src 'self'; worker-src 'self'; media-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://nova-max-api.fingko.workers.dev https://generativelanguage.googleapis.com https://api.groq.com; manifest-src 'self'; worker-src 'self'; media-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#05070e">
@@ -201,7 +201,7 @@
   <div class="modal-card settings-card" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
     <h2 id="settingsTitle">⚙️ 설정</h2>
     <p class="tool-note">🔊 읽어 주기 소리가 라디오처럼 먹먹하면 기기 설정의 음성 합성(TTS)에서 고품질 한국어 음성(예: Yuna 고품질·Google 한국의)을 설치·선택해 주세요.</p>
-    <p class="tool-note">📺 안드로이드 TV 브라우저처럼 말하기(TTS) 엔진이 없는 기기에서는 소리가 나오지 않고 글자로만 답해요.</p>
+    <p class="tool-note">📺 안드로이드 TV 브라우저처럼 말하기(TTS) 엔진이 없는 기기에서는 NOVA MAX AI 서버 목소리로 대신 읽어 줘요. (인터넷 연결 필요)</p>
 
     <div class="field">
       <label for="providerSelect">AI 연결</label>
@@ -247,6 +247,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="./app.js?v=5" defer></script>
+<script src="./app.js?v=6" defer></script>
 </body>
 </html>
