@@ -139,15 +139,20 @@
   }
 
   function openEyesFull() {
-    if (!eyesFull) return;
+    if (!eyesFull || !eyesFull.hidden) return;
+    rememberFocus('eyesFull');
     eyesFull.hidden = false;
     document.body.classList.add('no-scroll');
     setFace(state.face);
+    pushOverlayHistory();
+    focusNode(eyesFull);
   }
   function closeEyesFull() {
-    if (!eyesFull) return;
+    if (!eyesFull || eyesFull.hidden) return;
     eyesFull.hidden = true;
     document.body.classList.remove('no-scroll');
+    popOverlayHistory();
+    restoreFocus('eyesFull');
   }
 
   /* ─────────────────────────── 토스트 ─────────────────────────── */
@@ -1425,15 +1430,21 @@
   /* ─────────────────────────── 신고 ─────────────────────────── */
   var reportModal, settingsModal;
   function openReport(id) {
+    if (!reportModal || !reportModal.hidden) return;
     state.pendingReportId = id;
-    if (!reportModal) return;
+    rememberFocus('report');
     var first = reportModal.querySelector('input[name="reportReason"]');
     if (first) first.checked = true;
     reportModal.hidden = false;
+    pushOverlayHistory();
+    if (first) focusNode(first);
   }
   function closeReport() {
     state.pendingReportId = null;
-    if (reportModal) reportModal.hidden = true;
+    if (!reportModal || reportModal.hidden) return;
+    reportModal.hidden = true;
+    popOverlayHistory();
+    restoreFocus('report');
   }
   function confirmReport() {
     var id = state.pendingReportId;
@@ -1744,7 +1755,8 @@
     }
   }
   function openSettings() {
-    if (!settingsModal) return;
+    if (!settingsModal || !settingsModal.hidden) return;
+    rememberFocus('settings');
     $('providerSelect').value = settings.provider;
     $('geminiKey').value = settings.geminiKey;
     $('geminiModel').value = settings.geminiModel;
@@ -1752,8 +1764,15 @@
     $('groqModel').value = settings.groqModel;
     updateKeyMasks();
     settingsModal.hidden = false;
+    pushOverlayHistory();
+    focusNode($('providerSelect'));
   }
-  function closeSettings() { if (settingsModal) settingsModal.hidden = true; }
+  function closeSettings() {
+    if (!settingsModal || settingsModal.hidden) return;
+    settingsModal.hidden = true;
+    popOverlayHistory();
+    restoreFocus('settings');
+  }
   function saveSettings() {
     var prov = $('providerSelect').value;
     if (prov !== 'nova' && prov !== 'offline' && prov !== 'gemini' && prov !== 'groq') prov = 'nova';
@@ -1917,6 +1936,135 @@
     if (name === 'tools') renderTimer();
   }
 
+  /* ─────────────────────────── 리모콘(D-Pad) · 키보드 포커스 이동 ─────────────────────────── */
+  var MODAL_IDS = ['consentModal', 'reportModal', 'settingsModal'];
+  var focusReturn = {};
+  var overlayHistoryPushed = false;
+
+  function visibleModal() {
+    for (var i = 0; i < MODAL_IDS.length; i++) {
+      var m = $(MODAL_IDS[i]);
+      if (m && !m.hidden) return m;
+    }
+    return null;
+  }
+  function isFocusableVisible(node) {
+    if (!node || node.nodeType !== 1) return false;
+    if (node.disabled) return false;
+    if (node.hidden) return false;
+    if (node.getAttribute && node.getAttribute('aria-hidden') === 'true') return false;
+    if (node.closest && node.closest('[hidden]')) return false;
+    var rects = node.getClientRects();
+    if (!rects || !rects.length) return false;
+    var r = rects[0];
+    if (r.width < 2 || r.height < 2) return false;
+    var cs;
+    try { cs = window.getComputedStyle(node); } catch (e) { return true; }
+    if (cs.visibility === 'hidden' || cs.display === 'none' || cs.opacity === '0') return false;
+    return true;
+  }
+  /* 리모콘 D-Pad가 이동할 수 있는 현재 화면의 포커스 가능 요소 목록.
+     모달이 열려 있으면 그 모달 안으로만 한정하고, 눈 영역(#faceCard·#eyesFull)은
+     방향키 이동 대상에서 뺀다(Tab으로는 닿는다). */
+  function dpadCandidates(modal) {
+    var root = modal || document;
+    var nodes = root.querySelectorAll('button, a[href], input, select, textarea, [tabindex]');
+    var out = [];
+    for (var i = 0; i < nodes.length; i++) {
+      var n = nodes[i];
+      if (n.getAttribute('data-dpad') === 'skip') continue;
+      if (!modal) {
+        if (n.id === 'faceCard' || n.id === 'eyesFull') continue;
+        if (n.closest && n.closest('#eyesFull')) continue;
+        if (n.closest && n.closest('.modal')) continue;
+      }
+      var ti = n.getAttribute('tabindex');
+      if (ti !== null && parseInt(ti, 10) < 0 && !/^(BUTTON|A|INPUT|SELECT|TEXTAREA)$/.test(n.tagName)) continue;
+      if (!isFocusableVisible(n)) continue;
+      out.push(n);
+    }
+    return out;
+  }
+  function focusNode(node) {
+    if (!node) return false;
+    try { node.focus({ preventScroll: true }); }
+    catch (e) { try { node.focus(); } catch (e2) { return false; } }
+    try { if (node.scrollIntoView) node.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e3) {}
+    return true;
+  }
+  function rememberFocus(key) {
+    var a = document.activeElement;
+    focusReturn[key] = (a && a !== document.body && a !== document.documentElement) ? a : null;
+  }
+  function restoreFocus(key) {
+    var target = focusReturn[key];
+    focusReturn[key] = null;
+    if (!target) return;
+    if (!document.contains(target)) return;
+    if (!isFocusableVisible(target)) return;
+    focusNode(target);
+  }
+  /* Android TV 리모콘 Back(브라우저 뒤로가기)으로 모달·전체화면 눈을 먼저 닫기 위한 히스토리 가드 */
+  function pushOverlayHistory() {
+    if (overlayHistoryPushed) return;
+    try {
+      if (window.history && history.pushState) {
+        history.pushState({ novaOverlay: 1 }, '');
+        overlayHistoryPushed = true;
+      }
+    } catch (e) {}
+  }
+  function popOverlayHistory() {
+    if (!overlayHistoryPushed) return;
+    overlayHistoryPushed = false;
+    try { history.back(); } catch (e) {}
+  }
+  /* 현재 포커스에서 방향(dir)으로 가장 가까운 요소를 공간 거리 기반으로 찾는다.
+     같은 줄/열에 겹치면 수직(수평) 거리를 거의 무시하고, 어긋나면 크게 가산한다. */
+  function findSpatial(current, dir, candidates) {
+    var cr = current && current.getBoundingClientRect ? current.getBoundingClientRect() : null;
+    if (!cr || (!cr.width && !cr.height)) {
+      var cx0 = window.innerWidth / 2, cy0 = window.innerHeight / 2;
+      cr = { left: cx0, right: cx0, top: cy0, bottom: cy0, width: 0, height: 0 };
+    }
+    var cx = (cr.left + cr.right) / 2, cy = (cr.top + cr.bottom) / 2;
+    var best = null, bestScore = Infinity;
+    for (var i = 0; i < candidates.length; i++) {
+      var n = candidates[i];
+      if (n === current) continue;
+      var r = n.getBoundingClientRect();
+      if (r.width < 2 || r.height < 2) continue;
+      var nx = (r.left + r.right) / 2, ny = (r.top + r.bottom) / 2;
+      var dx = nx - cx, dy = ny - cy;
+      var primary, perp, overlap;
+      if (dir === 'right') {
+        if (dx <= 1) continue;
+        primary = dx;
+        overlap = Math.min(cr.bottom, r.bottom) - Math.max(cr.top, r.top);
+        perp = Math.abs(dy);
+      } else if (dir === 'left') {
+        if (dx >= -1) continue;
+        primary = -dx;
+        overlap = Math.min(cr.bottom, r.bottom) - Math.max(cr.top, r.top);
+        perp = Math.abs(dy);
+      } else if (dir === 'down') {
+        if (dy <= 1) continue;
+        primary = dy;
+        overlap = Math.min(cr.right, r.right) - Math.max(cr.left, r.left);
+        perp = Math.abs(dx);
+      } else {
+        if (dy >= -1) continue;
+        primary = -dy;
+        overlap = Math.min(cr.right, r.right) - Math.max(cr.left, r.left);
+        perp = Math.abs(dx);
+      }
+      var aligned = overlap > 0;
+      var score = primary + perp * (aligned ? 0.18 : 2.6);
+      if (score < bestScore) { bestScore = score; best = n; }
+    }
+    return best;
+  }
+
   /* ─────────────────────────── 초기화 ─────────────────────────── */
   function bindEvents() {
     chatLog = $('chatLog');
@@ -1956,18 +2104,12 @@
       });
     }
 
+    /* 탭: 방향키 포커스 이동은 아래 공통 D-Pad 핸들러가 공간 이동으로 처리하고,
+       Enter/클릭으로 전환한다(탭 자체 keydown 핸들러는 중복 이동을 막기 위해 두지 않음). */
     var tabs = document.querySelectorAll('.tab');
     for (var i = 0; i < tabs.length; i++) {
       (function (tabBtn) {
         tabBtn.addEventListener('click', function () { setTab(tabBtn.getAttribute('data-tab')); });
-        tabBtn.addEventListener('keydown', function (ev) {
-          var k = ev.key;
-          if (k !== 'ArrowRight' && k !== 'ArrowLeft') return;
-          var list = Array.prototype.slice.call(document.querySelectorAll('.tab'));
-          var idx = list.indexOf(tabBtn);
-          var next = list[(idx + (k === 'ArrowRight' ? 1 : -1) + list.length) % list.length];
-          if (next) { setTab(next.getAttribute('data-tab')); next.focus(); }
-        });
       })(tabs[i]);
     }
 
@@ -2061,9 +2203,112 @@
       $('consentModal').hidden = true;
     });
 
-    /* 키보드 */
+    /* 키보드 · 리모콘(D-Pad) — 방향키 공간 이동, Enter 실행/전송, Escape·Back 닫기 */
     document.addEventListener('keydown', function (ev) {
-      if (ev.key !== 'Escape') return;
+      if (ev.defaultPrevented) return;
+      var key = ev.key;
+      var active = document.activeElement;
+      var tag = active && active.tagName ? active.tagName : '';
+      var type = active && active.type ? String(active.type).toLowerCase() : '';
+      var overlayOpen = (reportModal && !reportModal.hidden) || (settingsModal && !settingsModal.hidden) || (eyesFull && !eyesFull.hidden);
+      var isBack = key === 'Escape' || key === 'GoBack' || key === 'BrowserBack' || key === 'Back' || ev.keyCode === 27 || ev.keyCode === 461 || ev.keyCode === 10009;
+      if (!isBack && key === 'Backspace' && overlayOpen && tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') isBack = true;
+
+      /* Escape / Android TV Back: 열려 있는 모달·전체화면 눈을 먼저 닫는다 */
+      if (isBack) {
+        if (reportModal && !reportModal.hidden) { ev.preventDefault(); closeReport(); return; }
+        if (settingsModal && !settingsModal.hidden) { ev.preventDefault(); closeSettings(); return; }
+        if (eyesFull && !eyesFull.hidden) { ev.preventDefault(); closeEyesFull(); return; }
+        return;
+      }
+
+      var modal = visibleModal();
+
+      /* 전체화면 눈: 포커스는 눈에 두고 방향키로 빠져나가지 않게 */
+      if (eyesFull && !eyesFull.hidden) {
+        if (key === 'ArrowUp' || key === 'ArrowDown' || key === 'ArrowLeft' || key === 'ArrowRight' || key === 'Tab') {
+          ev.preventDefault();
+          if (document.activeElement !== eyesFull) focusNode(eyesFull);
+        }
+        return;
+      }
+
+      /* Tab: 모달 안에서만 순환하도록 가둔다 */
+      if (key === 'Tab') {
+        if (!modal) return;
+        var scoped = dpadCandidates(modal);
+        if (!scoped.length) return;
+        var idx = scoped.indexOf(active);
+        var step = ev.shiftKey ? -1 : 1;
+        var nextTab = idx === -1 ? (ev.shiftKey ? scoped.length - 1 : 0) : (idx + step + scoped.length) % scoped.length;
+        ev.preventDefault();
+        focusNode(scoped[nextTab]);
+        return;
+      }
+
+      /* Enter: 버튼·탭·칩은 클릭 실행, 입력창에서는 메시지 즉시 전송 */
+      if (key === 'Enter') {
+        if (ev.isComposing || ev.keyCode === 229) return;
+        if (ev.altKey || ev.ctrlKey || ev.metaKey) return;
+        if (active === eyesFull || active === faceCard) return; /* 자체 핸들러가 처리 */
+        if (tag === 'BUTTON' || tag === 'A' || tag === 'SELECT' || tag === 'TEXTAREA') return; /* 브라우저 기본 동작 */
+        if (tag === 'INPUT') {
+          if (active === chatInput) {
+            if (ev.shiftKey) return; /* 예외는 기존 동작 유지 */
+            ev.preventDefault();
+            handleSend(chatInput.value);
+          }
+          return; /* 다른 입력창은 폼 기본 동작 유지 */
+        }
+        if (active && active.getAttribute && active.getAttribute('role') === 'button') {
+          ev.preventDefault();
+          active.click();
+        }
+        return;
+      }
+
+      /* 방향키: 리모콘 D-Pad 공간 이동 (입력창 좌우 커서 이동·숫자·드롭다운은 건드리지 않음) */
+      var dir = key === 'ArrowLeft' ? 'left' : key === 'ArrowRight' ? 'right' : key === 'ArrowUp' ? 'up' : key === 'ArrowDown' ? 'down' : null;
+      if (!dir) return;
+      if (ev.shiftKey || ev.altKey || ev.ctrlKey || ev.metaKey) return;
+      if (tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (tag === 'INPUT') {
+        if (type === 'number' || type === 'range' || type === 'checkbox') return;
+        if (dir === 'left' || dir === 'right') return;
+        /* 텍스트 입력은 위/아래만, 라디오는 위/아래로 라디오 사이를 옮기며 선택 */
+      }
+
+      var candidates = dpadCandidates(modal);
+      if (!candidates.length) return;
+
+      var current = active && active.nodeType === 1 && active !== document.body && active !== document.documentElement ? active : null;
+      var inList = current ? candidates.indexOf(current) !== -1 : false;
+
+      /* 페이지 진입 직후·포커스 없음: D-Pad ↓ 한 번이면 입력창으로 바로 */
+      if (!current && dir === 'down' && chatInput && isFocusableVisible(chatInput)) {
+        ev.preventDefault();
+        focusNode(chatInput);
+        return;
+      }
+
+      var next = findSpatial(inList || current ? current : null, dir, candidates);
+      if (!next) {
+        if (!current) { ev.preventDefault(); focusNode(candidates[0]); }
+        return;
+      }
+      ev.preventDefault();
+      /* 라디오 사이 이동: 포커스가 옮겨간 라디오를 바로 선택 */
+      if (next.tagName === 'INPUT' && next.type === 'radio' && next.name &&
+          active && active.tagName === 'INPUT' && active.type === 'radio' && active.name === next.name) {
+        try { next.checked = true; } catch (e) {}
+      }
+      focusNode(next);
+    });
+
+    /* Android TV 리모콘 Back = 브라우저 뒤로가기(popstate) → 열린 오버레이 닫기 */
+    window.addEventListener('popstate', function () {
+      if (!overlayHistoryPushed) return;
+      overlayHistoryPushed = false;
       if (reportModal && !reportModal.hidden) { closeReport(); return; }
       if (settingsModal && !settingsModal.hidden) { closeSettings(); return; }
       if (eyesFull && !eyesFull.hidden) { closeEyesFull(); return; }
@@ -2115,7 +2360,13 @@
     setTab('chat');
 
     var consentModal = $('consentModal');
-    if (consentModal) consentModal.hidden = !!loadStore(STORE.consent, false);
+    if (consentModal) {
+      consentModal.hidden = !!loadStore(STORE.consent, false);
+      if (!consentModal.hidden) {
+        var consentBtn = $('consentBtn');
+        if (consentBtn) focusNode(consentBtn);
+      }
+    }
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {

@@ -8,6 +8,7 @@
   --blue:#398BFF;
   --blue-bright:#6FB1FF;
   --blue-deep:#1D5FD1;
+  --focus:#5EC8FF;
   --text:#E9F0FA;
   --muted:#93A3BA;
   --radius:20px;
@@ -502,6 +503,176 @@ body.no-scroll{overflow:hidden}
 @media (min-width:700px){
   .face-main{--u:2.4px}
 }
+/* 포커스 링(리모콘 D-Pad · 키보드)은 아래 TV/넓은 가로 화면 미디어 쿼리 안에서만 켠다.
+   모바일 폰 세로 화면에서는 기존 기본 터치 UX(:focus-visible 최소 표시)를 그대로 둔다. */
+
+/* ─────────────────────────── Android TV · 넓은 가로 16:9 화면 ───────────────────────────
+   기존 폰 세로 레이아웃은 그대로 두고, 가로로 넓은 화면에서만
+   왼쪽 노바 눈 + 오른쪽(탭 · 대화창 · 하단 입력창) 2단 구성으로 펼친다.
+   TV 오버스캔(화면 가장자리 잘림)을 피하도록 사방에 안전 여백을 두고,
+   16:9 한 화면 안에서 스크롤 없이 대화 로그만 내부 스크롤되게 한다. */
+@media (min-width:900px) and (min-height:480px) and (orientation:landscape){
+  :root{ --max:1560px; }
+  html,body{ overscroll-behavior:none; }
+  body{
+    background:
+      radial-gradient(62% 86% at 16% 48%, rgba(57,139,255,.20), transparent 62%),
+      radial-gradient(120% 70% at 82% -18%, rgba(57,139,255,.10), transparent 64%),
+      var(--bg);
+  }
+  .topbar-in{
+    padding:clamp(10px,1.8vh,22px) clamp(24px,5vw,110px);
+  }
+  .brand{gap:14px}
+  .brand-avatar{width:clamp(44px,6.4vh,60px);height:clamp(44px,6.4vh,60px);border-radius:16px}
+  .brand-text strong{font-size:clamp(17px,2.5vh,24px)}
+  .brand-text span{font-size:clamp(11.5px,1.65vh,15px)}
+  .top-actions{gap:clamp(8px,1vw,14px)}
+  .topbar .icon-btn{width:clamp(44px,6.4vh,60px);height:clamp(44px,6.4vh,60px);border-radius:16px}
+  .topbar .icon-btn .ico{width:clamp(20px,2.8vh,27px);height:clamp(20px,2.8vh,27px)}
+
+  /* 2단 그리드: 왼쪽 눈(전체 높이) · 오른쪽 위 탭 / 아래 패널 */
+  .wrap{
+    max-width:var(--max);
+    padding:clamp(10px,1.8vh,24px) clamp(24px,5vw,110px) clamp(16px,3.4vh,44px);
+    display:grid;
+    grid-template-columns:minmax(0,.86fr) minmax(0,1.34fr);
+    grid-template-rows:auto minmax(0,1fr);
+    grid-template-areas:"face tabs" "face panel";
+    column-gap:clamp(16px,2.4vw,48px);
+    row-gap:clamp(8px,1.5vh,20px);
+    align-items:stretch;
+    overflow:hidden;
+  }
+
+  /* 왼쪽: 노바 눈 — 멀리서도 잘 보이게 크게 */
+  .face-card{
+    grid-area:face;margin-top:0;height:100%;min-height:0;min-width:0;
+    padding:clamp(20px,4.5vh,52px) clamp(14px,2vw,36px);
+    border-radius:28px;
+    gap:clamp(8px,1.8vh,20px);
+    justify-content:center;
+  }
+  .face-main{--u:clamp(2.8px,.64vh,5.4px)}
+  .face-glow{filter:blur(40px)}
+  .face-caption{font-size:clamp(13px,1.9vh,19px)}
+  .face-badge{
+    top:clamp(12px,2vh,22px);right:clamp(12px,2vh,22px);
+    font-size:clamp(11px,1.55vh,15px);padding:5px 13px;
+  }
+
+  /* 오른쪽 상단: 탭 */
+  .tabs{grid-area:tabs;margin-top:0;padding:6px;gap:8px;border-radius:18px}
+  .tab{height:clamp(44px,6.2vh,62px);border-radius:13px;font-size:clamp(14.5px,2vh,20px)}
+
+  /* 오른쪽: 대화·도구·로봇 패널 */
+  .panel{grid-area:panel;margin-top:0;min-height:0;min-width:0;overflow:hidden}
+  #panel-tools,#panel-robot{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:clamp(12px,1.8vh,22px);align-content:start;
+    overflow-y:auto;padding-bottom:2px;
+  }
+  .chat-log{
+    padding:clamp(12px,2vh,24px) clamp(12px,1.5vw,22px);
+    gap:clamp(10px,1.7vh,18px);border-radius:22px;
+  }
+  .msg{max-width:84%}
+  .bubble{
+    padding:clamp(9px,1.5vh,15px) clamp(12px,1.3vw,19px);
+    border-radius:18px;font-size:clamp(15px,2.05vh,21px);line-height:1.62;
+  }
+  .msg-meta{font-size:clamp(10.5px,1.4vh,13.5px);gap:9px}
+  .report-btn{font-size:inherit;padding:3px 11px;border-radius:999px}
+  .pv{font-size:clamp(13.5px,1.8vh,17px);padding:clamp(10px,1.5vh,15px) clamp(12px,1.2vw,17px)}
+  .pv-tag{font-size:clamp(11px,1.45vh,14px)}
+  .care-title{font-size:clamp(14px,1.9vh,18px)}
+  .care-text{font-size:clamp(13.5px,1.8vh,17px)}
+  .care-list{font-size:clamp(13px,1.7vh,16px)}
+  .msg-hidden-note{font-size:clamp(11.5px,1.5vh,14px)}
+
+  .quick-chips{gap:8px;padding:8px 2px;margin-top:2px}
+  .quick-chip{
+    padding:clamp(6px,1vh,11px) clamp(12px,1.2vw,19px);
+    font-size:clamp(13px,1.75vh,17px);
+  }
+  .chat-form{gap:10px;padding-bottom:0}
+  .chat-input{
+    height:clamp(48px,6.8vh,66px);padding:0 clamp(14px,1.4vw,22px);
+    border-radius:16px;font-size:clamp(15px,2.05vh,21px);
+  }
+  .chat-form .icon-btn.mic-btn{
+    width:clamp(48px,6.8vh,66px);height:clamp(48px,6.8vh,66px);
+    border-radius:16px;font-size:clamp(20px,2.7vh,27px);
+  }
+  .send{
+    width:clamp(48px,6.8vh,66px);height:clamp(48px,6.8vh,66px);
+    border-radius:16px;font-size:clamp(20px,2.8vh,28px);
+  }
+
+  /* 도구·로봇 카드 (2열) */
+  .tool-card{margin-top:0;padding:clamp(16px,2.4vh,26px) clamp(14px,1.6vw,22px);gap:clamp(8px,1.4vh,14px);border-radius:22px}
+  .tool-card h3{font-size:clamp(15px,2vh,20px)}
+  .tool-note{font-size:clamp(12px,1.55vh,15px)}
+  .timer-display{font-size:clamp(38px,6vh,60px)}
+  .preset{padding:clamp(7px,1.1vh,11px) clamp(12px,1.1vw,17px);font-size:clamp(12.5px,1.65vh,16px)}
+  .num-input{width:clamp(64px,5.5vw,84px);height:clamp(38px,5vh,50px);font-size:clamp(14px,1.8vh,17px)}
+  .unit{font-size:clamp(12px,1.55vh,15px)}
+  .mini-btn{height:clamp(40px,5.4vh,52px);font-size:clamp(13px,1.7vh,16px);border-radius:13px}
+  .memo-item{padding:clamp(10px,1.5vh,15px) clamp(12px,1.2vw,16px)}
+  .memo-text{font-size:clamp(13px,1.7vh,16px)}
+  .memo-del{width:clamp(30px,4vh,38px);height:clamp(30px,4vh,38px);font-size:clamp(14px,1.9vh,18px)}
+  .robot-lede{font-size:clamp(13.5px,1.8vh,17px)}
+  .robot-list{font-size:clamp(12.5px,1.65vh,15.5px)}
+  .btn{height:clamp(44px,6vh,56px);font-size:clamp(13.5px,1.8vh,17px);border-radius:15px}
+
+  /* 전체화면 눈 */
+  .face-full{--u:min(1.15vmin,10px)}
+  .eyes-full{gap:clamp(16px,3vh,32px)}
+  .eyes-full-caption{font-size:clamp(13px,1.9vh,19px)}
+  .eyes-full-hint{font-size:clamp(11.5px,1.55vh,15px)}
+
+  /* 모달 */
+  .modal{padding:clamp(18px,3.4vh,44px) clamp(24px,5vw,110px)}
+  .modal-card{max-width:min(620px,92vw);max-height:88vh;padding:clamp(20px,3vh,34px) clamp(18px,2vw,30px);gap:clamp(9px,1.4vh,16px);border-radius:24px}
+  .modal-card h2{font-size:clamp(18px,2.5vh,24px)}
+  .consent-list{font-size:clamp(13px,1.7vh,16px)}
+  .modal-btn{height:clamp(44px,6vh,56px);padding:0 clamp(16px,1.6vw,24px);font-size:clamp(13px,1.75vh,17px);border-radius:13px}
+  .field label,.key-block label{font-size:clamp(12px,1.55vh,15px)}
+  .field select,.key-block input{height:clamp(44px,6vh,56px);font-size:clamp(14px,1.8vh,17px)}
+  .key-block h3{font-size:clamp(13px,1.75vh,16px)}
+  .key-mask{font-size:clamp(11.5px,1.5vh,14px)}
+  .reason{padding:clamp(9px,1.4vh,15px) clamp(12px,1.2vw,17px);font-size:clamp(13px,1.75vh,16px)}
+  .reason input{width:clamp(16px,2vh,20px);height:clamp(16px,2vh,20px)}
+  .toast{font-size:clamp(12.5px,1.7vh,16px);padding:clamp(10px,1.4vh,14px) clamp(16px,1.6vw,22px)}
+
+  /* TV · 넓은 가로 화면 전용 포커스 링 — 선택된 항목이 어둡지 않고 환하게 눈에 띄도록
+     밝은 시안 테두리 + 글로우 + 밝아진 배경 + 미세 확대 */
+  button:focus-visible,a:focus-visible,[tabindex]:focus-visible{
+    outline:3px solid #5EC8FF!important;
+    outline-offset:2px!important;
+    box-shadow:0 0 0 5px rgba(94,200,255,.25),0 0 26px 4px rgba(94,200,255,.55)!important;
+    background-color:rgba(94,200,255,.22)!important;
+    filter:brightness(1.3) saturate(1.12);
+    transform:scale(1.03);
+    z-index:3;
+  }
+  input:focus-visible,select:focus-visible,textarea:focus-visible{
+    outline:3px solid #5EC8FF!important;
+    outline-offset:2px!important;
+    box-shadow:0 0 0 5px rgba(94,200,255,.25),0 0 24px 3px rgba(94,200,255,.5)!important;
+    background-color:#16304D!important;
+    filter:brightness(1.2);
+    z-index:3;
+  }
+  .reason:focus-within{border-color:#5EC8FF;background:rgba(94,200,255,.14);box-shadow:0 0 0 3px rgba(94,200,255,.25),0 0 18px rgba(94,200,255,.4)}
+  /* 전체화면 눈은 화면 끝까지 덮으므로 확대 대신 안쪽 테두리로 표시 */
+  #eyesFull:focus-visible{
+    transform:none!important;filter:none!important;background-color:#03050a!important;
+    outline:3px solid #5EC8FF!important;outline-offset:-6px!important;
+    box-shadow:inset 0 0 0 4px rgba(94,200,255,.55),inset 0 0 80px rgba(94,200,255,.28)!important;
+  }
+}
+
 @media (prefers-reduced-motion:reduce){
   .nova-face .eye,.nova-face .eyes{animation:none!important}
   .msg,.modal-card,.toast{animation:none}

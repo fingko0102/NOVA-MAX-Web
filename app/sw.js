@@ -6,7 +6,7 @@
    - 새 버전 배포 시 install에서 skipWaiting(), activate에서 이전 캐시 삭제 + clients.claim(). */
 'use strict';
 
-var VERSION = 'nova-max-app-shell-v6';
+var VERSION = 'nova-max-app-shell-v7';
 var SHELL_CACHE = VERSION;
 var SHELL_ASSETS = [
   './',
