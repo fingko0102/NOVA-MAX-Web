@@ -1098,7 +1098,7 @@ body.is-after .event{ background:rgba(255,214,110,.14); border-color:rgba(255,21
   updateSoundUI();
 
   /* ================= video sync: snap.mp4 next to this page, or a local file ================= */
-  var DEFAULT_VIDEO_SRC = 'snap.mp4';
+  var DEFAULT_VIDEO_SRC = /\/snap-2027\/?$/.test(location.pathname) ? 'snap-2027/snap.mp4' : 'snap.mp4';
   var videoUrl = null;
   var usingDefaultVideo = false;
   var videoLoaded = false;
