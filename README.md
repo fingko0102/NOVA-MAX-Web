@@ -9,8 +9,8 @@
 검은 화면 위 파란 두 눈으로 대화하고, 감정을 표현하고, 주변을 살피는 개인용 데스크톱 로봇.<br />
 인터넷이 끊겨도 기기 안의 AI가 이어받는 하이브리드 구조로, 혼자서 만들고 함께 자라나는 프로젝트입니다.
 
-<a href="https://github.com/fingko0102/NOVA-MAX-Web/releases/download/v1.4.31/NOVA-1.4.31-TV-UNIVERSAL.apk">
-  <img src="https://img.shields.io/badge/APK_다운로드-v1.4.31-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="NOVA MAX AI v1.4.31 APK 다운로드" />
+<a href="https://github.com/fingko0102/NOVA-MAX-Web/releases/download/v1.4.33/NOVA-1.4.33-TV-UNIVERSAL.apk">
+  <img src="https://img.shields.io/badge/APK_다운로드-v1.4.33-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="NOVA MAX AI v1.4.33 APK 다운로드" />
 </a>
 <a href="https://fingko0102.github.io/NOVA-MAX-Web/">
   <img src="https://img.shields.io/badge/LIVE_DEMO-데모_바로_보기-398BFF?style=for-the-badge&logo=githubpages&logoColor=white" alt="라이브 데모 바로 보기" />
@@ -18,9 +18,9 @@
 <img src="https://img.shields.io/badge/Android-10%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android 10+" />
 <img src="https://img.shields.io/badge/Kotlin-2.0-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white" alt="Kotlin 2.0" />
 <img src="https://img.shields.io/badge/ESP32-WROOM--32-E7352C?style=for-the-badge&logo=espressif&logoColor=white" alt="ESP32-WROOM-32" />
-<img src="https://img.shields.io/badge/v1.4.31-NOVA_MAX_AI-398BFF?style=for-the-badge" alt="NOVA MAX AI v1.4.31" />
+<img src="https://img.shields.io/badge/v1.4.33-NOVA_MAX_AI-398BFF?style=for-the-badge" alt="NOVA MAX AI v1.4.33" />
 
-[APK 다운로드 v1.4.31](https://github.com/fingko0102/NOVA-MAX-Web/releases/download/v1.4.31/NOVA-1.4.31-TV-UNIVERSAL.apk) ·
+[APK 다운로드 v1.4.33](https://github.com/fingko0102/NOVA-MAX-Web/releases/download/v1.4.33/NOVA-1.4.33-TV-UNIVERSAL.apk) ·
 [라이브 데모](https://fingko0102.github.io/NOVA-MAX-Web/) ·
 [미리보기](#-미리보기) ·
 [주요 기능](#-주요-기능) ·
@@ -40,7 +40,8 @@
 - 🆓 **모든 기능 무료** (v1.1.1~): 인앱 결제·구독·인앱 상품이 없고, 기능을 잠그거나 횟수로 막지 않습니다. 무료 AI 제공자의 하루 호출 한도(모델별 80회)는 기기 안에서만 세어 다른 무료 모델로 넘어가는 데 씁니다.
 - ☁️ **Cloudflare Workers AI** (v1.1.3): 결제 없이 매일 무료 뉴런으로 답하는 AI 경로를 추가했습니다. 코딩·추론은 Cloudflare → OpenRouter → Gemini Thinking 순서로 라우팅하고, 답마다 `☁️ Cloudflare GPT-OSS` 배지로 보여 줍니다.
 - 🎙️ **호출어 정밀화** (v1.1.3): **‘헤이 노바’에만** 반응합니다. ‘노바’ 단독·‘높았다·대로 봐·해봐’ 같은 일상 단어에는 깨어나지 않고, 부분 결과 안정화 시간도 400ms로 늘렸습니다.
-- 📲 **Android APK 직접 설치**: [NOVA-1.4.31-TV-UNIVERSAL.apk](https://github.com/fingko0102/NOVA-MAX-Web/releases/download/v1.4.31/NOVA-1.4.31-TV-UNIVERSAL.apk) (42,618,735 B / 약 40.6 MB, `SHA-256 2ed800c8a9bfdefb66ca1aa0df8c3baece4fbf83e46b4409a98cf342d017d368`, Android 10+ · **64비트 휴대폰(arm64-v8a) + 32비트 Android TV(armeabi-v7a) 범용 APK 1개**). 받아서 열고 ‘출처를 알 수 없는 앱 허용’을 누른 뒤 설치하면 됩니다. 로그인·결제는 없습니다. Google Play는 신고 접수 후 정책 정지 상태로 이의제기·검토 중이며, 정식 복구 전까지 이 공식 홈페이지에서 최신 안전판 APK를 직접 받습니다.
+- 📲 **Android APK 직접 설치**: [NOVA-1.4.33-TV-UNIVERSAL.apk](https://github.com/fingko0102/NOVA-MAX-Web/releases/download/v1.4.33/NOVA-1.4.33-TV-UNIVERSAL.apk) (42,702,921 B / 약 40.7 MB, `SHA-256 616872c03ac8a34722ff7f5c590024d86cee36f467792d91b25fb68506fafa3a`, Android 10+ · **64비트 휴대폰(arm64-v8a) + 32비트 Android TV(armeabi-v7a) 범용 APK 1개**). 받아서 열고 ‘출처를 알 수 없는 앱 허용’을 누른 뒤 설치하면 됩니다. 로그인·결제는 없습니다. Google Play는 신고 접수 후 정책 정지 상태로 이의제기·검토 중이며, 정식 복구 전까지 이 공식 홈페이지에서 최신 안전판 APK를 직접 받습니다.
+- 🎆 **v1.4.33 계절 스킨 · 초고속 받아쓰기 · 통화 자막·간결 답변 · 온보딩·홈 정리**: 한국 시간 **새해 1월 1~3일**에는 불꽃놀이와 `2027 새해 복 많이 받으세요!` 인사·금빛 새해 아이콘, **개발자 생일(2월 22일)**에는 케이크·색종이와 축하 인사·생일 아이콘, **만우절 4월 1일** 하루는 `YESVA MAX AI` 이름·윙크 아이콘·재치 인사로 자동 전환되고 다음 날 00:00에 돌아옵니다(직접 배포판 설정의 `시즌 스킨 미리보기`로 미리 바꿔 볼 수 있음). 통화·음성 받아쓰기는 Groq Whisper 우선 + Gemini 자동 폴백으로 빨라지고, 통화 자막이 `…`로 잘리지 않으며 답변이 1~2문장 구어체로 짧아지고 말 끝 감지·마이크 인계 지연도 줄었습니다. 출석일수(스트릭)는 빼서 홈을 정리했고, 온보딩 건너뛰기·3문항 답→첫 질문 자동 연결(v1.4.32), 온보딩 권한 카드 전체 표시, 글 없이 이미지만 전송, 홈 추천 체험 3가지 상단 이동·`상태` 칩 정리, 노바 눈 깜빡임·화면 전환 마이크로 애니메이션도 담았습니다.
 - 📺 **v1.4.31 Android TV 16:9 가로 비율 · 리모콘 D-Pad 포커스 · 키보드 Enter 전송**: Android TV(또는 가로 600dp 이상 넓은 가로 화면)를 TV 레이아웃으로 판별해 본문을 최대 960dp 가운데 정렬하고 좌우 28dp overscan 안전 여백을 두었습니다. 화면 방향 고정을 풀어(`fullUser`) TV 가로를 그대로 쓰고, 채팅 화면은 얼굴 32dp·제목·상태·버튼을 한 줄 컴팩트 헤더로, 홈은 얼굴 64dp 가로 히어로 카드와 추천 체험 3개·핵심 타일 4개 한 줄 배치로 16:9 한 화면에 들어오게 했습니다. 리모콘 방향키로 옮긴 곳에 TV 전용 밝은 하늘색 포커스 링(`#56CCF2` 3dp)과 살짝 확대(1.04배)가 보이고, 리모콘 OK(확인)·Enter로 버튼·탭·다이얼로그가 눌립니다. 리모콘에서 눌리지 않던 마이크 버튼과 음성 화면 ‘말하기’ 버튼도 포커스·확인 키로 동작하게 고쳤습니다. 입력창은 키보드 Enter(Shift 없이) 즉시 전송, Shift+Enter 줄바꿈, 리모콘 OK로 온스크린 키보드 표시이며 TV 채팅 진입 시 입력창에 먼저 포커스가 갑니다. 32비트 Android TV(`armeabi-v7a`) 포함 범용 APK는 그대로입니다.
 - 📺 **v1.4.30 CHiQ Android TV(32비트) 호환 · 온라인 음성 자동 폴백 · 말 끊김 개선**: `abiFilters`에 `armeabi-v7a`를 더한 **범용 APK**(`lib/arm64-v8a/` + `lib/armeabi-v7a/`)로 32비트 Android TV(CHiQ 등 MediaTek ARMv7)의 “앱이 사용 중인 TV와 호환되지 않습니다” 설치 오류를 고쳤습니다. 터치스크린·leanback을 필수 아님으로 두고 `LEANBACK_LAUNCHER` 인텐트 필터와 320×180 TV 배너를 추가해 터치스크린 없는 TV에서도 설치되고 TV 홈 화면에 아이콘이 보입니다. 기기 TTS가 없거나 초기화·언어 설정·발화가 실패하면 설정의 AI 음성 스위치 없이도 `GeminiTts` 온라인 음성으로 자동 폴백하며, 둘 다 실패하면 확인 방법을 한국어 안내로 보여 줍니다. 재생 버퍼를 0.5초 이상으로 잡고 다음 문장 1개를 미리 요청(prefetch)·짧은 조각 합치기(최대 120자)로 저사양 TV의 말 끊김을 줄였습니다.
 - 🛡️ **v1.4.29 AI 콘텐츠 신고 요약 복사·개발자 전달 · 개인정보처리방침 1.9**: 신고 창에 선택형 보조 버튼 `[신고 요약 복사]`·`[개발자에게 전달 (GitHub Issues)]`를 더했습니다. 요약에는 사유·콘텐츠 종류·제공자·시각·앱 버전만 담기고 대화 원문·개인정보는 담지 않으며, 기본 `[신고하고 숨기기]` 흐름은 그대로입니다. 개인정보처리방침 **1.9**(시행일 2026-12-28)에 `7. AI 생성 콘텐츠와 안전` 장을 신설해 입력·출력 안전 필터, Google Gemini `safetySettings(BLOCK_LOW_AND_ABOVE)`, 필터 없는 무료 외부 이미지 API(Pollinations 등) 미사용, 신고 기록의 기기 내 저장·자동 미전송을 적었습니다.
@@ -169,7 +170,7 @@ Galaxy A53 ↔ **Bluetooth LE (BLE NUS)** ↔ ESP32로 이어져 실제로 움�
 
 ## 🗺 프로젝트 로드맵
 
-PHASE 01부터 하나씩 쌓아 왔습니다. 지금은 앱 **v1.4.31**(Android TV 16:9 가로 비율 · 리모콘 D-Pad 포커스 링 · 리모콘 마이크·말하기 버튼 수정 · 키보드 Enter 전송/Shift+Enter 줄바꿈 · CHiQ Android TV 32비트 호환 · 온라인 음성 자동 폴백 · 개인정보처리방침 1.9 · 로봇 정지·장애물 버그 수정·로봇 화면 한글화 · v1.4.27 기기 선택 스크롤·BLE→SPP 자동 폴백 · v1.4.26 로봇 BLE 등록 기기 연결·방향 원탭 조종 · DroidPod 원격 기기 직접 연결)까지 나왔고, 실물 1호기는 **HC-SR04 초음파 센서 연결·15cm 자동 정지**까지 작동을 확인했습니다.
+PHASE 01부터 하나씩 쌓아 왔습니다. 지금은 앱 **v1.4.33**(계절 스킨 — 새해·개발자 생일·만우절 YESVA MAX AI · Groq Whisper 초고속 받아쓰기 · 통화 자막·간결 답변 개선 · 온보딩·홈 정리 · Android TV 16:9 가로 비율 · 리모콘 D-Pad 포커스 링 · 키보드 Enter 전송 · CHiQ Android TV 32비트 호환 · 온라인 음성 자동 폴백 · 개인정보처리방침 1.9 · 로봇 정지·장애물 버그 수정·로봇 화면 한글화 · v1.4.27 기기 선택 스크롤·BLE→SPP 자동 폴백 · v1.4.26 로봇 BLE 등록 기기 연결·방향 원탭 조종 · DroidPod 원격 기기 직접 연결)까지 나왔고, 실물 1호기는 **HC-SR04 초음파 센서 연결·15cm 자동 정지**까지 작동을 확인했습니다.
 
 | PHASE | 이름 | 내용 | 상태 |
 | :---: | --- | --- | :---: |
@@ -244,7 +245,7 @@ The 6.5" Galaxy A53 screen shows a pair of glowing blue eyes that blink, look ar
 
 The robot layer talks to an **ESP32-WROOM-32** (USB-C · CH340) over **Bluetooth LE (BLE NUS)** with automatic **Classic SPP fallback**: differential drive through a TB6612FNG, an **HC-SR04 ultrasonic sensor (connected and working — TRIG=D5, ECHO=D18 via 10kΩ×3 divider, auto-stop within 15cm, 200ms median+EMA filter in firmware v2.1.2/v2.1.3)**, and an SG90 servo for head motion — with the chassis 3D-printed on an Ender-3 V3 SE.
 
-> Google Play is temporarily suspended pending appeal; until it is restored, download the latest safe APK (v1.4.31 · universal 64-bit phone + 32-bit Android TV) directly from this official site.
+> Google Play is temporarily suspended pending appeal; until it is restored, download the latest safe APK (v1.4.33 · universal 64-bit phone + 32-bit Android TV) directly from this official site.
 
 This repository is the **official website** (a single static page, no build step, deployed with GitHub Pages) including an interactive web demo of the app's face and chat UI.
 

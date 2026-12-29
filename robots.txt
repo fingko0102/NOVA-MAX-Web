@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://novamaxai.kro.kr/sitemap.xml
+Sitemap: https://www.novamaxai.kro.kr/sitemap.xml
