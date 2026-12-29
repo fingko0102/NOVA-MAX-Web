@@ -18,8 +18,11 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="NOVA MAX">
 <link rel="stylesheet" href="./app.css?v=3">
+<link rel="stylesheet" href="./season.css?v=1">
 </head>
 <body>
+<div class="season-banner" id="seasonBanner" role="status" hidden></div>
+<canvas class="season-fx" id="seasonFx" aria-hidden="true" hidden></canvas>
 
 <!-- 첫 실행 AI 안전 안내 (1회) -->
 <div class="modal" id="consentModal" hidden>
@@ -247,6 +250,7 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
+<script src="./season.js?v=1" defer></script>
 <script src="./app.js?v=7" defer></script>
 </body>
 </html>

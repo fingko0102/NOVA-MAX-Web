@@ -1,0 +1,33 @@
+/* NOVA MAX 웹앱 — 시즌 자동 전환 (한국 시간 KST)
+   평상시(season 없음)에는 html[data-season]이 붙지 않아 아래 규칙이 하나도 적용되지 않는다. */
+.season-banner{
+  flex:0 0 auto;
+  position:relative;z-index:25;
+  padding:calc(9px + env(safe-area-inset-top)) 12px 9px;
+  text-align:center;
+  font-size:12.5px;font-weight:800;letter-spacing:-.005em;line-height:1.4;
+  border-bottom:1px solid rgba(255,255,255,.14);
+  word-break:keep-all;text-wrap:balance;
+}
+.season-banner[data-season="newyear"]{
+  background:linear-gradient(90deg,#241A05 0%,#5A400D 50%,#241A05 100%);
+  color:#FFE9A8;text-shadow:0 0 14px rgba(255,209,102,.5);
+}
+.season-banner[data-season="birthday"]{
+  background:linear-gradient(90deg,#341235 0%,#6E1F58 50%,#341235 100%);
+  color:#FFE3F4;text-shadow:0 0 14px rgba(255,120,200,.4);
+}
+.season-banner[data-season="aprilfools"]{
+  background:linear-gradient(90deg,#FFD23F 0%,#FF9F43 50%,#FF6B8B 100%);
+  color:#1B1220;text-shadow:none;
+}
+/* 배너가 맨 위에 서므로 노치 여백은 배너가 맡는다 */
+html[data-season] .topbar{padding-top:0}
+/* 캔버스 연출 — 앱 콘텐츠(.wrap) 뒤, 배경 위 */
+.season-fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+html[data-season] .wrap{position:relative;z-index:2}
+/* 만우절 — 상단 브랜드 표기를 YESVA MAX AI로 */
+html.season-aprilfools .brand-text strong{font-size:13.5px;letter-spacing:.09em}
+@media (prefers-reduced-motion:reduce){
+  .season-fx{display:none}
+}
