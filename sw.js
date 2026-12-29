@@ -6,7 +6,7 @@
      clients.claim()으로 바로 최신 셸을 씁니다. */
 'use strict';
 
-var VERSION = 'nova-max-web-shell-v1';
+var VERSION = 'nova-max-web-shell-v2';
 var SHELL_CACHE = VERSION;
 var SHELL_ASSETS = [
   './',
@@ -68,11 +68,12 @@ self.addEventListener('fetch', function (event) {
   var rel = url.pathname.slice(SCOPE.length).toLowerCase();
 
   /* /app/ 아래의 독립 웹앱은 자체 서비스 워커가 맡습니다 */
-  if (rel.indexOf('app/') === 0) return;
+  if (rel.indexOf('app/') === 0) return;  
+   if (rel.indexOf('snap-2027/') === 0) return;
   /* 서비스 워커 스크립트 자체와 다운로드 파일은 캐시하지 않습니다 */
   if (rel === 'sw.js') return;
   if (rel.indexOf('/releases/') !== -1 || rel.indexOf('releases/') === 0) return;
-  if (/\.(apk|aab|apks|xapk|zip|exe|dmg|msi|tar|gz|7z)$/.test(rel)) return;
+  if (/\.(apk|aab|apks|xapk|zip|exe|dmg|msi|tar|gz|7z|mp4)$/.test(rel)) return;
 
   /* 페이지 이동: 네트워크 우선 → 실패(오프라인)하면 캐시한 셸 */
   if (req.mode === 'navigate') {
