@@ -529,10 +529,10 @@ body.is-after .event{ background:rgba(255,214,110,.14); border-color:rgba(255,21
         <video class="v-video" id="videoPreview" controls playsinline preload="metadata" muted hidden></video>
         <div class="v-row">
           <label for="snapSec">스냅 순간(초)</label>
-          <input class="v-num" id="snapSec" type="number" min="0" max="600" step="0.1" value="70.5" inputmode="decimal">
-          <span class="v-fmt" id="snapFmt">1:10.5</span>
+          <input class="v-num" id="snapSec" type="number" min="0" max="600" step="0.1" value="10" inputmode="decimal">
+          <span class="v-fmt" id="snapFmt">0:10.0</span>
         </div>
-        <input class="v-range" id="snapRange" type="range" min="0" max="600" step="0.1" value="70.5" aria-label="스냅 순간 조정">
+        <input class="v-range" id="snapRange" type="range" min="0" max="600" step="0.1" value="10" aria-label="스냅 순간 조정">
         <p class="v-sync" id="videoSync">영상을 고르면 자정 정각에 섬광이 오도록 재생 시각을 자동으로 맞춰요.</p>
         <p class="v-note">같은 폴더의 snap.mp4를 자동으로 불러와요. 없으면 기기에서 영상을 골라 주세요.</p>
       </section>
@@ -1218,7 +1218,7 @@ body.is-after .event{ background:rgba(255,214,110,.14); border-color:rgba(255,21
     el.videoClear.hidden = false;
     try { el.videoPreview.load(); } catch(e){}
     try { el.cineVideo.load(); } catch(e){}
-    applySnapSec(70.5);
+    applySnapSec(10);
   }
   loadDefaultVideo();
   el.videoClear.addEventListener('click', releaseVideo);
@@ -1731,7 +1731,7 @@ body.is-after .event{ background:rgba(255,214,110,.14); border-color:rgba(255,21
   });
 
   /* ================= init ================= */
-  applySnapSec(70.5);
+  applySnapSec(10);
   updateCountdown(Date.now());
   requestAnimationFrame(frame);
 })();
