@@ -3135,8 +3135,30 @@
     uploadStt(blob);
   }
 
-  /* 마이크 버튼 = 실시간 통화 시작/종료 토글(한 번 탭하면 계속 듣기→전송→답변→다시 듣기) */
-  function toggleMic() { toggleCall(); }
+  /* 마이크 버튼 = 단일 음성 입력(한 번 말하기) 전용. 통화 모드(#callBtn)와 완전히 분리한다.
+     누르면 녹음/듣기 시작 → 다시 누르면 정지·전사 → 1회 전송 → 마이크 완전 OFF(자동 재듣기 없음).
+     통화가 이미 켜져 있으면 통화를 종료하고 마이크를 끈다. */
+  function toggleMic() {
+    if (state.callActive) { endCall(); return; }
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (state.micMode === 'rec') { stopRecorder(true); return; }
+    if (state.listening) {
+      try { if (state.recognition) state.recognition.stop(); } catch (e) {}
+      return;
+    }
+    /* 아이폰(iOS Safari · 홈 화면 PWA)은 SpeechRecognition 이 불안정하므로 녹음 → /stt 로 간다.
+       SpeechRecognition 이 실패한 뒤에는 다음 '마이크 버튼 누름'부터 녹음 방식을 쓴다(자동 시작 없음). */
+    var preferRecorder = isIOSDevice() || isStandalonePWA() || !SR || state.srFallback === true;
+    if (preferRecorder) {
+      if (canRecordAudio()) { startRecorder(); return; }
+      if (!SR) {
+        showToast('이 브라우저는 음성 인식을 지원하지 않아요. Chrome 등에서 써 보거나 키보드로 입력해 주세요.', 3600);
+        return;
+      }
+      /* 녹음도 안 되면 SpeechRecognition 이라도 시도 */
+    }
+    startSpeechRecognition(SR);
+  }
 
   function startSpeechRecognition(SR) {
     if (!SR) {
