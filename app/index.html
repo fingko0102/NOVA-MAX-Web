@@ -17,7 +17,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="NOVA MAX">
-<link rel="stylesheet" href="./app.css?v=6">
+<link rel="stylesheet" href="./app.css?v=7">
 <link rel="stylesheet" href="./season.css?v=1">
 </head>
 <body>
@@ -99,6 +99,7 @@
     <div class="mic-live" id="micLive" role="status" aria-live="polite" hidden></div>
 
     <form class="chat-form" id="chatForm" autocomplete="off">
+      <button class="icon-btn call-btn" id="callBtn" type="button" aria-pressed="false" aria-label="실시간 통화 시작">📞</button>
       <button class="icon-btn mic-btn" id="micBtn" type="button" aria-pressed="false" aria-label="음성으로 말하기">🎤</button>
       <input class="chat-input" id="chatInput" type="text" placeholder="노바에게 말을 걸어 보세요" maxlength="1000" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" aria-label="노바에게 할 말">
       <button class="send" type="submit" aria-label="보내기">↑</button>
@@ -265,7 +266,14 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
+<!-- 실시간 통화 모드 (통화 버튼/마이크 버튼을 탭했을 때만 표시·동작) -->
+<div class="call-panel" id="callPanel" role="dialog" aria-label="실시간 통화" hidden>
+  <div class="call-head"><span class="call-dot" aria-hidden="true"></span><span id="callStatusText">발신 중…</span></div>
+  <p class="call-hint" id="callHint">통화를 연결하는 중이에요…</p>
+  <button class="call-end" id="callEndBtn" type="button">📞 통화 종료</button>
+</div>
+
 <script src="./season.js?v=1" defer></script>
-<script src="./app.js?v=9" defer></script>
+<script src="./app.js?v=10" defer></script>
 </body>
 </html>
