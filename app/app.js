@@ -194,6 +194,9 @@
     callSilenceTimer: null,
     callPollTimer: null,
     callAudioCtx: null,
+    callLastSpokenCompact: '',
+    callLastSentCompact: '',
+    callListenNotBefore: 0,
     mediaRecorder: null,
     mediaStream: null,
     recChunks: [],
@@ -942,6 +945,8 @@
   }
   function afterReplySay(text, onDone) {
     var spoken = cleanTextForSpeech(text);
+    /* 통화 에코 가드용: 방금 노바가 한 말(정규화) 기억 */
+    state.callLastSpokenCompact = compactSttText(spoken || text);
     if (settings.tts && spoken) {
       setFace('speaking');
       if (state.callActive) setCallStatus('speaking');
@@ -958,7 +963,7 @@
     } else {
       setFace('speaking');
       if (state.callActive) setCallStatus('speaking');
-      setTimeout(function () { if (state.face === 'speaking') setFace('idle'); if (onDone) { try { onDone(); } catch (e) {} } }, 800);
+      setTimeout(function () { if (state.face === 'speaking') setFace('idle'); if (onDone) { try { onDone(); } catch (e) {} } }, 450);
     }
   }
 
@@ -2717,8 +2722,8 @@
     });
   }
   function uploadStt(blob) {
-    if (state.sttBusy) { showToast('아직 앞의 말을 글로 바꾸는 중이에요.'); return; }
-    if (state.busy) { showToast('노바가 답하는 중이에요. 잠깐만요!'); return; }
+    if (state.sttBusy) { showToast('아직 앞의 말을 글로 바꾸는 중이에요.'); if (state.callActive) scheduleCallNextListen(400); return; }
+    if (state.busy) { showToast('노바가 답하는 중이에요. 잠깐만요!'); if (state.callActive) scheduleCallNextListen(400); return; }
     state.sttBusy = true;
     setFace('thinking');
     showToast('말씀을 글로 바꾸는 중이에요…', 4000);
@@ -2739,11 +2744,12 @@
         /* Whisper 무음 환각 필터(통화 모드에도 동일 적용) */
         var said = normalizeSttText(r.data.text);
         if (!said) {
-          showToast('소리가 잘 안 들렸어요. 한 번 더 말해 볼래요?', 3400);
-          if (state.callActive) scheduleCallNextListen();
+          if (!state.callActive) showToast('소리가 잘 안 들렸어요. 한 번 더 말해 볼래요?', 3400);
+          if (state.callActive) scheduleCallNextListen(CALL_IDLE_RESTART_MS);
           return;
         }
         if (chatInput) chatInput.value = '';
+        /* 통화 모드에서는 callSendTurn 안의 에코 가드(방금 노바가 한 말·짧은 발화·중복)를 거친다 */
         if (state.callActive) callSendTurn(said); else handleSend(said);
         return;
       }
@@ -2768,14 +2774,61 @@
   var CALL_MAX_REC_MS = 15000;     /* 한 번에 듣는 최대 길이 */
   var CALL_IDLE_RESTART_MS = 250;  /* 무음/환각이면 잠시 뒤 다시 듣기 */
   var CALL_VOLUME_THRESHOLD = 0.012;
+  var CALL_MIN_SPEECH_FRAMES = 3;  /* VAD: 100ms 간격 3프레임(≈300ms) 이상 이어서 음량이 있어야 말로 인정 */
+  var CALL_TTS_COOLDOWN_MS = 700;  /* TTS 종료 뒤 다시 듣기까지 대기(에코·잔향 방지) */
+  var CALL_MIN_TRANSCRIPT_LEN = 3; /* 3글자 미만 자동 전송 금지 */
+
+  /* iOS: 사용자 탭 제스처 안에서 AudioContext를 만들고 resume 해 둔다(getUserMedia 와 함께 오디오 세션 잠금 해제) */
+  function ensureCallAudioCtx() {
+    if (!state.callAudioCtx) {
+      try {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) state.callAudioCtx = new AC();
+      } catch (e) { state.callAudioCtx = null; }
+    }
+    var ctx = state.callAudioCtx;
+    if (ctx) { try { if (ctx.state === 'suspended' && ctx.resume) ctx.resume(); } catch (e) {} }
+    return ctx;
+  }
+  /* 지금 TTS·알림음이 실제로 재생 중인가 — 재생 중에는 절대 마이크를 열지 않는다 */
+  function isAudioSpeaking() {
+    try { var s = window.speechSynthesis; if (s && (s.speaking || s.pending)) return true; } catch (e) {}
+    var a = state.serverAudio;
+    if (a) { try { if (!a.paused && !a.ended && !a.error) return true; } catch (e) {} }
+    if (state.speakDone) return true;
+    if (state.alarmActive) return true;
+    return false;
+  }
+  /* 통화 자동 전송 에코 가드: ①3글자 미만 ②직전 전송과 같은 문장 ③방금 노바가 한 말과
+     포함 관계 또는 2글자 겹침 60% 이상(전사 오류 허용)이면 자동 전송하지 않고 다시 듣는다. */
+  function callTranscriptIsEcho(said) {
+    var c = compactSttText(said);
+    if (!c) return true;
+    if (c.length < CALL_MIN_TRANSCRIPT_LEN) return true;
+    if (c === state.callLastSentCompact) return true;
+    var l = state.callLastSpokenCompact || '';
+    if (l.length >= 3) {
+      if (l.indexOf(c) !== -1) return true;
+      if (l.length >= 4 && c.indexOf(l) !== -1) return true;
+      if (c.length >= 5 && l.length >= 5) {
+        var set = {}, i, hit = 0, total = 0;
+        for (i = 0; i < l.length - 1; i++) set[l.substr(i, 2)] = 1;
+        for (i = 0; i < c.length - 1; i++) { total++; if (set[c.substr(i, 2)]) hit++; }
+        if (total > 0 && hit / total >= 0.6) return true;
+      }
+    }
+    return false;
+  }
 
   function clearCallTimers() {
     if (state.callSilenceTimer) { clearTimeout(state.callSilenceTimer); state.callSilenceTimer = null; }
     if (state.callPollTimer) { clearTimeout(state.callPollTimer); state.callPollTimer = null; }
   }
   function stopCallAudioGraph() {
-    try { if (state.callAudioCtx && state.callAudioCtx.close) state.callAudioCtx.close(); } catch (e) {}
-    state.callAudioCtx = null;
+    /* 통화 중에는 AudioContext 를 유지한다(다음 턴 analyser 재사용, iOS resume 잠금 방지).
+       통화 종료(endCall: callActive=false 뒤 forceStopMic) 때만 suspend 한다. */
+    if (state.callActive) return;
+    try { if (state.callAudioCtx && state.callAudioCtx.state === 'running' && state.callAudioCtx.suspend) state.callAudioCtx.suspend(); } catch (e) {}
   }
   function setCallUi(active, status, hint) {
     var panel = $('callPanel');
@@ -2807,13 +2860,29 @@
   }
   function startCall() {
     if (state.callActive) return;
+    if (state.busy || state.sttBusy) { showToast('노바가 답하는 중이에요. 잠깐만요!', 2200); return; }
     stopSpeaking(true);
     clearTimerAlert();
     state.callActive = true;
     state.callStatus = 'dialing';
+    state.callLastSpokenCompact = '';
+    state.callLastSentCompact = '';
+    state.callListenNotBefore = 0;
     setCallStatus('dialing');
     clearCallTimers();
-    state.callPollTimer = setTimeout(function () { state.callPollTimer = null; if (state.callActive) callListenTurn(); }, 400);
+    /* 사용자 탭 제스처 안에서 즉시 AudioContext·getUserMedia 를 연다.
+       iOS Safari 는 setTimeout 뒤 getUserMedia 를 제스처 밖 호출로 보고 실패/정지시킬 수 있다. */
+    ensureCallAudioCtx();
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    var useRecorder = isIOSDevice() || isStandalonePWA() || !SR || state.srFallback === true;
+    if (useRecorder && canRecordAudio()) {
+      startCallRecorderTurn();
+    } else if (SR) {
+      state.callPollTimer = setTimeout(function () { state.callPollTimer = null; if (state.callActive) callListenTurn(); }, 200);
+    } else {
+      endCall(true);
+      showToast('이 브라우저는 음성 인식을 지원하지 않아요. 키보드로 입력해 주세요.', 3600);
+    }
   }
   function endCall(silent) {
     var was = state.callActive;
@@ -2827,7 +2896,9 @@
   }
   function callAfterReply() {
     if (!state.callActive) return;
-    scheduleCallNextListen(220);
+    /* TTS 종료 직후의 잔향·에코가 마이크로 들어가지 않게 700ms 기다렸다가 다시 듣는다 */
+    state.callListenNotBefore = Date.now() + CALL_TTS_COOLDOWN_MS;
+    scheduleCallNextListen(CALL_TTS_COOLDOWN_MS);
   }
   function scheduleCallNextListen(delay) {
     clearCallTimers();
@@ -2837,6 +2908,8 @@
   function callSendTurn(said) {
     if (!state.callActive) return;
     if (state.busy) { scheduleCallNextListen(300); return; }
+    if (callTranscriptIsEcho(said)) { scheduleCallNextListen(CALL_IDLE_RESTART_MS); return; }
+    state.callLastSentCompact = compactSttText(said);
     clearCallTimers();
     setCallStatus('thinking');
     handleSend(said);
@@ -2844,6 +2917,8 @@
   function callListenTurn() {
     if (!state.callActive) return;
     if (state.busy || state.sttBusy) { scheduleCallNextListen(300); return; }
+    if (state.callListenNotBefore && Date.now() < state.callListenNotBefore) { scheduleCallNextListen(state.callListenNotBefore - Date.now()); return; }
+    if (isAudioSpeaking()) { scheduleCallNextListen(250); return; }
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     var useRecorder = isIOSDevice() || isStandalonePWA() || !SR || state.srFallback === true;
     if (useRecorder && canRecordAudio()) { startCallRecorderTurn(); return; }
@@ -2937,17 +3012,16 @@
      1.5초 조용하면 자동으로 녹음을 끝내 /stt 로 보낸다. 말소리가 없었으면 업로드 없이 다시 듣는다. */
   function startCallRecorderTurn() {
     if (!canRecordAudio()) { endCall(true); showToast('이 브라우저는 마이크 녹음을 지원하지 않아요. 키보드로 입력해 주세요.', 3600); return; }
-    setCallStatus('listening');
+    if (state.callStatus !== 'dialing') setCallStatus('dialing');
     stopSpeaking();
     clearTimerAlert();
+    ensureCallAudioCtx();
     state.micMode = 'rec';
     state.recDoUpload = true;
     state.micSession = (state.micSession || 0) + 1;
     var session = state.micSession;
     state.recChunks = [];
     state.recSpeechSeen = false;
-    setMicLive(true, 'rec');
-    setFace('listening');
     var ask = function (c) { return navigator.mediaDevices.getUserMedia(c); };
     var req;
     try { req = ask({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
@@ -2975,22 +3049,25 @@
       };
       rec.onstop = function () { handleCallRecorderStop(rec, session); };
       try { rec.start(); } catch (e) { cancelRecorder(); endCall(true); showToast('녹음을 시작하지 못했어요. 잠시 뒤 다시 시도해 주세요.', 3600); return; }
+      setCallStatus('listening');
+      setMicLive(true, 'rec');
+      setFace('listening');
 
       /* 음량 감지(WebAudio Analyser) — 실패해도 최대 길이(CALL_MAX_REC_MS)에서 자동 종료 */
       var analyser = null, buf = null;
       try {
-        var AC = window.AudioContext || window.webkitAudioContext;
-        if (AC) {
-          state.callAudioCtx = new AC();
-          var src = state.callAudioCtx.createMediaStreamSource(stream);
-          analyser = state.callAudioCtx.createAnalyser();
+        var actx = ensureCallAudioCtx();
+        if (actx) {
+          var src = actx.createMediaStreamSource(stream);
+          analyser = actx.createAnalyser();
           analyser.fftSize = 1024;
           src.connect(analyser);
           buf = new Uint8Array(analyser.fftSize);
         }
-      } catch (e) { analyser = null; state.callAudioCtx = null; }
+      } catch (e) { analyser = null; }
       var startedAt = Date.now();
       var silenceSince = 0;
+      var loudRun = 0;
       clearCallTimers();
       state.callPollTimer = setInterval(function () {
         if (!state.callActive || state.mediaRecorder !== rec) return;
@@ -3003,10 +3080,16 @@
             rms = Math.sqrt(sum / buf.length);
           } catch (e) { rms = 0; }
         }
-        if (rms > CALL_VOLUME_THRESHOLD) { state.recSpeechSeen = true; silenceSince = 0; }
-        else if (state.recSpeechSeen) {
-          if (!silenceSince) silenceSince = Date.now();
-          if (Date.now() - silenceSince >= CALL_SILENCE_MS) { stopCallRecorder(rec); return; }
+        if (rms > CALL_VOLUME_THRESHOLD) {
+          loudRun++;
+          if (loudRun >= CALL_MIN_SPEECH_FRAMES) state.recSpeechSeen = true; /* 일정 시간 이상 이어져야 말로 인정 */
+          silenceSince = 0;
+        } else {
+          loudRun = 0;
+          if (state.recSpeechSeen) {
+            if (!silenceSince) silenceSince = Date.now();
+            if (Date.now() - silenceSince >= CALL_SILENCE_MS) { stopCallRecorder(rec); return; }
+          }
         }
         if (Date.now() - startedAt >= CALL_MAX_REC_MS) stopCallRecorder(rec);
       }, 100);
