@@ -234,6 +234,14 @@ body.no-scroll{overflow:hidden}
 .msg.assistant.is-care .bubble{
   background:rgba(57,139,255,.1);border-color:rgba(57,139,255,.38);
 }
+/* 말풍선 안의 지도·길찾기 등 안전 링크 — 길어도 가로로 넘치지 않게 줄바꿈 허용 */
+.bubble a.bubble-link{
+  color:#8CC8FF;text-decoration:underline;text-decoration-color:rgba(140,200,255,.55);
+  text-underline-offset:2px;overflow-wrap:anywhere;word-break:break-all;cursor:pointer;
+}
+.bubble a.bubble-link:hover,.bubble a.bubble-link:focus-visible{color:#B9DCFF;text-decoration-color:currentColor}
+.msg.user .bubble a.bubble-link{color:#fff;text-decoration-color:rgba(255,255,255,.7)}
+.msg.user .bubble a.bubble-link:hover,.msg.user .bubble a.bubble-link:focus-visible{color:#fff}
 .msg-meta{display:flex;align-items:center;gap:8px;padding:0 4px;font-size:10.5px;color:#7F8FA6}
 .report-btn{
   border:1px solid rgba(255,255,255,.13);background:transparent;
@@ -870,6 +878,9 @@ body.no-scroll{overflow:hidden}
   box-shadow:0 6px 18px -16px rgba(15,35,70,.35);
 }
 :root[data-theme="light"] .msg.assistant.is-care .bubble{background:rgba(31,111,235,.08);border-color:rgba(31,111,235,.35)}
+:root[data-theme="light"] .msg.assistant .bubble a.bubble-link{color:#1450c8;text-decoration-color:rgba(20,80,200,.5)}
+:root[data-theme="light"] .msg.assistant .bubble a.bubble-link:hover,
+:root[data-theme="light"] .msg.assistant .bubble a.bubble-link:focus-visible{color:#0d3fa6;text-decoration-color:currentColor}
 :root[data-theme="light"] .msg-meta{color:#66788f}
 :root[data-theme="light"] .report-btn{border-color:rgba(15,35,70,.16);color:#4a5b72}
 :root[data-theme="light"] .report-btn:hover{border-color:rgba(200,60,60,.5);color:#b02a2a}

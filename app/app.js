@@ -20,7 +20,8 @@
     memos: 'nova.max.app.memos.v1',
     reported: 'nova.max.app.reported.v1',
     settings: 'nova.max.app.settings.v1',
-    timer: 'nova.max.app.timer.v1'
+    timer: 'nova.max.app.timer.v1',
+    geo: 'nova.max.app.geo.v1'
   };
   var MAX_CHAT = 60;
   var MAX_MEMOS = 100;
@@ -366,6 +367,26 @@
     return card;
   }
 
+  /** 말풍선 본문 DOM — innerHTML 없이 텍스트는 텍스트 노드, http/https URL만 안전한 <a> 로 바꾼다.
+      줄바꿈은 .bubble 의 white-space:pre-wrap 으로 유지되고, 링크는 새 탭(target=_blank · noopener noreferrer nofollow). */
+  function buildBubbleNode(text) {
+    var bubble = el('div', 'bubble');
+    var parts = splitSafeLinks(text);
+    for (var i = 0; i < parts.length; i++) {
+      var part = parts[i];
+      if (part.type === 'link') {
+        var a = el('a', 'bubble-link', part.label);
+        a.href = part.href;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer nofollow';
+        bubble.appendChild(a);
+      } else if (part.text) {
+        bubble.appendChild(document.createTextNode(part.text));
+      }
+    }
+    return bubble;
+  }
+
   function renderMessage(msg) {
     var isUser = msg.role === 'user';
     var wrap = el('div', 'msg ' + (isUser ? 'user' : 'assistant'));
@@ -384,7 +405,7 @@
     } else if (msg.kind === 'care') {
       wrap.appendChild(buildCareNode());
     } else {
-      wrap.appendChild(el('div', 'bubble', msg.text));
+      wrap.appendChild(buildBubbleNode(msg.text));
     }
 
     /* 사용자 메시지에 링크 미리보기 카드(성공·불러오는 중·실패) */
@@ -408,10 +429,19 @@
   function renderAllChat() {
     clearNode(chatLog);
     for (var i = 0; i < chat.length; i++) renderMessage(chat[i]);
-    scrollChatBottom();
+    scrollChatBottom(true);
   }
-  function scrollChatBottom() {
+  /* instant=true: 첫 렌더·대화 복원 때는 CSS scroll-behavior:smooth 애니메이션을 건너뛰고 바로 맨 아래로
+     (긴 대화 기록이 있는 기기에서 로드 때마다 화면이 부드럽게 훑고 내려가는 깜박임·리플로우를 막는다). */
+  function scrollChatBottom(instant) {
     if (!chatLog) return;
+    if (instant) {
+      var prev = chatLog.style.scrollBehavior;
+      chatLog.style.scrollBehavior = 'auto';
+      chatLog.scrollTop = chatLog.scrollHeight;
+      chatLog.style.scrollBehavior = prev;
+      return;
+    }
     chatLog.scrollTop = chatLog.scrollHeight;
   }
   function persistChat() {
@@ -598,10 +628,12 @@
       if (typeof window.speechSynthesis.getVoices !== 'function') { cb(); return; }
     } catch (e) { cb(); return; }
     var done = false;
+    var voiceReadyTimer = null;
     var finish = function () {
       if (done) return;
       done = true;
       try { window.speechSynthesis.removeEventListener('voiceschanged', finish); } catch (e) {}
+      if (voiceReadyTimer) { clearTimeout(voiceReadyTimer); voiceReadyTimer = null; }
       loadTtsVoices();
       cb();
     };
@@ -609,7 +641,7 @@
       if (typeof window.speechSynthesis.addEventListener === 'function') window.speechSynthesis.addEventListener('voiceschanged', finish);
       else window.speechSynthesis.onvoiceschanged = finish;
     } catch (e) {}
-    setTimeout(finish, 700);
+    voiceReadyTimer = setTimeout(finish, 700);
   }
 
   function isKoreanVoice(v) {
@@ -1347,6 +1379,7 @@
           clearTimeout(timer);
           var c = pos && pos.coords;
           if (!c) { reject(new Error('geo-bad')); return; }
+          saveGeoCache(c.latitude, c.longitude);
           resolve({ lat: c.latitude, lon: c.longitude });
         }, function (err) {
           if (done) return;
@@ -1392,6 +1425,61 @@
       });
     }).catch(function () {
       return { text: '해, 지금 날씨 정보를 가져오지 못했어. Open-Meteo 날씨 서버에 연결이 안 됐어. 잠시 뒤에 다시 물어봐 줄래? (인터넷 연결을 확인해 보면 좋아.)', source: 'weather', failed: true };
+    });
+  }
+
+  /* ─────────────────── 내 위치(위도·경도) → /web-demo { lat, lon } 연동 ───────────────────
+     · 페이지 로드·인사·타이핑만으로는 위치 권한을 절대 묻지 않는다(getCurrentPosition 자동 호출 0).
+     · 사용자가 날씨 질문 등 직접 허용해서 얻은 좌표를 localStorage 에 캐시하고(최대 2시간),
+       장소·길찾기·근처·날씨 질문이면 /web-demo 본문에 lat/lon 을 함께 보낸다(워커 OSRM 출발지).
+     · 권한이 'granted'로 이미 허용된 브라우저에서만 짧게 조용히 새로 받고, 'prompt'/'unknown'이면
+       캐시된 좌표만 쓴다 — 이 경로에서 권한 팝업을 띄우는 일은 없다. */
+  var GEO_MESSAGE_TIMEOUT_MS = 2500;
+  var GEO_CACHE_MAX_AGE_MS = 2 * 60 * 60 * 1000;
+  var GEO_QUERY_RE = /(근처|주변|가까운|가까이|근방|인근|위치|주소|어떻게\s*가|어떻게\s*가요|가는\s*법|가는\s*길|가려면|길찾기|길\s*찾|경로|최단|대중교통|도보|걸어서|맛집|식당|음식점|카페|병원|약국|찜질방|사우나|한증막|목욕탕|주차장|호텔|모텔|마트|편의점|은행|정류장|지하철|전철|아파트|학교|공원|숙소|가게|상점|매장|날씨|기온|몇\s*도|온도|우산|강수|미세\s*먼지|초미세\s*먼지|weather)/;
+  function validCoord(lat, lon) {
+    var la = Number(lat), lo = Number(lon);
+    return isFinite(la) && isFinite(lo) && la >= -90 && la <= 90 && lo >= -180 && lo <= 180;
+  }
+  function isGeoIntentQuery(text) { return GEO_QUERY_RE.test(String(text || '')); }
+  function loadGeoCache() {
+    var g = loadStore(STORE.geo, null);
+    if (!g || typeof g !== 'object') return null;
+    var lat = Number(g.lat), lon = Number(g.lon), ts = Number(g.ts);
+    if (!validCoord(lat, lon) || !isFinite(ts)) return null;
+    var age = Date.now() - ts;
+    if (age < -60000 || age > GEO_CACHE_MAX_AGE_MS) return null;
+    return { lat: lat, lon: lon, ts: ts };
+  }
+  function saveGeoCache(lat, lon) {
+    if (!validCoord(lat, lon)) return;
+    saveStore(STORE.geo, { lat: Math.round(Number(lat) * 1e5) / 1e5, lon: Math.round(Number(lon) * 1e5) / 1e5, ts: Date.now() });
+  }
+  /* Permissions API 는 팝업 없이 현재 권한 상태만 읽는다. 지원 안 하는 브라우저(Safari 등)는 'unknown'. */
+  function geolocationPermissionState() {
+    return new Promise(function (resolve) {
+      var done = false;
+      var finish = function (v) { if (done) return; done = true; resolve(v); };
+      try {
+        if (!navigator.permissions || typeof navigator.permissions.query !== 'function') { finish('unknown'); return; }
+        var p = navigator.permissions.query({ name: 'geolocation' });
+        if (!p || typeof p.then !== 'function') { finish('unknown'); return; }
+        setTimeout(function () { finish('unknown'); }, 400);
+        p.then(function (st) { finish(st && st.state ? st.state : 'unknown'); }, function () { finish('unknown'); });
+      } catch (e) { finish('unknown'); }
+    });
+  }
+  /** 장소·길찾기·근처·날씨 질문이면 함께 보낼 내 좌표 { lat, lon } — 없으면 null. */
+  function resolveGeoForQuery(text) {
+    if (!isGeoIntentQuery(text)) return Promise.resolve(null);
+    var cached = loadGeoCache();
+    return geolocationPermissionState().then(function (perm) {
+      if (perm !== 'granted') return cached ? { lat: cached.lat, lon: cached.lon } : null;
+      return currentPosition(GEO_MESSAGE_TIMEOUT_MS).then(function (p) {
+        return { lat: p.lat, lon: p.lon };
+      }, function () {
+        return cached ? { lat: cached.lat, lon: cached.lon } : null;
+      });
     });
   }
 
@@ -1607,6 +1695,41 @@
   }
   /* __LINK_PREVIEW_PURE_END__ */
 
+  /* 메시지 글을 '글자 그대로' 조각과 '안전한 http(s) 링크' 조각으로 나눈다.
+     말풍선은 innerHTML 없이 이 조각들로 DOM 노드를 만들어 렌더링한다(XSS 차단).
+     · http/https 절대 URL 만 링크가 된다 — javascript: · data: · 상대경로 · ftp 는 글자 그대로 남는다.
+     · 마크다운 [표시글](https://…) 은 표시글을 링크 이름으로, 일반 URL 은 URL 전체를 이름으로 쓴다.
+     · URL 끝에 붙은 문장 구두점·짝 안 맞는 닫는 괄호는 링크에서 떼어 글자로 남긴다. */
+  /* __LINK_SPLIT_PURE_START__ */
+  function splitSafeLinks(raw) {
+    var s = String(raw == null ? '' : raw);
+    var out = [];
+    if (!s) return out;
+    var re = /\[([^\[\]\n]{1,120})\]\((https?:\/\/[^\s<>"'`]+)\)|https?:\/\/[^\s<>"'`]+/gi;
+    var last = 0, m;
+    while ((m = re.exec(s))) {
+      var start = m.index, end = re.lastIndex, href = '', label = '';
+      if (m[1] !== undefined && m[2] !== undefined) {
+        href = safeHttpUrl(trimUrlTrailing(m[2]));
+        label = m[1];
+        if (!href) continue;
+      } else {
+        var trimmed = trimUrlTrailing(m[0]);
+        href = safeHttpUrl(trimmed);
+        if (!href) continue;
+        end = start + trimmed.length;
+        re.lastIndex = end;
+        label = trimmed;
+      }
+      if (start > last) out.push({ type: 'text', text: s.slice(last, start) });
+      out.push({ type: 'link', href: href, label: label });
+      last = end;
+    }
+    if (last < s.length) out.push({ type: 'text', text: s.slice(last) });
+    return out;
+  }
+  /* __LINK_SPLIT_PURE_END__ */
+
   function fetchLinkPreview(url) {
     var api = NOVA_API_BASE + '/link-preview?url=' + encodeURIComponent(url);
     return fetchWithTimeout(api, {
@@ -1678,12 +1801,18 @@
     scrollChatBottom();
   }
 
-  /* NOVA MAX AI 서버(nova-max-api) /web-demo — API 키는 브라우저 코드에 없다. */
-  function callNova(text, history) {
+  /* NOVA MAX AI 서버(nova-max-api) /web-demo — API 키는 브라우저 코드에 없다.
+     geo 가 있으면 { message, history, lat, lon } 으로 보낸다(워커 v1.2.5+ 가 OSRM 길찾기 출발 좌표로 사용). */
+  function callNova(text, history, geo) {
+    var payload = { message: text, history: history || [] };
+    if (geo && validCoord(geo.lat, geo.lon)) {
+      payload.lat = Math.round(Number(geo.lat) * 1e5) / 1e5;
+      payload.lon = Math.round(Number(geo.lon) * 1e5) / 1e5;
+    }
     return fetchWithTimeout(NOVA_DEMO_API, {
       method: 'POST', mode: 'cors', credentials: 'omit', cache: 'no-store',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ message: text, history: history || [] })
+      body: JSON.stringify(payload)
     }, 25000).then(function (res) {
       if (res.status === 429) throw new Error('nova-429');
       if (!res.ok) throw new Error('nova-http-' + res.status);
@@ -1897,7 +2026,10 @@
         return;
       }
       var novaMessage = preview ? buildLinkPreviewMessage(text, preview) : text;
-      callNova(novaMessage, buildNovaHistory(text)).then(function (res) {
+      var novaHistory = buildNovaHistory(text);
+      resolveGeoForQuery(text).then(function (geo) {
+        return callNova(novaMessage, novaHistory, geo);
+      }).then(function (res) {
         return normalizeAiResult(res, paradox);
       }).catch(function (err) {
         var o;
