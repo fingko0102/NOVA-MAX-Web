@@ -16,7 +16,7 @@
   --ease-out:cubic-bezier(.22,.68,.27,1);
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html{-webkit-text-size-adjust:100%;background:var(--bg);height:100%}
+html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;background:var(--bg);height:100%}
 /* 앱 셸: 화면 높이에 딱 맞춘 flex column. 대화 로그만 남는 높이를 채우고 스크롤하고
    헤더·얼굴 카드·탭·추천 칩·입력바는 고정 → 주소창 + 3버튼 바가 있는 인앱 브라우저에서도 입력칸이 잘리지 않음 */
 body{
@@ -36,7 +36,11 @@ body{
   -webkit-font-smoothing:antialiased;
 }
 a{color:inherit;text-decoration:none}
-button,input,select{font-family:inherit}
+button,input,select,textarea{font-family:inherit}
+/* iOS 자동 확대 방지: 입력 요소는 최소 16px */
+input,textarea,select{font-size:16px}
+/* 터치 지연(300ms)·더블탭 확대 제거 */
+button,a,[role="button"],.tab,.quick-chip,.preset,.mini-btn,.icon-btn,.send,.face-card,.modal-btn,.seg-btn,.report-btn{touch-action:manipulation}
 img{display:block;max-width:100%}
 [hidden]{display:none!important}
 body.no-scroll{overflow:hidden}
@@ -243,6 +247,39 @@ body.no-scroll{overflow:hidden}
   border:1px dashed rgba(255,255,255,.14);border-radius:12px;padding:6px 10px;
 }
 
+/* 링크 미리보기 카드 — 사용자 메시지 아래 (라이트/다크 모두 대비 확보) */
+.link-preview{
+  width:100%;border-radius:14px;overflow:hidden;
+  background:#0f1828;border:1px solid rgba(57,139,255,.3);
+  box-shadow:0 8px 22px -16px rgba(57,139,255,.55);
+  animation:msgIn .22s ease-out;
+}
+.link-preview .lp-link{
+  display:flex;flex-direction:column;gap:3px;padding:10px 12px;
+  color:var(--text);text-decoration:none;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.link-preview .lp-link:hover,.link-preview .lp-link:focus-visible{background:rgba(57,139,255,.09)}
+.lp-top{display:flex;align-items:center;gap:6px;min-width:0;font-size:11px;font-weight:700;color:#9CC6FF}
+.lp-badge{
+  flex:0 0 auto;font-size:10px;font-weight:800;letter-spacing:.02em;
+  color:#B8D8FF;background:rgba(57,139,255,.16);border:1px solid rgba(57,139,255,.36);
+  border-radius:999px;padding:1px 7px;line-height:1.5;
+}
+.lp-site{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lp-title{
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  font-size:13.5px;font-weight:800;line-height:1.42;color:#F2F7FF;overflow-wrap:anywhere;word-break:break-word;
+}
+.lp-host{font-size:11px;line-height:1.4;color:#9DB2CD;overflow-wrap:anywhere;word-break:break-all}
+.lp-desc{
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+  margin-top:2px;font-size:12px;line-height:1.52;color:#C3D2E6;overflow-wrap:anywhere;word-break:break-word;
+}
+.link-preview.is-loading,.link-preview.is-error{box-shadow:none}
+.link-preview.is-error{border-color:rgba(255,255,255,.14);background:rgba(18,27,43,.6)}
+.lp-state{display:block;padding:8px 12px;font-size:11.5px;line-height:1.5;color:#9DB2CD}
+
 /* PARADOX 3관점 카드 */
 .paradox{display:grid;gap:8px;width:100%}
 .pv{border-radius:14px;padding:10px 12px;border:1px solid;font-size:13.5px;line-height:1.62}
@@ -288,7 +325,7 @@ body.no-scroll{overflow:hidden}
 .chat-input{
   flex:1;min-width:0;height:46px;padding:0 14px;
   border-radius:14px;border:1px solid rgba(255,255,255,.12);
-  background:#0C121E;color:var(--text);font-size:15px;outline:none;
+  background:#0C121E;color:var(--text);font-size:16px;outline:none;
 }
 .chat-input:focus{border-color:rgba(57,139,255,.65);box-shadow:0 0 0 3px rgba(57,139,255,.18)}
 .chat-input::placeholder{color:#6F819A}
@@ -299,10 +336,20 @@ body.no-scroll{overflow:hidden}
   -webkit-tap-highlight-color:transparent;
 }
 .send:disabled{opacity:.5}
+/* 마이크 버튼: 최소 44×44 터치 영역 + 켜져 있을 때만 빨간 펄스 */
+.mic-btn{width:44px;height:44px;min-width:44px;min-height:44px;touch-action:manipulation}
 .mic-btn.is-live{
-  border-color:rgba(57,139,255,.75);background:rgba(57,139,255,.22);
+  border-color:rgba(255,90,90,.85);background:rgba(255,70,70,.22);
   animation:micPulse 1.1s ease-out infinite;
 }
+/* 마이크가 켜져 있을 때만 보이는 문구 바 */
+.mic-live{
+  flex:0 0 auto;margin:4px 0 2px;padding:5px 10px;border-radius:999px;text-align:center;
+  font-size:11.5px;font-weight:800;letter-spacing:-.005em;line-height:1.4;
+  color:#FFD9D9;background:rgba(255,70,70,.15);border:1px solid rgba(255,90,90,.55);
+  animation:micBarPulse 1.2s ease-in-out infinite;
+}
+:root[data-theme="light"] .mic-live{color:#9c1616;background:rgba(230,50,50,.09);border-color:rgba(220,45,45,.45)}
 
 /* ── 도구 ── */
 .tool-card{
@@ -335,9 +382,9 @@ body.no-scroll{overflow:hidden}
 .preset:hover{border-color:rgba(57,139,255,.6)}
 .custom-row{display:flex;align-items:center;gap:6px}
 .num-input{
-  width:66px;height:38px;border-radius:10px;
+  width:66px;height:40px;border-radius:10px;
   border:1px solid rgba(255,255,255,.12);background:#0C121E;
-  color:var(--text);font-size:14px;text-align:center;outline:none;
+  color:var(--text);font-size:16px;text-align:center;outline:none;
 }
 .num-input:focus{border-color:rgba(57,139,255,.6)}
 .unit{font-size:12px;color:#93A3BA}
@@ -444,7 +491,7 @@ body.no-scroll{overflow:hidden}
 .field select,.key-block input{
   width:100%;height:44px;padding:0 12px;border-radius:12px;
   border:1px solid rgba(255,255,255,.12);background:#0A101B;
-  color:var(--text);font-size:14px;outline:none;
+  color:var(--text);font-size:16px;outline:none;
 }
 .field select:focus,.key-block input:focus{border-color:rgba(57,139,255,.65);box-shadow:0 0 0 3px rgba(57,139,255,.18)}
 .key-block{
@@ -463,8 +510,8 @@ body.no-scroll{overflow:hidden}
 
 /* ── 토스트 ── */
 .toast{
-  position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));
-  transform:translateX(-50%);z-index:100;
+  position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));
+  transform:translateX(-50%);z-index:100;pointer-events:none;
   max-width:calc(100% - 32px);padding:10px 16px;border-radius:999px;
   background:rgba(16,24,40,.96);border:1px solid rgba(57,139,255,.4);
   color:#EAF2FF;font-size:12.5px;text-align:center;
@@ -480,7 +527,8 @@ body.no-scroll{overflow:hidden}
 @keyframes speakPulse{from{transform:scaleY(.88)}to{transform:scaleY(1.1)}}
 @keyframes tdot{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:1;transform:translateY(-2px)}}
 @keyframes msgIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-@keyframes micPulse{0%{box-shadow:0 0 0 0 rgba(57,139,255,.55)}100%{box-shadow:0 0 0 12px rgba(57,139,255,0)}}
+@keyframes micPulse{0%{box-shadow:0 0 0 0 rgba(255,80,80,.65)}100%{box-shadow:0 0 0 12px rgba(255,80,80,0)}}
+@keyframes micBarPulse{0%,100%{opacity:1}50%{opacity:.7}}
 
 @media (max-width:380px){
   .face-main{--u:1.8px}
@@ -592,6 +640,12 @@ body.no-scroll{overflow:hidden}
   .care-text{font-size:clamp(13.5px,1.8vh,17px)}
   .care-list{font-size:clamp(13px,1.7vh,16px)}
   .msg-hidden-note{font-size:clamp(11.5px,1.5vh,14px)}
+  .lp-badge{font-size:clamp(10px,1.3vh,12.5px);padding:2px clamp(7px,0.7vw,10px)}
+  .lp-top{font-size:clamp(11px,1.4vh,13.5px)}
+  .lp-title{font-size:clamp(13.5px,1.85vh,18px)}
+  .lp-host{font-size:clamp(11px,1.4vh,13.5px)}
+  .lp-desc{font-size:clamp(12px,1.6vh,15.5px)}
+  .lp-state{font-size:clamp(11.5px,1.5vh,14px)}
 
   .quick-chips{gap:8px;padding:8px 2px;margin-top:2px}
   .quick-chip{
@@ -601,7 +655,7 @@ body.no-scroll{overflow:hidden}
   .chat-form{gap:10px;padding-bottom:0}
   .chat-input{
     height:clamp(48px,6.8vh,66px);padding:0 clamp(14px,1.4vw,22px);
-    border-radius:16px;font-size:clamp(15px,2.05vh,21px);
+    border-radius:16px;font-size:clamp(16px,2.05vh,21px);
   }
   .chat-form .icon-btn.mic-btn{
     width:clamp(48px,6.8vh,66px);height:clamp(48px,6.8vh,66px);
@@ -618,7 +672,7 @@ body.no-scroll{overflow:hidden}
   .tool-note{font-size:clamp(12px,1.55vh,15px)}
   .timer-display{font-size:clamp(38px,6vh,60px)}
   .preset{padding:clamp(7px,1.1vh,11px) clamp(12px,1.1vw,17px);font-size:clamp(12.5px,1.65vh,16px)}
-  .num-input{width:clamp(64px,5.5vw,84px);height:clamp(38px,5vh,50px);font-size:clamp(14px,1.8vh,17px)}
+  .num-input{width:clamp(64px,5.5vw,84px);height:clamp(38px,5vh,50px);font-size:clamp(16px,1.8vh,17px)}
   .unit{font-size:clamp(12px,1.55vh,15px)}
   .mini-btn{height:clamp(40px,5.4vh,52px);font-size:clamp(13px,1.7vh,16px);border-radius:13px}
   .memo-item{padding:clamp(10px,1.5vh,15px) clamp(12px,1.2vw,16px)}
@@ -641,7 +695,7 @@ body.no-scroll{overflow:hidden}
   .consent-list{font-size:clamp(13px,1.7vh,16px)}
   .modal-btn{height:clamp(44px,6vh,56px);padding:0 clamp(16px,1.6vw,24px);font-size:clamp(13px,1.75vh,17px);border-radius:13px}
   .field label,.key-block label{font-size:clamp(12px,1.55vh,15px)}
-  .field select,.key-block input{height:clamp(44px,6vh,56px);font-size:clamp(14px,1.8vh,17px)}
+  .field select,.key-block input{height:clamp(44px,6vh,56px);font-size:clamp(16px,1.8vh,17px)}
   .key-block h3{font-size:clamp(13px,1.75vh,16px)}
   .key-mask{font-size:clamp(11.5px,1.5vh,14px)}
   .reason{padding:clamp(9px,1.4vh,15px) clamp(12px,1.2vw,17px);font-size:clamp(13px,1.75vh,16px)}
@@ -797,6 +851,17 @@ body.no-scroll{overflow:hidden}
 :root[data-theme="light"] .report-btn{border-color:rgba(15,35,70,.16);color:#4a5b72}
 :root[data-theme="light"] .report-btn:hover{border-color:rgba(200,60,60,.5);color:#b02a2a}
 :root[data-theme="light"] .msg-hidden-note{color:#66788f;border-color:rgba(15,35,70,.18)}
+:root[data-theme="light"] .link-preview{background:#ffffff;border-color:rgba(31,111,235,.28);box-shadow:0 8px 20px -16px rgba(15,35,70,.4)}
+:root[data-theme="light"] .link-preview .lp-link{color:#0f1e33}
+:root[data-theme="light"] .link-preview .lp-link:hover,
+:root[data-theme="light"] .link-preview .lp-link:focus-visible{background:rgba(31,111,235,.07)}
+:root[data-theme="light"] .lp-top{color:#1a56b8}
+:root[data-theme="light"] .lp-badge{color:#134a9e;background:rgba(31,111,235,.1);border-color:rgba(31,111,235,.34)}
+:root[data-theme="light"] .lp-title{color:#0f1e33}
+:root[data-theme="light"] .lp-host{color:#4d5f78}
+:root[data-theme="light"] .lp-desc{color:#35475f}
+:root[data-theme="light"] .link-preview.is-error{border-color:rgba(15,35,70,.16);background:rgba(255,255,255,.7)}
+:root[data-theme="light"] .lp-state{color:#55677f}
 :root[data-theme="light"] .pv-pro{background:rgba(19,150,110,.08);border-color:rgba(19,150,110,.32)}
 :root[data-theme="light"] .pv-pro .pv-tag{color:#0d7a58}
 :root[data-theme="light"] .pv-con{background:rgba(200,110,10,.09);border-color:rgba(200,110,10,.32)}
@@ -811,7 +876,7 @@ body.no-scroll{overflow:hidden}
 :root[data-theme="light"] .chat-input{background:#fff;border-color:rgba(15,35,70,.16);color:var(--text)}
 :root[data-theme="light"] .chat-input::placeholder{color:#7b8ba1}
 :root[data-theme="light"] .send{background:linear-gradient(135deg,#1f6feb,#1450b8);background-color:#1f6feb;color:#fff}
-:root[data-theme="light"] .mic-btn.is-live{border-color:rgba(31,111,235,.8);background:rgba(31,111,235,.16)}
+:root[data-theme="light"] .mic-btn.is-live{border-color:rgba(220,45,45,.85);background:rgba(230,50,50,.14)}
 
 :root[data-theme="light"] .tool-card{background:rgba(255,255,255,.8)}
 :root[data-theme="light"] .tool-note{color:#55677f}

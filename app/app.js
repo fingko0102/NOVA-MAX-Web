@@ -1,7 +1,7 @@
 /* NOVA MAX 웹앱 — app.js
    - 모든 텍스트는 textContent / DOM 노드로만 렌더링합니다 (innerHTML 사용 안 함).
    - API 키·대화는 이 기기 브라우저(localStorage)에만 저장하고, console에는 아무것도 출력하지 않습니다.
-   - 외부 통신은 https://nova-max-api.fingko.workers.dev(NOVA MAX AI 기본 서버 · /web-demo · /tts · /stt), https://generativelanguage.googleapis.com, https://api.groq.com, https://api.open-meteo.com(실제 날씨) 네 곳만 허용합니다. */
+   - 외부 통신은 https://nova-max-api.fingko.workers.dev(NOVA MAX AI 기본 서버 · /web-demo · /link-preview · /tts · /stt), https://generativelanguage.googleapis.com, https://api.groq.com, https://api.open-meteo.com(실제 날씨) 네 곳만 허용합니다. */
 (function () {
   'use strict';
 
@@ -119,6 +119,8 @@
   }
   function setTheme(setting, silent) {
     var next = normalizeTheme(setting);
+    /* 테마를 바꿀 때 마이크가 켜져 있으면 바로 닫는다 */
+    forceStopMic();
     applyTheme(next);
     saveStore(STORE.settings, settings);
     if (!silent) showToast('테마를 ' + THEME_LABEL[next] + '(으)로 바꿨어요.');
@@ -142,6 +144,11 @@
   var chat = loadStore(STORE.chat, null);
   if (!Array.isArray(chat)) chat = [];
   chat = chat.filter(function (m) { return m && typeof m === 'object' && (m.role === 'user' || m.role === 'assistant') && typeof m.text === 'string'; });
+  /* 저장된 링크 미리보기: 끝난 상태(ok/error)만 유지(불러오는 중 상태가 새로고침 후 남지 않게) */
+  for (var lpIdx = 0; lpIdx < chat.length; lpIdx++) {
+    var lpSaved = chat[lpIdx].linkPreview;
+    if (lpSaved && (typeof lpSaved !== 'object' || (lpSaved.status !== 'ok' && lpSaved.status !== 'error'))) delete chat[lpIdx].linkPreview;
+  }
 
   var memos = loadStore(STORE.memos, null);
   if (!Array.isArray(memos)) memos = [];
@@ -180,6 +187,8 @@
     ttsUnlocked: false,
     lastPlayError: null,
     micMode: '',
+    micSession: 0,
+    srFallback: false,
     mediaRecorder: null,
     mediaStream: null,
     recChunks: [],
@@ -368,6 +377,12 @@
       wrap.appendChild(buildCareNode());
     } else {
       wrap.appendChild(el('div', 'bubble', msg.text));
+    }
+
+    /* 사용자 메시지에 링크 미리보기 카드(성공·불러오는 중·실패) */
+    if (isUser) {
+      var lpNode = buildLinkPreviewNode(msg);
+      if (lpNode) wrap.appendChild(lpNode);
     }
 
     if (!isUser && msg.kind !== 'welcome' && msg.kind !== 'care') {
@@ -1465,6 +1480,191 @@
     });
   }
 
+  /* ─────────────────────────── 링크 미리보기 (nova-max-api /link-preview) ───────────────────────────
+     메시지에 http(s) URL이 있으면 첫 URL 1개를 서버에서 대신 읽어(제목·사이트명·설명) 카드로 보여 주고,
+     /web-demo 로 보내는 메시지에 참고 정보를 함께 넘긴다. DOM은 textContent로만 만들고 링크는 http/https만 허용. */
+  /* __LINK_PREVIEW_PURE_START__ */
+  var LINK_PREVIEW_TIMEOUT_MS = 5000;
+  var LINK_PREVIEW_MAX_URL = 2048;
+  var WEB_DEMO_MAX_MESSAGE_CHARS = 500; /* 워커 /web-demo WEB_DEMO_MAX_INPUT_CHARS 와 동일 */
+  var LINK_PREVIEW_TRAILING_PUNCT = /[.,!?;:'"`…。！？、｡]+$/;
+  var LINK_PREVIEW_BRACKETS = [['(', ')'], ['[', ']'], ['{', '}'], ['（', '）'], ['【', '】'], ['「', '」'], ['『', '』']];
+
+  function countChar(str, ch) {
+    var n = 0;
+    for (var i = 0; i < str.length; i++) if (str.charAt(i) === ch) n++;
+    return n;
+  }
+
+  /** URL 끝에 붙은 문장 구두점과 짝이 안 맞는 닫는 괄호를 떼어 낸다. */
+  function trimUrlTrailing(url) {
+    var out = String(url || '');
+    var prev;
+    do {
+      prev = out;
+      out = out.replace(LINK_PREVIEW_TRAILING_PUNCT, '');
+      var last = out.charAt(out.length - 1);
+      for (var i = 0; i < LINK_PREVIEW_BRACKETS.length; i++) {
+        var open = LINK_PREVIEW_BRACKETS[i][0], close = LINK_PREVIEW_BRACKETS[i][1];
+        if (last === close && countChar(out, close) > countChar(out, open)) {
+          out = out.slice(0, -1);
+          break;
+        }
+      }
+    } while (out !== prev);
+    return out;
+  }
+
+  /** 안전한 http/https 절대 URL 문자열만 돌려준다. 아니면 ''. */
+  function safeHttpUrl(raw) {
+    var s = String(raw == null ? '' : raw).trim();
+    if (!s || s.length > LINK_PREVIEW_MAX_URL) return '';
+    try {
+      var u = new URL(s);
+      if (u.protocol !== 'http:' && u.protocol !== 'https:') return '';
+      if (!u.hostname) return '';
+      return u.href;
+    } catch (e) { return ''; }
+  }
+
+  /** 메시지에서 첫 번째 http(s) URL 1개 추출(문장 끝 구두점·짝 안 맞는 닫는 괄호 제거). 없으면 null. */
+  function extractFirstUrl(text) {
+    var s = String(text == null ? '' : text);
+    var m = /https?:\/\/[^\s<>"'`]+/i.exec(s);
+    if (!m) return null;
+    var url = trimUrlTrailing(m[0]);
+    if (!safeHttpUrl(url)) return null;
+    return url;
+  }
+
+  function cleanPreviewText(v, max) {
+    var s = String(v == null ? '' : v);
+    try { s = s.replace(/[\u0000-\u001F\u007F\u2028\u2029]+/g, ' '); } catch (e) {}
+    s = s.replace(/\s+/g, ' ').trim();
+    return s.slice(0, max);
+  }
+
+  /** /link-preview 응답 JSON → 표시·전송용 객체. ok!==true 거나 URL이 http(s)가 아니면 null. */
+  function normalizeLinkPreview(data, fallbackUrl) {
+    if (!data || data.ok !== true) return null;
+    var url = safeHttpUrl(data.url) || safeHttpUrl(fallbackUrl);
+    if (!url) return null;
+    var hostname = cleanPreviewText(data.hostname, 80);
+    if (!hostname) { try { hostname = new URL(url).hostname; } catch (e) { hostname = ''; } }
+    return {
+      status: 'ok',
+      url: url,
+      hostname: hostname,
+      title: cleanPreviewText(data.title, 120) || hostname || url,
+      description: cleanPreviewText(data.description, 280),
+      siteName: cleanPreviewText(data.siteName, 60)
+    };
+  }
+
+  /** /web-demo 에 함께 보낼 참고 블록 + 사용자 메시지. 워커 500자 제한에 맞춰 참고 블록을 줄인다(본문 우선). */
+  function buildLinkPreviewMessage(text, preview) {
+    var userText = String(text == null ? '' : text).replace(/\s+/g, ' ').trim();
+    if (!preview || preview.status !== 'ok') return userText;
+    var fields = {
+      url: String(preview.url || ''),
+      title: String(preview.title || ''),
+      site: String(preview.siteName || preview.hostname || ''),
+      desc: String(preview.description || '')
+    };
+    function compose(f) {
+      var lines = ['사용자가 보낸 링크 미리보기 참고:', '- URL: ' + f.url];
+      if (f.title) lines.push('- 제목: ' + f.title);
+      if (f.site) lines.push('- 사이트: ' + f.site);
+      if (f.desc) lines.push('- 설명: ' + f.desc);
+      return lines.join('\n') + '\n\n' + userText;
+    }
+    var out = compose(fields);
+    var order = ['desc', 'title', 'site', 'url'];
+    for (var oi = 0; oi < order.length && out.length > WEB_DEMO_MAX_MESSAGE_CHARS; oi++) {
+      var key = order[oi];
+      var cur = fields[key];
+      if (!cur) continue;
+      var overflow = out.length - WEB_DEMO_MAX_MESSAGE_CHARS;
+      var minLen = key === 'url' ? Math.min(cur.length, 24) : 0;
+      fields[key] = cur.slice(0, Math.max(minLen, cur.length - overflow)).replace(/\s+$/, '');
+      out = compose(fields);
+    }
+    if (out.length > WEB_DEMO_MAX_MESSAGE_CHARS) return userText;
+    return out;
+  }
+  /* __LINK_PREVIEW_PURE_END__ */
+
+  function fetchLinkPreview(url) {
+    var api = NOVA_API_BASE + '/link-preview?url=' + encodeURIComponent(url);
+    return fetchWithTimeout(api, {
+      method: 'GET', mode: 'cors', credentials: 'omit', cache: 'no-store',
+      headers: { 'Accept': 'application/json' }
+    }, LINK_PREVIEW_TIMEOUT_MS).then(function (res) {
+      if (!res.ok) throw new Error('link-http-' + res.status);
+      return res.json();
+    }).then(function (data) {
+      var pv = normalizeLinkPreview(data, url);
+      if (!pv) throw new Error('link-empty');
+      return pv;
+    });
+  }
+
+  /** 링크 미리보기 카드 DOM — innerHTML 금지, 모든 글자는 textContent, href는 http/https만. */
+  function buildLinkPreviewNode(msg) {
+    var raw = msg && msg.linkPreview;
+    if (!raw || typeof raw !== 'object') return null;
+    if (raw.status === 'loading') {
+      var box = el('div', 'link-preview is-loading');
+      box.appendChild(el('span', 'lp-state', '🔗 링크 미리보기를 불러오는 중…'));
+      return box;
+    }
+    if (raw.status === 'error') {
+      var errBox = el('div', 'link-preview is-error');
+      errBox.appendChild(el('span', 'lp-state', '🔗 링크 미리보기를 불러오지 못했어'));
+      return errBox;
+    }
+    if (raw.status !== 'ok') return null;
+    /* 저장된 값(localStorage 포함)도 다시 검증한다 */
+    var pv = normalizeLinkPreview({
+      ok: true, url: raw.url, hostname: raw.hostname, title: raw.title,
+      description: raw.description, siteName: raw.siteName
+    }, raw.url);
+    if (!pv) return null;
+    var card = el('div', 'link-preview');
+    var link = el('a', 'lp-link');
+    link.href = pv.url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer nofollow';
+    var top = el('span', 'lp-top');
+    top.appendChild(el('span', 'lp-badge', '링크 미리보기'));
+    if (pv.siteName || pv.hostname) top.appendChild(el('span', 'lp-site', pv.siteName || pv.hostname));
+    link.appendChild(top);
+    link.appendChild(el('span', 'lp-title', pv.title));
+    if (pv.hostname) link.appendChild(el('span', 'lp-host', pv.hostname));
+    if (pv.description) link.appendChild(el('p', 'lp-desc', pv.description));
+    card.appendChild(link);
+    return card;
+  }
+
+  function findMessageNode(id) {
+    if (!chatLog || !id) return null;
+    var kids = chatLog.children;
+    for (var i = 0; i < kids.length; i++) {
+      if (kids[i] && kids[i].getAttribute && kids[i].getAttribute('data-id') === id) return kids[i];
+    }
+    return null;
+  }
+
+  function refreshLinkPreviewNode(msg) {
+    var wrap = findMessageNode(msg && msg.id);
+    if (!wrap) return;
+    var old = wrap.querySelector ? wrap.querySelector('.link-preview') : null;
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var node = buildLinkPreviewNode(msg);
+    if (node) wrap.appendChild(node);
+    scrollChatBottom();
+  }
+
   /* NOVA MAX AI 서버(nova-max-api) /web-demo — API 키는 브라우저 코드에 없다. */
   function callNova(text, history) {
     return fetchWithTimeout(NOVA_DEMO_API, {
@@ -1660,15 +1860,10 @@
     afterReplySay(speech);
   }
 
-  function respond(text) {
-    setSendBusy(true);
-    var typing = showTyping();
-    setFace('thinking');
-    var paradox = isParadox(text);
-    var prov = activeProvider();
-
-    /* 실제 날씨 질문은 Open-Meteo 관측·예보로 바로 답한다 (AI가 '시뮬레이션'이라고 답하지 않게) */
-    if (securePage() && !paradox && isWeatherQuery(text)) {
+  function runRespond(text, preview, paradox, prov, typing) {
+    /* 실제 날씨 질문은 Open-Meteo 관측·예보로 바로 답한다 (AI가 '시뮬레이션'이라고 답하지 않게)
+       링크 미리보기를 받아온 경우에는 링크 내용을 우선 이해하도록 AI로 보낸다. */
+    if (securePage() && !paradox && !preview && isWeatherQuery(text)) {
       answerWeather(text).then(function (out) {
         removeTyping(typing);
         finishReply(out);
@@ -1677,9 +1872,10 @@
     }
 
     if (prov === 'nova' && securePage()) {
-      /* 오프라인 즉시 처리 명령(시간·계산·타이머·메모·3관점)은 먼저 로컬에서 답한다 */
-      var quick = offlineCommand(text);
-      if (!quick && paradox) quick = offlineParadox(text);
+      /* 오프라인 즉시 처리 명령(시간·계산·타이머·메모·3관점)은 먼저 로컬에서 답한다.
+         링크 미리보기가 있으면 링크 내용을 이해해야 하므로 바로 AI로 보낸다. */
+      var quick = preview ? null : offlineCommand(text);
+      if (!quick && paradox && !preview) quick = offlineParadox(text);
       if (quick) {
         setTimeout(function () {
           removeTyping(typing);
@@ -1687,7 +1883,8 @@
         }, 220);
         return;
       }
-      callNova(text, buildNovaHistory(text)).then(function (res) {
+      var novaMessage = preview ? buildLinkPreviewMessage(text, preview) : text;
+      callNova(novaMessage, buildNovaHistory(text)).then(function (res) {
         return normalizeAiResult(res, paradox);
       }).catch(function (err) {
         var o;
@@ -1723,15 +1920,46 @@
     }
   }
 
+  function respond(text, userMsg) {
+    setSendBusy(true);
+    var typing = showTyping();
+    setFace('thinking');
+    var paradox = isParadox(text);
+    var prov = activeProvider();
+    var linkUrl = extractFirstUrl(text);
+
+    if (linkUrl && userMsg) {
+      /* 1) 먼저 '불러오는 중' 카드를 띄우고 2) /link-preview 호출(5초 타임아웃) 3) 성공/실패와 무관하게 대화 계속 */
+      userMsg.linkPreview = { status: 'loading', url: linkUrl };
+      refreshLinkPreviewNode(userMsg);
+      fetchLinkPreview(linkUrl).then(function (pv) {
+        userMsg.linkPreview = pv;
+        persistChat();
+        refreshLinkPreviewNode(userMsg);
+        return pv;
+      }, function () {
+        userMsg.linkPreview = { status: 'error', url: linkUrl };
+        persistChat();
+        refreshLinkPreviewNode(userMsg);
+        return null;
+      }).then(function (pv) {
+        runRespond(text, pv, paradox, prov, typing);
+      });
+      return;
+    }
+    runRespond(text, null, paradox, prov, typing);
+  }
+
   function handleSend(raw) {
     var text = String(raw == null ? '' : raw).replace(/\s+/g, ' ').trim();
     if (!text) return;
     if (state.busy) { showToast('노바가 답하는 중이에요. 잠깐만요!'); return; }
     if (text.length > 1000) text = text.slice(0, 1000);
 
-    /* 새 메시지를 보내면 이전 답변의 읽어 주기·알림음은 멈춘다 */
+    /* 새 메시지를 보내면 이전 답변의 읽어 주기·알림음은 멈추고, 마이크도 즉시 강제로 끈다 */
     stopSpeaking();
     clearTimerAlert();
+    forceStopMic();
 
     var userMsg = { id: newId(), role: 'user', text: text, ts: Date.now() };
     chat.push(userMsg);
@@ -1758,7 +1986,7 @@
       setFace('idle');
       return;
     }
-    respond(text);
+    respond(text, userMsg);
   }
 
   /* ─────────────────────────── 신고 ─────────────────────────── */
@@ -1766,6 +1994,7 @@
   function openReport(id) {
     if (!reportModal || !reportModal.hidden) return;
     state.pendingReportId = id;
+    forceStopMic();
     rememberFocus('report');
     var first = reportModal.querySelector('input[name="reportReason"]');
     if (first) first.checked = true;
@@ -1871,20 +2100,26 @@
   /* 마이크(STT)가 열려 있으면 iOS·안드로이드 모두 오디오 세션이 통화(라디오) 모드로 내려간다.
      TTS·알림음 재생 전에 recognition을 핸들러까지 떼어 내고 abort()한다. */
   function abortRecognitionForAudio() {
-    var active = !!(state.recognition || state.listening || state.micMode === 'rec' || state.mediaRecorder);
+    var active = !!(state.recognition || state.listening || state.micMode === 'rec' || state.mediaRecorder || state.mediaStream);
+    forceStopMic();
+    return active;
+  }
+
+  /* 마이크 완전 강제 종료 — SpeechRecognition·녹음(MediaRecorder)·MediaStream·20초 타이머를 모두 즉시 닫는다.
+     마이크는 사용자가 마이크 버튼을 누를 때만 켜지고, 페이지 이탈·화면 가림·포커스 상실·모달·테마·탭 전환·전송 시 항상 끈다. */
+  function forceStopMic() {
+    /* 1) SpeechRecognition */
     var rec = state.recognition;
     state.recognition = null;
     state.listening = false;
     state.micFinal = '';
-    var micBtn = $('micBtn');
-    if (micBtn) { micBtn.classList.remove('is-live'); micBtn.setAttribute('aria-pressed', 'false'); }
     if (rec) {
       try { rec.onresult = null; rec.onerror = null; rec.onend = null; } catch (e) {}
       try { rec.abort(); } catch (e) { try { rec.stop(); } catch (e2) {} }
     }
-    if (state.micMode === 'rec' || state.mediaRecorder) cancelRecorder();
+    /* 2) MediaRecorder + 스트림 + 타이머 (cancelRecorder 안에서 모두 처리·setMicLive(false)) */
+    cancelRecorder();
     if (state.face === 'listening') setFace('idle');
-    return active;
   }
 
   /* ─────────────────────────── 알림음 (WebAudio) ─────────────────────────── */
@@ -2141,6 +2376,7 @@
   }
   function openSettings() {
     if (!settingsModal || !settingsModal.hidden) return;
+    forceStopMic();
     rememberFocus('settings');
     $('providerSelect').value = settings.provider;
     $('geminiKey').value = settings.geminiKey;
@@ -2270,12 +2506,56 @@
     if (t.indexOf('wav') !== -1) return 'audio/wav';
     return 'audio/mp4';
   }
+  /* ── Whisper 무음/잡음 환각 필터 ──
+     Whisper 가 무음·잡음에서 혼자 뱉는 방송/유튜브 문구('고맙습니다', '시청해 주셔서 감사합니다' 등)를
+     공백·구두점을 뺀 전체 문장 일치로만 걸러 빈 문자열로 만든다.
+     '고맙습니다 오늘 날씨'처럼 다른 내용이 붙은 정상 발화는 통과시킨다. */
+  /* __STT_FILTER_PURE_START__ */
+  var STT_HALLUCINATION_EXACT = [
+    '고맙습니다', '감사합니다', '감사합니다감사합니다', '고맙습니다고맙습니다',
+    '시청해주셔서감사합니다', '시청해주셔서감사해요', '시청해주셔서고맙습니다', '시청해주셔서감사',
+    '구독과좋아요', '구독좋아요', '좋아요와구독', '좋아요구독', '구독과좋아요를부탁드립니다',
+    '시청해주셔서감사합니다구독과좋아요', '구독과좋아요부탁드립니다',
+    '다음영상에서만나요', '다음시간에만나요', '다음에또만나요', '다음영상에서봐요',
+    '수고하셨습니다', '수고하셨습니다여러분', '수고많으셨습니다',
+    '이시각세계였습니다', '이시각세계뉴스였습니다', '이시각뉴스였습니다',
+    '뉴스입니다', '자막제공', '자막제공합니다', '자막제공해드립니다', '한글자막제공', '한국어자막제공',
+    'mbc뉴스', 'kbs뉴스', 'sbs뉴스', 'jtbc뉴스', 'mbn뉴스', 'ytn뉴스', 'tv조선뉴스', '채널a뉴스', '연합뉴스',
+    'mbc뉴스입니다', 'kbs뉴스입니다', 'sbs뉴스입니다', 'jtbc뉴스입니다',
+    '광고를건너뛰십시오', '광고후계속됩니다'
+  ];
+  var STT_HALLUCINATION_PATTERNS = [
+    /^시청해주셔서(감사합니다|감사해요|고맙습니다|감사)$/,
+    /^(감사합니다|고맙습니다)(여러분|시청자여러분)?$/,
+    /^수고하셨습니다(여러분)?$/,
+    /^(구독과좋아요|구독좋아요|좋아요와구독|좋아요구독|구독과알림설정|알림설정과구독|구독좋아요알림설정|구독과좋아요알림설정)(를|이)?(부탁드립니다|부탁해요|눌러주세요|해주세요|눌러주시면감사하겠습니다)?$/,
+    /^다음(영상|시간|에피소드|화)에서(만나요|봐요|뵈요)$/,
+    /^이시각(세계|뉴스)(였습니다|입니다)$/,
+    /^(mbc|kbs|sbs|jtbc|mbn|tv조선|채널a|연합뉴스|ytn)뉴스(입니다)?$/,
+    /^(한국어|한글|영어)?자막(제공|제공합니다|제공해드립니다|제공해요)$/,
+    /^(뉴스입니다|자막제공)$/
+  ];
+  function compactSttText(s) {
+    return String(s == null ? '' : s).toLowerCase().replace(/[^0-9a-z가-힣ㄱ-ㅎㅏ-ㅣ]/g, '');
+  }
+  function isSttHallucination(s) {
+    var c = compactSttText(s);
+    if (!c) return false;
+    if (STT_HALLUCINATION_EXACT.indexOf(c) !== -1) return true;
+    for (var i = 0; i < STT_HALLUCINATION_PATTERNS.length; i++) {
+      if (STT_HALLUCINATION_PATTERNS[i].test(c)) return true;
+    }
+    return false;
+  }
   function normalizeSttText(raw) {
     var s = String(raw == null ? '' : raw).replace(/\s+/g, ' ').trim();
     s = s.replace(/^[.\s…·,]+/, '').replace(/^["'“”‘’]+|["'“”‘’]+$/g, '').trim();
     if (!s || /^[.…!?,~]+$/.test(s)) return '';
+    /* Whisper 무음/잡음 단독 환각은 '' → 호출부에서 "소리가 잘 안 들렸어요" 토스트(자동 전송 차단) */
+    if (isSttHallucination(s)) return '';
     return s.slice(0, 1000);
   }
+  /* __STT_FILTER_PURE_END__ */
   function sttErrorMessage(status, error) {
     if (status === 429 || error === 'rate_limited' || error === 'groq_rate_limited') return '음성 인식 요청이 너무 많아요. 잠시 뒤에 다시 시도해 주세요.';
     if (error === 'too_large') return '녹음이 너무 길어요. 짧게 말해 주세요.';
@@ -2283,13 +2563,24 @@
     if (status === 503 || error === 'stt_unavailable' || error === 'groq_auth_failed') return '지금은 음성 인식 서버를 쓸 수 없어요. 키보드로 입력해 주세요.';
     return '음성 인식을 쓰지 못했어요. 잠시 뒤 다시 시도해 주세요.';
   }
-  function setMicLive(live) {
+  function setMicLive(live, mode) {
     var micBtn = $('micBtn');
     if (micBtn) {
       micBtn.classList.toggle('is-live', !!live);
       micBtn.setAttribute('aria-pressed', live ? 'true' : 'false');
       micBtn.setAttribute('aria-label', live ? '음성 입력 끝내기' : '음성으로 말하기');
     }
+    /* 마이크가 켜져 있을 때만 보이는 빨간 표시·문구 */
+    var bar = $('micLive');
+    if (bar) {
+      bar.hidden = !live;
+      if (live) {
+        var isRec = mode === 'rec' || state.micMode === 'rec';
+        bar.textContent = isRec ? '🔴 녹음 중… 마이크 켜짐 (다시 누르면 끝)' : '🔴 듣는 중… 마이크 켜짐 (다시 누르면 끝)';
+      }
+    }
+    var micForm = $('chatForm');
+    if (micForm) micForm.classList.toggle('is-mic-live', !!live);
   }
   function stopMediaStream() {
     var st = state.mediaStream;
@@ -2306,6 +2597,7 @@
   /* 녹음 취소(업로드 안 함) — TTS·알림음 재생 전, 페이지 이탈 시에도 마이크를 닫는다 */
   function cancelRecorder() {
     state.recDoUpload = false;
+    state.micSession = (state.micSession || 0) + 1;  /* 진행 중인 getUserMedia 응답도 무효화 */
     clearRecTimer();
     var rec = state.mediaRecorder;
     state.mediaRecorder = null;
@@ -2359,8 +2651,10 @@
     clearTimerAlert();
     state.micMode = 'rec';
     state.recDoUpload = true;
+    state.micSession = (state.micSession || 0) + 1;
+    var session = state.micSession;
     state.recChunks = [];
-    setMicLive(true);
+    setMicLive(true, 'rec');
     setFace('listening');
     showToast('말씀해 주세요. 다 말하면 마이크를 다시 눌러 주세요.', 2800);
 
@@ -2369,7 +2663,8 @@
     try { req = ask({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
     catch (e) { req = Promise.reject(e); }
     req.catch(function () { return ask({ audio: true }); }).then(function (stream) {
-      if (state.micMode !== 'rec' || !state.recDoUpload) {
+      /* 그 사이 취소·강제 종료·새 녹음이 시작됐으면 늦게 도착한 스트림을 즉시 닫는다 */
+      if (session !== state.micSession || state.micMode !== 'rec' || !state.recDoUpload) {
         try { var tr = stream.getTracks(); for (var t = 0; t < tr.length; t++) tr[t].stop(); } catch (e) {}
         return;
       }
@@ -2452,8 +2747,9 @@
       try { if (state.recognition) state.recognition.stop(); } catch (e) {}
       return;
     }
-    /* 아이폰(iOS Safari · 홈 화면 PWA)은 SpeechRecognition 이 불안정하므로 녹음 → /stt 로 간다 */
-    var preferRecorder = isIOSDevice() || isStandalonePWA() || !SR;
+    /* 아이폰(iOS Safari · 홈 화면 PWA)은 SpeechRecognition 이 불안정하므로 녹음 → /stt 로 간다.
+       SpeechRecognition 이 실패한 뒤에는 다음 '마이크 버튼 누름'부터 녹음 방식을 쓴다(자동 시작 없음). */
+    var preferRecorder = isIOSDevice() || isStandalonePWA() || !SR || state.srFallback === true;
     if (preferRecorder) {
       if (canRecordAudio()) { startRecorder(); return; }
       if (!SR) {
@@ -2466,7 +2762,6 @@
   }
 
   function startSpeechRecognition(SR) {
-    var micBtn = $('micBtn');
     if (!SR) {
       showToast('이 브라우저는 음성 인식을 지원하지 않아요. Chrome 등에서 써 보거나 키보드로 입력해 주세요.', 3600);
       return;
@@ -2475,6 +2770,8 @@
     stopSpeaking();
     clearTimerAlert();
     var fellBack = false;
+    var session = (state.micSession || 0) + 1;
+    state.micSession = session;
     try {
       var rec = new SR();
       rec.lang = 'ko-KR';
@@ -2484,7 +2781,7 @@
       state.recognition = rec;
       state.listening = true;
       state.micFinal = '';
-      setMicLive(true);
+      setMicLive(true, 'sr');
       setFace('listening');
 
       rec.onresult = function (ev) {
@@ -2502,17 +2799,18 @@
         var code = ev && ev.error ? ev.error : 'unknown';
         if ((code === 'service-not-allowed' || code === 'network' || code === 'language-not-supported') && canRecordAudio()) {
           fellBack = true;
-          return; /* onend 에서 녹음 방식으로 넘어간다 */
+          return; /* onend 에서 녹음 방식 안내(자동 시작하지 않음) */
         }
         var msg = '';
         if (code === 'not-allowed' || code === 'service-not-allowed') msg = '마이크 권한이 필요해요. 브라우저 설정에서 마이크를 허용해 주세요.';
-        else if (code === 'no-speech') msg = '소리가 잘 안 들렸어요. 한 번 더 말해 볼래요?';
+        else if (code === 'no-speech') msg = '소리가 잘 안 들렸어요. 한 번 더 말해 볼까요?';
         else if (code === 'network') msg = '음성 인식 서비스에 연결하지 못했어요. 인터넷을 확인해 주세요.';
         else if (code === 'aborted') msg = '';
         else msg = '음성 인식을 쓰지 못했어요 (' + code + '). 키보드로 입력해 주세요.';
         if (msg) showToast(msg, 3600);
       };
       rec.onend = function () {
+        if (session !== state.micSession) return; /* 강제 종료·취소된 세션의 늦은 onend 는 무시 */
         state.listening = false;
         state.recognition = null;
         setMicLive(false);
@@ -2525,24 +2823,34 @@
           return;
         }
         if (fellBack && canRecordAudio()) {
-          showToast('이 브라우저에선 녹음 방식으로 들을게요.', 2600);
-          startRecorder();
+          /* 자동으로 마이크를 다시 열지 않는다 — 사용자가 마이크 버튼을 다시 누를 때만 녹음 방식으로 */
+          state.srFallback = true;
+          showToast('음성 인식이 안 돼서 자동으로 마이크를 켜지 않았어. 마이크 버튼을 다시 누르면 녹음 방식으로 들을게.', 4200);
         }
       };
       rec.start();
     } catch (e) {
-      state.listening = false;
-      state.recognition = null;
-      setMicLive(false);
-      if (state.face === 'listening') setFace('idle');
-      if (canRecordAudio()) startRecorder();
-      else showToast('음성 인식을 시작하지 못했어요. 잠시 뒤 다시 시도해 주세요.');
+      if (session === state.micSession) {
+        state.listening = false;
+        state.recognition = null;
+        setMicLive(false);
+        if (state.face === 'listening') setFace('idle');
+      }
+      /* 여기서도 녹음을 자동 시작하지 않는다 */
+      if (canRecordAudio()) {
+        state.srFallback = true;
+        showToast('음성 인식을 시작하지 못했어. 마이크 버튼을 다시 누르면 녹음 방식으로 들을게.', 4200);
+      } else {
+        showToast('음성 인식을 시작하지 못했어요. 잠시 뒤 다시 시도해 주세요.', 3600);
+      }
     }
   }
 
   /* ─────────────────────────── 탭 ─────────────────────────── */
   function setTab(name) {
     if (name !== 'chat' && name !== 'tools' && name !== 'robot') name = 'chat';
+    /* 탭을 옮기면 진행 중인 마이크는 즉시 닫는다 */
+    forceStopMic();
     state.tab = name;
     var tabs = document.querySelectorAll('.tab');
     for (var i = 0; i < tabs.length; i++) {
@@ -2959,12 +3267,14 @@
       })(themeChoices[tc]);
     }
 
-    /* 페이지를 떠나면 진행 중인 TTS·알림음·녹음을 정리 */
-    window.addEventListener('pagehide', function () { stopSpeaking(true); clearTimerAlert(); cancelRecorder(); });
+    /* 페이지를 떠나거나 화면이 가려지거나 포커스를 잃으면 TTS·알림음·마이크를 정리 */
+    window.addEventListener('pagehide', function () { stopSpeaking(true); clearTimerAlert(); forceStopMic(); });
+    window.addEventListener('blur', function () { forceStopMic(); });
 
-    /* 탭 복귀 시 타이머 동기화 */
+    /* 탭 복귀 시 타이머 동기화 / 화면이 가려지면 마이크 즉시 종료 */
     document.addEventListener('visibilitychange', function () {
-      if (!document.hidden && state.timer) {
+      if (document.hidden) { forceStopMic(); return; }
+      if (state.timer) {
         if (state.timer.running && state.timer.endAt <= Date.now()) { timerComplete(); return; }
         renderTimer();
       }

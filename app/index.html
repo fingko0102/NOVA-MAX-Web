@@ -17,7 +17,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="NOVA MAX">
-<link rel="stylesheet" href="./app.css?v=5">
+<link rel="stylesheet" href="./app.css?v=6">
 <link rel="stylesheet" href="./season.css?v=1">
 </head>
 <body>
@@ -95,6 +95,8 @@
       <button class="quick-chip" type="button" data-say="12*8 계산해 줘">12×8 계산</button>
       <button class="quick-chip" type="button" data-say="3관점으로 숙제에 AI를 써도 되는지 알려 줘">3관점 분석</button>
     </div>
+
+    <div class="mic-live" id="micLive" role="status" aria-live="polite" hidden></div>
 
     <form class="chat-form" id="chatForm" autocomplete="off">
       <button class="icon-btn mic-btn" id="micBtn" type="button" aria-pressed="false" aria-label="음성으로 말하기">🎤</button>
@@ -264,6 +266,6 @@
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script src="./season.js?v=1" defer></script>
-<script src="./app.js?v=8" defer></script>
+<script src="./app.js?v=9" defer></script>
 </body>
 </html>
