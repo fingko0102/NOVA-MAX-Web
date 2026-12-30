@@ -1,14 +1,16 @@
 /* NOVA MAX 웹앱 — app.js
    - 모든 텍스트는 textContent / DOM 노드로만 렌더링합니다 (innerHTML 사용 안 함).
    - API 키·대화는 이 기기 브라우저(localStorage)에만 저장하고, console에는 아무것도 출력하지 않습니다.
-   - 외부 통신은 https://nova-max-api.fingko.workers.dev(NOVA MAX AI 기본 서버 · /web-demo · /tts), https://generativelanguage.googleapis.com, https://api.groq.com 세 곳만 허용합니다. */
+   - 외부 통신은 https://nova-max-api.fingko.workers.dev(NOVA MAX AI 기본 서버 · /web-demo · /tts · /stt), https://generativelanguage.googleapis.com, https://api.groq.com, https://api.open-meteo.com(실제 날씨) 네 곳만 허용합니다. */
 (function () {
   'use strict';
 
-  var APP_VERSION = '1.0.0';
+  var APP_VERSION = '1.1.0';
   var NOVA_API_BASE = 'https://nova-max-api.fingko.workers.dev';
   var NOVA_DEMO_API = NOVA_API_BASE + '/web-demo';
   var NOVA_TTS_API = NOVA_API_BASE + '/tts';
+  var NOVA_STT_API = NOVA_API_BASE + '/stt';
+  var OPEN_METEO_API = 'https://api.open-meteo.com/v1/forecast';
   var GEMINI_HOST = 'generativelanguage.googleapis.com';
   var GROQ_HOST = 'api.groq.com';
 
@@ -64,7 +66,7 @@
 
   /* ─────────────────────────── 상태 ─────────────────────────── */
   function defaultSettings() {
-    return { provider: 'nova', geminiKey: '', geminiModel: 'gemini-2.5-flash', groqKey: '', groqModel: 'llama-3.3-70b-versatile', tts: true };
+    return { provider: 'nova', geminiKey: '', geminiModel: 'gemini-2.5-flash', groqKey: '', groqModel: 'llama-3.3-70b-versatile', tts: true, theme: 'auto' };
   }
   var settings = loadStore(STORE.settings, null);
   if (!settings || typeof settings !== 'object') settings = defaultSettings();
@@ -76,7 +78,66 @@
     settings.geminiModel = typeof settings.geminiModel === 'string' && settings.geminiModel ? settings.geminiModel : d.geminiModel;
     settings.groqModel = typeof settings.groqModel === 'string' && settings.groqModel ? settings.groqModel : d.groqModel;
     settings.tts = settings.tts !== false;
+    settings.theme = (settings.theme === 'light' || settings.theme === 'dark') ? settings.theme : 'auto';
   })();
+
+  /* ─────────────────────────── 테마 (자동 / 라이트 / 다크) ─────────────────────────── */
+  var THEME_LABEL = { auto: '자동', light: '라이트', dark: '다크' };
+  var THEME_COLOR = { dark: '#05070e', light: '#eef3fb' };
+  function normalizeTheme(v) { return (v === 'light' || v === 'dark') ? v : 'auto'; }
+  function resolvedTheme(setting) {
+    if (setting === 'light' || setting === 'dark') return setting;
+    try { if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) return 'light'; } catch (e) {}
+    return 'dark';
+  }
+  function updateThemeUi() {
+    var btn = document.getElementById('themeToggle');
+    if (btn) {
+      btn.setAttribute('aria-label', '테마 바꾸기 (지금: ' + THEME_LABEL[settings.theme] + ')');
+      btn.setAttribute('title', '테마: ' + THEME_LABEL[settings.theme]);
+    }
+    var segs = document.querySelectorAll('[data-theme-choice]');
+    for (var i = 0; i < segs.length; i++) {
+      var on = segs[i].getAttribute('data-theme-choice') === settings.theme;
+      segs[i].setAttribute('aria-checked', on ? 'true' : 'false');
+      segs[i].classList.toggle('is-on', on);
+    }
+  }
+  function applyTheme(setting) {
+    settings.theme = normalizeTheme(setting);
+    var res = resolvedTheme(settings.theme);
+    try {
+      var root = document.documentElement;
+      root.setAttribute('data-theme', res);
+      root.setAttribute('data-theme-setting', settings.theme);
+    } catch (e) {}
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', THEME_COLOR[res]);
+    var scheme = document.querySelector('meta[name="color-scheme"]');
+    if (scheme) scheme.setAttribute('content', res);
+    updateThemeUi();
+  }
+  function setTheme(setting, silent) {
+    var next = normalizeTheme(setting);
+    applyTheme(next);
+    saveStore(STORE.settings, settings);
+    if (!silent) showToast('테마를 ' + THEME_LABEL[next] + '(으)로 바꿨어요.');
+  }
+  function cycleTheme() {
+    var order = ['auto', 'light', 'dark'];
+    var idx = order.indexOf(settings.theme);
+    setTheme(order[(idx + 1) % order.length]);
+  }
+  function hookThemeMedia() {
+    try {
+      var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null;
+      if (!mq) return;
+      var onChange = function () { if (settings.theme === 'auto') applyTheme('auto'); };
+      if (typeof mq.addEventListener === 'function') mq.addEventListener('change', onChange);
+      else if (typeof mq.addListener === 'function') mq.addListener(onChange);
+    } catch (e) {}
+  }
+  applyTheme(settings.theme);
 
   var chat = loadStore(STORE.chat, null);
   if (!Array.isArray(chat)) chat = [];
@@ -114,6 +175,19 @@
     ttsVoices: [],
     voicesHooked: false,
     audioCtx: null,
+    sharedAudio: null,
+    audioUnlocked: false,
+    ttsUnlocked: false,
+    lastPlayError: null,
+    micMode: '',
+    mediaRecorder: null,
+    mediaStream: null,
+    recChunks: [],
+    recTimer: null,
+    recDoUpload: false,
+    recMime: '',
+    sttBusy: false,
+    weatherCache: {},
     alarmToken: 0,
     alarmNodes: null,
     alarmTimer: null,
@@ -367,6 +441,15 @@
 
   function canSpeak() { return ('speechSynthesis' in window) && (typeof SpeechSynthesisUtterance !== 'undefined'); }
 
+  /* 아이폰(iPhone·iPad·iPadOS) 판별 — iOS Safari / 홈 화면 PWA 는 오디오·음성인식 제약이 다르다 */
+  function isIOSDevice() {
+    try {
+      var ua = navigator.userAgent || '';
+      if (/iPad|iPhone|iPod/.test(ua)) return true;
+      return /Macintosh/.test(ua) && (navigator.maxTouchPoints || 0) > 1;
+    } catch (e) { return false; }
+  }
+
   /* 안드로이드 TV 브라우저 등 TTS 엔진이 없거나 반응하지 않는 기기에서 한 번만 안내 */
   function notifyTtsUnavailable() {
     if (state.ttsUnavailableNotified) return;
@@ -392,6 +475,7 @@
     s = s.replace(/(\d)\s*\*\s*(\d)/g, '$1 곱하기 $2');
     s = s.replace(/=/g, ' 는 ');
     s = s.replace(/&/g, ' 그리고 ');
+    s = s.replace(/°/g, '도');
     s = s.replace(/[‘’‛′]/g, "'");
     s = s.replace(/[“”″]/g, '"');
     s = s.replace(EMOJI_RE, ' ');
@@ -542,14 +626,16 @@
     if (state.speakChunkTimer) { clearTimeout(state.speakChunkTimer); state.speakChunkTimer = null; }
     if (state.speakFallback) { clearTimeout(state.speakFallback); state.speakFallback = null; }
   }
-  /* 서버 /tts 오디오(Audio 요소·blob URL) 정리 */
+  /* 서버 /tts 오디오(Audio 요소·blob URL) 정리 — 공용 <audio> 1개를 재사용한다 */
   function stopServerAudio() {
-    if (state.serverAudio) {
-      try { state.serverAudio.onended = null; state.serverAudio.onerror = null; } catch (e) {}
-      try { state.serverAudio.pause(); } catch (e) {}
-      try { state.serverAudio.src = ''; } catch (e) {}
-      state.serverAudio = null;
+    var a = state.sharedAudio;
+    if (a) {
+      try { a.onended = null; a.onerror = null; } catch (e) {}
+      try { a.pause(); } catch (e) {}
+      try { a.removeAttribute('src'); if (typeof a.load === 'function') a.load(); } catch (e) {}
     }
+    state.serverAudio = null;
+    state.lastPlayError = null;
     if (state.serverObjectUrls && state.serverObjectUrls.length) {
       for (var i = 0; i < state.serverObjectUrls.length; i++) {
         try { URL.revokeObjectURL(state.serverObjectUrls[i]); } catch (e) {}
@@ -635,8 +721,9 @@
     };
     u.onend = next;
     u.onerror = function () { if (!started) failStart(); else next(); };
-    /* onstart가 1.5초 안에 오지 않으면 TTS 엔진이 없는 기기로 보고 안전하게 onDone() 호출 */
-    if (index === 0) startTimer = setTimeout(failStart, TTS_START_TIMEOUT_MS);
+    /* onstart가 1.5초 안에 오지 않으면 TTS 엔진이 없는 기기로 보고 안전하게 onDone() 호출
+       — iOS Safari 는 첫 발화 시작이 조금 느릴 수 있어 3.2초까지 기다린다 */
+    if (index === 0) startTimer = setTimeout(failStart, isIOSDevice() ? 3200 : TTS_START_TIMEOUT_MS);
     /* onend가 오지 않는 기기 대비 워치독: 예상 길이의 1.8배 + 2.5초 */
     state.speakChunkTimer = setTimeout(next, Math.max(2500, chunk.length * 190 + 1500));
     try {
@@ -732,7 +819,14 @@
 
     var failFirst = function () {
       if (state.speakToken !== token) return;
-      notifyTtsUnavailable();
+      var pe = state.lastPlayError;
+      state.lastPlayError = null;
+      if (pe && (pe.name === 'NotAllowedError' || pe.name === 'SecurityError')) {
+        /* iOS 등이 사용자 제스처 없는 재생을 막은 경우 */
+        showToast('소리를 들려면 화면을 한 번 탭해 주세요.', 3600);
+      } else {
+        notifyTtsUnavailable();
+      }
       finishSpeech(token);
     };
 
@@ -743,10 +837,14 @@
       try {
         url = URL.createObjectURL(blob);
         state.serverObjectUrls.push(url);
-        var audio = new Audio(url);
+        /* 아이폰 대비: 매번 Audio 요소를 새로 만들지 않고 첫 사용자 제스처에서 열어 둔 공용 <audio> 의 src 만 바꿔 재생 */
+        var audio = getSharedAudio();
+        if (!audio) throw new Error('no_audio_element');
         state.serverAudio = audio;
         var next = function (failed) {
           if (state.speakToken !== token) return;
+          try { audio.onended = null; audio.onerror = null; } catch (e) {}
+          try { audio.pause(); } catch (e) {}
           try { URL.revokeObjectURL(url); } catch (e) {}
           if (state.serverAudio === audio) state.serverAudio = null;
           if (failed && i === 0) { failFirst(); return; }
@@ -759,9 +857,17 @@
         };
         audio.onended = function () { next(false); };
         audio.onerror = function () { next(true); };
+        try { audio.pause(); } catch (e) {}
+        audio.src = url;
+        try { audio.currentTime = 0; } catch (e) {}
         prefetch(i + 1);
         var played = audio.play();
-        if (played && played.catch) played.catch(function () { next(true); });
+        if (played && typeof played.catch === 'function') {
+          played.catch(function (err) {
+            state.lastPlayError = err || null;
+            next(true);
+          });
+        }
       } catch (e) {
         if (i === 0) failFirst(); else finishSpeech(token);
       }
@@ -1020,7 +1126,7 @@
     }
     if (/뭐\s*할\s*수|할\s*수\s*있|기능|도움말|명령어|사용법|도와줘$/.test(lower)) {
       return {
-        text: '내가 지금 할 수 있는 것들이야.\n• 시간·날짜 — "지금 몇 시야?", "오늘 무슨 요일?"\n• 간단한 계산 — "12*8", "25의 20%는?"\n• 타이머 — "3분 타이머", "10초 후에 알려줘"\n• 메모 — "메모: 우유 사기" (🧰 도구 탭에서 보기)\n• 초성 인사 — ㅎㅇ, ㄱㅅ, ㅇㅋ, ㅂㅂ\n• 3관점 분석 — "3관점으로 ~ 알려 줘"\n⚙ 설정에서 기본 NOVA MAX AI(키 없음)로 대화하거나, Gemini·Groq 키를 직접 넣을 수도 있어!',
+        text: '내가 지금 할 수 있는 것들이야.\n• 시간·날짜 — "지금 몇 시야?", "오늘 무슨 요일?"\n• 날씨 — "오늘 날씨 어때?", "내일 아침 몇 도야?" (Open-Meteo 실제 관측·예보)\n• 간단한 계산 — "12*8", "25의 20%는?"\n• 타이머 — "3분 타이머", "10초 후에 알려줘"\n• 메모 — "메모: 우유 사기" (🧰 도구 탭에서 보기)\n• 초성 인사 — ㅎㅇ, ㄱㅅ, ㅇㅋ, ㅂㅂ\n• 3관점 분석 — "3관점으로 ~ 알려 줘"\n⚙ 설정에서 기본 NOVA MAX AI(키 없음)로 대화하거나, Gemini·Groq 키를 직접 넣을 수도 있어!',
         source: 'offline'
       };
     }
@@ -1040,6 +1146,225 @@
       text: '지금은 인터넷 AI에 연결되어 있지 않아서 기기 안의 오프라인 두뇌로 답하고 있어. 이런 건 바로 답해 줄 수 있어: 시간·날짜, 간단한 계산(12*8), 타이머(3분 타이머), 메모(메모: 우유 사기), 초성 인사(ㅎㅇ·ㄱㅅ·ㅇㅋ), 3관점 분석(3관점으로 …). ⚙ 설정에서 기본 NOVA MAX AI(키 없음)로 대화하거나 Gemini·Groq 키를 직접 넣을 수도 있어!',
       source: 'offline'
     };
+  }
+
+  /* ─────────────────────────── 실제 날씨 (Open-Meteo) ───────────────────────────
+     오늘·내일·모레·내일 아침·몇 도 같은 질문은 Open-Meteo 실제 관측·예보를 받아 로컬에서 정리해 답한다.
+     (AI 서버 /web-demo 는 '실제 날씨 데이터가 없다'는 지침으로 답하기 때문에 날씨만은 직접 답한다.) */
+  var WEATHER_TIMEOUT_MS = 8000;
+  var GEO_TIMEOUT_MS = 3500;
+  var WEATHER_CACHE_MS = 10 * 60 * 1000;
+  var WEATHER_CITIES = [
+    { name: '서울', lat: 37.5665, lon: 126.9780 },
+    { name: '부산', lat: 35.1796, lon: 129.0756 },
+    { name: '대구', lat: 35.8714, lon: 128.6014 },
+    { name: '인천', lat: 37.4563, lon: 126.7052 },
+    { name: '광주', lat: 35.1595, lon: 126.8526 },
+    { name: '대전', lat: 36.3504, lon: 127.3845 },
+    { name: '울산', lat: 35.5384, lon: 129.3114 },
+    { name: '세종', lat: 36.4800, lon: 127.2890 },
+    { name: '수원', lat: 37.2636, lon: 127.0286 },
+    { name: '청주', lat: 36.6424, lon: 127.4890 },
+    { name: '천안', lat: 36.8151, lon: 127.1139 },
+    { name: '제주', lat: 33.4996, lon: 126.5312 },
+    { name: '강릉', lat: 37.7519, lon: 128.8761 },
+    { name: '전주', lat: 35.8242, lon: 127.1480 },
+    { name: '창원', lat: 35.2281, lon: 128.6811 },
+    { name: '포항', lat: 36.0190, lon: 129.3435 },
+    { name: '원주', lat: 37.3422, lon: 127.9202 },
+    { name: '목포', lat: 34.8118, lon: 126.3922 },
+    { name: '여수', lat: 34.7604, lon: 127.6622 },
+    { name: '경주', lat: 35.8562, lon: 129.2247 },
+    { name: '안동', lat: 36.5684, lon: 128.7294 }
+  ];
+  /* '비교·눈치·비밀…' 처럼 날씨와 상관없는 낱말을 먼저 지운다 */
+  var WEATHER_EXCLUDE_RE = /(?:비교|비밀|비싸|비쌌|비용|비행|비율|비디오|비트|비누|비상|비명|비웃|비추천|비추|비방|비판|비즈니스|비서|비키니|비만|비타민|비닐|비료|비축|비중|비례|비슷|비어|비평|비켓|눈치|눈물|눈앞|눈빛|눈동자|눈썹|눈사람|눈가|눈밑|눈부신|눈부셔|눈을|눈에|눈으로|눈감)/g;
+
+  function isWeatherQuery(raw) {
+    var t = String(raw == null ? '' : raw).toLowerCase();
+    if (!t) return false;
+    if (/날씨|기온|몇\s*도|온도|영하|추워|추운|추울|더워|더운|더울|미세\s*먼지|초미세\s*먼지|강수|우산|weather/.test(t)) return true;
+    if (/영상\s*(?:\d|권|도)/.test(t)) return true;
+    var clean = t.replace(WEATHER_EXCLUDE_RE, ' ');
+    if (/(?:^|[\s,.?!~"'()\[\]])비(?:가|는|를|도|와|야|요|올|오|온|옴|올까|오나|오니|올지|와서|왔|예보|소식)?(?=$|[\s,.?!~"'()\[\]])/.test(clean)) return true;
+    if (/(?:^|[\s,.?!~"'()\[\]])눈(?:이|가|은|도|와|오|올|온|옴|올까|오나|오니|올지|와서|왔|예보|소식)?(?=$|[\s,.?!~"'()\[\]])/.test(clean)) return true;
+    return false;
+  }
+  function findWeatherCity(text) {
+    var t = String(text || '');
+    var best = null;
+    for (var i = 0; i < WEATHER_CITIES.length; i++) {
+      var c = WEATHER_CITIES[i];
+      if (t.indexOf(c.name) !== -1 && (!best || c.name.length > best.name.length)) best = c;
+    }
+    return best;
+  }
+  function weatherFocus(text) {
+    var t = String(text || '');
+    if (/(?:모레|모래)/.test(t)) return 'day3';
+    if (/내일\s*(?:아침|오전|7\s*시|07\s*시|8\s*시|08\s*시)/.test(t)) return 'tomorrowMorning';
+    if (/내일/.test(t)) return 'tomorrow';
+    return 'all';
+  }
+  function weatherCodeText(code) {
+    var c = Number(code);
+    if (c === 0) return '맑음';
+    if (c === 1) return '대체로 맑음';
+    if (c === 2) return '구름 조금';
+    if (c === 3) return '흐림';
+    if (c === 45 || c === 48) return '안개';
+    if (c === 51 || c === 53 || c === 55) return '이슬비';
+    if (c === 56 || c === 57) return '어는 이슬비';
+    if (c === 61) return '약한 비';
+    if (c === 63) return '비';
+    if (c === 65) return '강한 비';
+    if (c === 66 || c === 67) return '어는 비';
+    if (c === 71) return '약한 눈';
+    if (c === 73) return '눈';
+    if (c === 75) return '많은 눈';
+    if (c === 77) return '눈 알갱이';
+    if (c === 80 || c === 81 || c === 82) return '소나기';
+    if (c === 85 || c === 86) return '눈 소나기';
+    if (c === 95) return '뇌우';
+    if (c === 96 || c === 99) return '뇌우(우박)';
+    return '날씨 정보';
+  }
+  function tempText(v) {
+    var n = Number(v);
+    if (v === null || v === undefined || !isFinite(n)) return '-';
+    n = Math.round(n * 10) / 10;
+    return n + '°C';
+  }
+  function shortDateLabel(s) {
+    var m = /^\d{4}-(\d{2})-(\d{2})/.exec(String(s || ''));
+    return m ? (Number(m[1]) + '/' + Number(m[2])) : '';
+  }
+  function hourlyValueAt(hourly, dateStr, hour) {
+    if (!hourly || !Array.isArray(hourly.time)) return null;
+    var prefix = dateStr + 'T' + pad2(hour);
+    var idx = -1;
+    for (var i = 0; i < hourly.time.length; i++) {
+      if (String(hourly.time[i]).slice(0, 13) === prefix) { idx = i; break; }
+    }
+    if (idx === -1) return null;
+    var arr = hourly.temperature_2m;
+    if (!arr || idx >= arr.length) return null;
+    var v = Number(arr[idx]);
+    return isFinite(v) ? v : null;
+  }
+  function buildWeatherReply(data, info, query) {
+    var cur = data && data.current;
+    var daily = data && data.daily;
+    if (!cur || !daily || !Array.isArray(daily.time) || daily.time.length < 3) return null;
+    var focus = weatherFocus(query);
+    var tm = /^\d{4}-(\d{2})-(\d{2})T(\d{2})/.exec(String(cur.time || ''));
+    var stamp = tm ? (Number(tm[1]) + '월 ' + Number(tm[2]) + '일 ' + Number(tm[3]) + '시') : '';
+    var place = info && info.place ? info.place : '현재 위치';
+    var lines = [];
+    lines.push('📍 ' + place + ' · Open-Meteo 실제 관측·예보' + (stamp ? ' (' + stamp + ' 기준)' : ''));
+    if (info && info.note) lines.push('ℹ️ ' + info.note);
+
+    var feels = (cur.apparent_temperature !== undefined && cur.apparent_temperature !== null) ? ' · 체감 ' + tempText(cur.apparent_temperature) : '';
+    lines.push('• 지금: ' + tempText(cur.temperature_2m) + ' · ' + weatherCodeText(cur.weather_code) + feels);
+
+    var days = ['오늘', '내일', '모레'];
+    for (var i = 0; i < 3; i++) {
+      var seg = '• ' + days[i] + '(' + shortDateLabel(daily.time[i]) + '): 최고 ' + tempText(daily.temperature_2m_max && daily.temperature_2m_max[i]) + ' / 최저 ' + tempText(daily.temperature_2m_min && daily.temperature_2m_min[i]) + ' · ' + weatherCodeText(daily.weather_code && daily.weather_code[i]);
+      var pp = daily.precipitation_probability_max ? Number(daily.precipitation_probability_max[i]) : NaN;
+      if (isFinite(pp)) seg += ' · 강수확률 ' + Math.round(pp) + '%';
+      if (i === 1) {
+        var m = hourlyValueAt(data.hourly, daily.time[1], 7);
+        if (m === null) m = hourlyValueAt(data.hourly, daily.time[1], 8);
+        if (m !== null) seg += ' · 아침(7시) ' + tempText(m);
+      }
+      lines.push(seg);
+    }
+    if (focus === 'tomorrowMorning') {
+      var m7 = hourlyValueAt(data.hourly, daily.time[1], 7);
+      var m8 = hourlyValueAt(data.hourly, daily.time[1], 8);
+      if (m7 !== null || m8 !== null) {
+        lines.push('🌅 내일 아침은 ' + (m7 !== null ? '7시 ' + tempText(m7) : '') + (m7 !== null && m8 !== null ? ', ' : '') + (m8 !== null ? '8시 ' + tempText(m8) : '') + '이에요.');
+      }
+    }
+    var wetDays = [];
+    for (var d = 0; d < 3; d++) {
+      var p = daily.precipitation_probability_max ? Number(daily.precipitation_probability_max[d]) : NaN;
+      var code = Number(daily.weather_code && daily.weather_code[d]);
+      var wet = (isFinite(p) && p >= 60) || (code >= 51 && code <= 67) || (code >= 71 && code <= 77) || (code >= 80 && code <= 86) || code >= 95;
+      if (wet) wetDays.push(days[d]);
+    }
+    if (wetDays.length) lines.push('☔ ' + wetDays.join(', ') + '에는 비나 눈 소식이 있어요. 우산을 챙기면 좋겠어.');
+    return lines.join('\n');
+  }
+  function fetchOpenMeteo(lat, lon) {
+    var url = OPEN_METEO_API + '?latitude=' + encodeURIComponent(Number(lat).toFixed(4)) + '&longitude=' + encodeURIComponent(Number(lon).toFixed(4)) +
+      '&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code' +
+      '&hourly=temperature_2m,precipitation_probability' +
+      '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max' +
+      '&timezone=Asia%2FSeoul&forecast_days=3';
+    return fetchWithTimeout(url, { method: 'GET', mode: 'cors', credentials: 'omit', cache: 'no-store' }, WEATHER_TIMEOUT_MS).then(function (res) {
+      if (!res || !res.ok) throw new Error('weather-http-' + (res ? res.status : 0));
+      return res.json();
+    });
+  }
+  function currentPosition(timeoutMs) {
+    return new Promise(function (resolve, reject) {
+      if (!navigator.geolocation) { reject(new Error('geo-unsupported')); return; }
+      var done = false;
+      var timer = setTimeout(function () { if (done) return; done = true; reject(new Error('geo-timeout')); }, timeoutMs + 600);
+      try {
+        navigator.geolocation.getCurrentPosition(function (pos) {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          var c = pos && pos.coords;
+          if (!c) { reject(new Error('geo-bad')); return; }
+          resolve({ lat: c.latitude, lon: c.longitude });
+        }, function (err) {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          reject(new Error('geo-' + (err && err.code ? err.code : 'denied')));
+        }, { enableHighAccuracy: false, timeout: timeoutMs, maximumAge: 600000 });
+      } catch (e) {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        reject(e);
+      }
+    });
+  }
+  function resolveWeatherLocation(text) {
+    var city = findWeatherCity(text);
+    if (city) return Promise.resolve({ lat: city.lat, lon: city.lon, place: city.name, note: '' });
+    return currentPosition(GEO_TIMEOUT_MS).then(function (p) {
+      return { lat: p.lat, lon: p.lon, place: '현재 위치', note: '' };
+    }, function () {
+      var seoul = WEATHER_CITIES[0];
+      return { lat: seoul.lat, lon: seoul.lon, place: '서울', note: '위치 권한이 없어서 서울 기준으로 조회했어.' };
+    });
+  }
+  function answerWeather(query) {
+    return resolveWeatherLocation(query).then(function (loc) {
+      var key = loc.place + ':' + Number(loc.lat).toFixed(2) + ',' + Number(loc.lon).toFixed(2);
+      var cached = state.weatherCache[key];
+      var p;
+      if (cached && (Date.now() - cached.ts) < WEATHER_CACHE_MS) {
+        p = Promise.resolve(cached.data);
+      } else {
+        p = fetchOpenMeteo(loc.lat, loc.lon).then(function (data) {
+          state.weatherCache[key] = { ts: Date.now(), data: data };
+          return data;
+        });
+      }
+      return p.then(function (data) {
+        var reply = buildWeatherReply(data, loc, query);
+        if (!reply) throw new Error('weather-empty');
+        return { text: reply, source: 'weather' };
+      });
+    }).catch(function () {
+      return { text: '해, 지금 날씨 정보를 가져오지 못했어. Open-Meteo 날씨 서버에 연결이 안 됐어. 잠시 뒤에 다시 물어봐 줄래? (인터넷 연결을 확인해 보면 좋아.)', source: 'weather', failed: true };
+    });
   }
 
   /* ─────────────────────────── AI 연결 (NOVA MAX AI · Gemini · Groq) ─────────────────────────── */
@@ -1342,6 +1667,15 @@
     var paradox = isParadox(text);
     var prov = activeProvider();
 
+    /* 실제 날씨 질문은 Open-Meteo 관측·예보로 바로 답한다 (AI가 '시뮬레이션'이라고 답하지 않게) */
+    if (securePage() && !paradox && isWeatherQuery(text)) {
+      answerWeather(text).then(function (out) {
+        removeTyping(typing);
+        finishReply(out);
+      });
+      return;
+    }
+
     if (prov === 'nova' && securePage()) {
       /* 오프라인 즉시 처리 명령(시간·계산·타이머·메모·3관점)은 먼저 로컬에서 답한다 */
       var quick = offlineCommand(text);
@@ -1537,7 +1871,7 @@
   /* 마이크(STT)가 열려 있으면 iOS·안드로이드 모두 오디오 세션이 통화(라디오) 모드로 내려간다.
      TTS·알림음 재생 전에 recognition을 핸들러까지 떼어 내고 abort()한다. */
   function abortRecognitionForAudio() {
-    var active = !!(state.recognition || state.listening);
+    var active = !!(state.recognition || state.listening || state.micMode === 'rec' || state.mediaRecorder);
     var rec = state.recognition;
     state.recognition = null;
     state.listening = false;
@@ -1548,6 +1882,7 @@
       try { rec.onresult = null; rec.onerror = null; rec.onend = null; } catch (e) {}
       try { rec.abort(); } catch (e) { try { rec.stop(); } catch (e2) {} }
     }
+    if (state.micMode === 'rec' || state.mediaRecorder) cancelRecorder();
     if (state.face === 'listening') setFace('idle');
     return active;
   }
@@ -1571,6 +1906,56 @@
     var ctx = getAudioCtx();
     if (!ctx) return;
     try { if (ctx.state === 'suspended' && ctx.resume) ctx.resume(); } catch (e) {}
+  }
+
+  /* ── 아이폰(iOS Safari · PWA) 오디오 잠금 해제 ──
+     iOS 는 사용자 제스처 밖에서 시작한 오디오(setTimeout 뒤 speechSynthesis·fetch 뒤 Audio.play)를 막는다.
+     1) 0.01초 무음 WAV 를 공용 <audio> 로 재생했다가 바로 멈춰서 이 요소를 '열어 둔다'.
+     2) 빈 발화를 가볍게 한 번 재생해 speechSynthesis 를 깨운다.
+     3) 기존 WebAudio(AudioContext) 도 함께 resume 한다. */
+  var SILENT_WAV_DATA_URL = 'data:audio/wav;base64,UklGRsQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YaAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
+
+  function getSharedAudio() {
+    if (state.sharedAudio) return state.sharedAudio;
+    var a = null;
+    try {
+      a = new Audio();
+      a.preload = 'auto';
+      a.playsInline = true;
+      try { a.setAttribute('playsinline', ''); a.setAttribute('webkit-playsinline', ''); } catch (e) {}
+    } catch (e2) { a = null; }
+    state.sharedAudio = a;
+    return a;
+  }
+  function primeSpeechSynthesis() {
+    if (state.ttsUnlocked || !canSpeak()) return;
+    try {
+      var synth = window.speechSynthesis;
+      if (synth.speaking || synth.pending) return;
+      var u = new SpeechSynthesisUtterance(' ');
+      u.lang = 'ko-KR';
+      u.volume = 0;
+      u.rate = 1;
+      state.ttsUnlocked = true;
+      synth.speak(u);
+    } catch (e) {}
+  }
+  function unlockPlayback() {
+    var a = getSharedAudio();
+    if (a && !state.audioUnlocked) {
+      try {
+        a.src = SILENT_WAV_DATA_URL;
+        var p = a.play();
+        state.audioUnlocked = true;
+        if (p && typeof p.then === 'function') {
+          p.then(function () {
+            try { if (!state.serverAudio) { a.pause(); a.currentTime = 0; } } catch (e) {}
+          }, function () {});
+        }
+      } catch (e) {}
+    }
+    primeSpeechSynthesis();
+    unlockAudio();
   }
   function stopAlarm() {
     state.alarmToken++;
@@ -1763,6 +2148,7 @@
     $('groqKey').value = settings.groqKey;
     $('groqModel').value = settings.groqModel;
     updateKeyMasks();
+    updateThemeUi();
     settingsModal.hidden = false;
     pushOverlayHistory();
     focusNode($('providerSelect'));
@@ -1829,6 +2215,7 @@
     memos = [];
     reportedIds = [];
     state.timer = null;
+    applyTheme(settings.theme);
     if (state.timerInterval) { clearInterval(state.timerInterval); state.timerInterval = null; }
     stopSpeaking(true);
     clearTimerAlert();
@@ -1846,21 +2233,248 @@
     showToast('이 기기의 데이터를 모두 지웠어요.');
   }
 
-  /* ─────────────────────────── 음성 인식 ─────────────────────────── */
+  /* ─────────────────────────── 음성 인식 ───────────────────────────
+     1) SpeechRecognition(webkitSpeechRecognition) — 안드로이드 Chrome·데스크톱
+     2) MediaRecorder 녹음 → POST https://nova-max-api.fingko.workers.dev/stt — iOS Safari·홈 화면 PWA 등
+        (요청: raw audio/* 본문 + ?language=ko, 응답: {ok, text, provider, model, elapsed_ms})
+     녹음 중 마이크 버튼을 다시 누르면 정지 후 업로드해 자동 전송한다. 최대 20초, 트랙은 항상 stop() 한다. */
+  var STT_MAX_REC_MS = 20000;
+  var STT_MAX_BYTES = 5 * 1024 * 1024;
+  var STT_MIN_BYTES = 800;
+
+  function isStandalonePWA() {
+    try {
+      if (window.navigator.standalone === true) return true;
+      if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return true;
+    } catch (e) {}
+    return false;
+  }
+  function canRecordAudio() {
+    return !!(navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === 'function' && window.MediaRecorder);
+  }
+  /* iOS Safari 는 audio/mp4 우선, 그다음 webm 계열 */
+  function pickRecorderMime() {
+    if (!window.MediaRecorder || typeof window.MediaRecorder.isTypeSupported !== 'function') return '';
+    var list = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'];
+    for (var i = 0; i < list.length; i++) {
+      try { if (window.MediaRecorder.isTypeSupported(list[i])) return list[i]; } catch (e) {}
+    }
+    return '';
+  }
+  function sttContentType(blobType) {
+    var t = String(blobType || '').toLowerCase();
+    if (t.indexOf('mp4') !== -1 || t.indexOf('m4a') !== -1 || t.indexOf('aac') !== -1) return 'audio/mp4';
+    if (t.indexOf('webm') !== -1) return 'audio/webm';
+    if (t.indexOf('ogg') !== -1 || t.indexOf('opus') !== -1) return 'audio/ogg';
+    if (t.indexOf('mpeg') !== -1 || t.indexOf('mp3') !== -1) return 'audio/mpeg';
+    if (t.indexOf('wav') !== -1) return 'audio/wav';
+    return 'audio/mp4';
+  }
+  function normalizeSttText(raw) {
+    var s = String(raw == null ? '' : raw).replace(/\s+/g, ' ').trim();
+    s = s.replace(/^[.\s…·,]+/, '').replace(/^["'“”‘’]+|["'“”‘’]+$/g, '').trim();
+    if (!s || /^[.…!?,~]+$/.test(s)) return '';
+    return s.slice(0, 1000);
+  }
+  function sttErrorMessage(status, error) {
+    if (status === 429 || error === 'rate_limited' || error === 'groq_rate_limited') return '음성 인식 요청이 너무 많아요. 잠시 뒤에 다시 시도해 주세요.';
+    if (error === 'too_large') return '녹음이 너무 길어요. 짧게 말해 주세요.';
+    if (error === 'audio_required' || error === 'groq_bad_audio') return '녹음한 소리가 잘 안 들렸어요. 한 번 더 말해 볼래요?';
+    if (status === 503 || error === 'stt_unavailable' || error === 'groq_auth_failed') return '지금은 음성 인식 서버를 쓸 수 없어요. 키보드로 입력해 주세요.';
+    return '음성 인식을 쓰지 못했어요. 잠시 뒤 다시 시도해 주세요.';
+  }
+  function setMicLive(live) {
+    var micBtn = $('micBtn');
+    if (micBtn) {
+      micBtn.classList.toggle('is-live', !!live);
+      micBtn.setAttribute('aria-pressed', live ? 'true' : 'false');
+      micBtn.setAttribute('aria-label', live ? '음성 입력 끝내기' : '음성으로 말하기');
+    }
+  }
+  function stopMediaStream() {
+    var st = state.mediaStream;
+    state.mediaStream = null;
+    if (!st) return;
+    try {
+      var tracks = st.getTracks ? st.getTracks() : [];
+      for (var i = 0; i < tracks.length; i++) { try { tracks[i].stop(); } catch (e) {} }
+    } catch (e) {}
+  }
+  function clearRecTimer() {
+    if (state.recTimer) { clearTimeout(state.recTimer); state.recTimer = null; }
+  }
+  /* 녹음 취소(업로드 안 함) — TTS·알림음 재생 전, 페이지 이탈 시에도 마이크를 닫는다 */
+  function cancelRecorder() {
+    state.recDoUpload = false;
+    clearRecTimer();
+    var rec = state.mediaRecorder;
+    state.mediaRecorder = null;
+    state.recChunks = [];
+    state.recMime = '';
+    if (rec) {
+      try { rec.onstop = null; rec.ondataavailable = null; rec.onerror = null; } catch (e) {}
+      try { if (rec.state !== 'inactive') rec.stop(); } catch (e) {}
+    }
+    stopMediaStream();
+    if (state.micMode === 'rec') state.micMode = '';
+    setMicLive(false);
+    if (state.face === 'listening') setFace('idle');
+  }
+  function stopRecorder(upload) {
+    state.recDoUpload = upload !== false;
+    clearRecTimer();
+    var rec = state.mediaRecorder;
+    if (rec && rec.state !== 'inactive') {
+      try { rec.stop(); return; } catch (e) {}
+    }
+    if (rec) handleRecorderStop(rec);
+    else cancelRecorder();
+  }
+  function handleRecorderStop(rec) {
+    if (state.mediaRecorder !== rec) return; /* 이미 취소됨 */
+    var upload = state.recDoUpload !== false;
+    var chunks = state.recChunks || [];
+    var mime = state.recMime || (rec && rec.mimeType) || 'audio/mp4';
+    state.mediaRecorder = null;
+    state.recChunks = [];
+    state.recMime = '';
+    state.micMode = '';
+    clearRecTimer();
+    stopMediaStream();
+    setMicLive(false);
+    if (state.face === 'listening') setFace('idle');
+    if (!upload) return;
+    var blob = null;
+    try { blob = new Blob(chunks, { type: mime }); } catch (e) { blob = null; }
+    if (!blob || blob.size < STT_MIN_BYTES) { showToast('소리가 잘 안 들렸어요. 한 번 더 말해 볼래요?', 3400); return; }
+    if (blob.size > STT_MAX_BYTES) { showToast('녹음이 너무 길어요. 20초 안으로 다시 말해 주세요.', 3400); return; }
+    uploadStt(blob);
+  }
+  function startRecorder() {
+    if (!canRecordAudio()) {
+      showToast('이 브라우저는 마이크 녹음을 지원하지 않아요. 키보드로 입력해 주세요.', 3600);
+      return;
+    }
+    stopSpeaking();
+    clearTimerAlert();
+    state.micMode = 'rec';
+    state.recDoUpload = true;
+    state.recChunks = [];
+    setMicLive(true);
+    setFace('listening');
+    showToast('말씀해 주세요. 다 말하면 마이크를 다시 눌러 주세요.', 2800);
+
+    var ask = function (constraints) { return navigator.mediaDevices.getUserMedia(constraints); };
+    var req;
+    try { req = ask({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
+    catch (e) { req = Promise.reject(e); }
+    req.catch(function () { return ask({ audio: true }); }).then(function (stream) {
+      if (state.micMode !== 'rec' || !state.recDoUpload) {
+        try { var tr = stream.getTracks(); for (var t = 0; t < tr.length; t++) tr[t].stop(); } catch (e) {}
+        return;
+      }
+      state.mediaStream = stream;
+      var rec = null;
+      var mime = pickRecorderMime();
+      try { rec = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream); }
+      catch (e1) { try { rec = new MediaRecorder(stream); } catch (e2) { rec = null; } }
+      if (!rec) { cancelRecorder(); showToast('녹음을 시작하지 못했어요. 잠시 뒤 다시 시도해 주세요.', 3600); return; }
+      state.mediaRecorder = rec;
+      state.recMime = mime || rec.mimeType || 'audio/mp4';
+      rec.ondataavailable = function (ev) {
+        if (ev && ev.data && ev.data.size > 0 && state.mediaRecorder === rec) state.recChunks.push(ev.data);
+      };
+      rec.onerror = function () {
+        if (state.mediaRecorder !== rec) return;
+        cancelRecorder();
+        showToast('녹음 중에 문제가 생겼어요. 다시 한 번 시도해 주세요.', 3600);
+      };
+      rec.onstop = function () { handleRecorderStop(rec); };
+      try { rec.start(); }
+      catch (e) { cancelRecorder(); showToast('녹음을 시작하지 못했어요. 잠시 뒤 다시 시도해 주세요.', 3600); return; }
+      clearRecTimer();
+      state.recTimer = setTimeout(function () {
+        state.recTimer = null;
+        if (state.mediaRecorder === rec && rec.state !== 'inactive') stopRecorder(true);
+      }, STT_MAX_REC_MS);
+    }, function (err) {
+      state.micMode = '';
+      state.recDoUpload = false;
+      setMicLive(false);
+      if (state.face === 'listening') setFace('idle');
+      var name = err && err.name ? String(err.name) : '';
+      if (name === 'NotAllowedError' || name === 'SecurityError' || name === 'PermissionDeniedError') showToast('마이크 권한이 필요해요. 브라우저 설정에서 마이크를 허용해 주세요.', 4200);
+      else if (name === 'NotFoundError' || name === 'DevicesNotFoundError') showToast('마이크를 찾지 못했어요. 기기에 마이크가 있는지 확인해 주세요.', 3600);
+      else if (name === 'NotReadableError') showToast('마이크를 다른 앱이 쓰고 있어요. 잠시 뒤 다시 시도해 주세요.', 3600);
+      else showToast('마이크를 켜지 못했어요. 잠시 뒤 다시 시도해 주세요.', 3600);
+    });
+  }
+  function uploadStt(blob) {
+    if (state.sttBusy) { showToast('아직 앞의 말을 글로 바꾸는 중이에요.'); return; }
+    if (state.busy) { showToast('노바가 답하는 중이에요. 잠깐만요!'); return; }
+    state.sttBusy = true;
+    setFace('thinking');
+    showToast('말씀을 글로 바꾸는 중이에요…', 4000);
+    return fetchWithTimeout(NOVA_STT_API + '?language=ko', {
+      method: 'POST', mode: 'cors', credentials: 'omit', cache: 'no-store',
+      headers: { 'Content-Type': sttContentType(blob.type) },
+      body: blob
+    }, 30000).then(function (res) {
+      return res.json().then(function (data) {
+        return { status: res.status, ok: res.ok, data: data };
+      }, function () {
+        return { status: res.status, ok: res.ok, data: null };
+      });
+    }).then(function (r) {
+      state.sttBusy = false;
+      if (state.face === 'thinking') setFace('idle');
+      if (r.ok && r.data && r.data.ok === true) {
+        var said = normalizeSttText(r.data.text);
+        if (!said) { showToast('소리가 잘 안 들렸어요. 한 번 더 말해 볼래요?', 3400); return; }
+        if (chatInput) chatInput.value = '';
+        handleSend(said);
+        return;
+      }
+      showToast(sttErrorMessage(r.status, r.data && r.data.error), 4200);
+    }, function (err) {
+      state.sttBusy = false;
+      if (state.face === 'thinking') setFace('idle');
+      var code = err && err.message;
+      if (code === 'timeout') showToast('음성을 글로 바꾸는 데 시간이 너무 오래 걸려요. 다시 시도해 주세요.', 4000);
+      else showToast('음성 인식 서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.', 4000);
+    });
+  }
+
   function toggleMic() {
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (state.micMode === 'rec') { stopRecorder(true); return; }
+    if (state.listening) {
+      try { if (state.recognition) state.recognition.stop(); } catch (e) {}
+      return;
+    }
+    /* 아이폰(iOS Safari · 홈 화면 PWA)은 SpeechRecognition 이 불안정하므로 녹음 → /stt 로 간다 */
+    var preferRecorder = isIOSDevice() || isStandalonePWA() || !SR;
+    if (preferRecorder) {
+      if (canRecordAudio()) { startRecorder(); return; }
+      if (!SR) {
+        showToast('이 브라우저는 음성 인식을 지원하지 않아요. Chrome 등에서 써 보거나 키보드로 입력해 주세요.', 3600);
+        return;
+      }
+      /* 녹음도 안 되면 SpeechRecognition 이라도 시도 */
+    }
+    startSpeechRecognition(SR);
+  }
+
+  function startSpeechRecognition(SR) {
     var micBtn = $('micBtn');
     if (!SR) {
       showToast('이 브라우저는 음성 인식을 지원하지 않아요. Chrome 등에서 써 보거나 키보드로 입력해 주세요.', 3600);
       return;
     }
-    if (state.listening) {
-      try { state.recognition.stop(); } catch (e) {}
-      return;
-    }
     /* 마이크를 여는 동안 TTS·알림음이 겹치지 않게 먼저 멈춘다 */
     stopSpeaking();
     clearTimerAlert();
+    var fellBack = false;
     try {
       var rec = new SR();
       rec.lang = 'ko-KR';
@@ -1870,7 +2484,7 @@
       state.recognition = rec;
       state.listening = true;
       state.micFinal = '';
-      if (micBtn) { micBtn.classList.add('is-live'); micBtn.setAttribute('aria-pressed', 'true'); }
+      setMicLive(true);
       setFace('listening');
 
       rec.onresult = function (ev) {
@@ -1886,6 +2500,10 @@
       };
       rec.onerror = function (ev) {
         var code = ev && ev.error ? ev.error : 'unknown';
+        if ((code === 'service-not-allowed' || code === 'network' || code === 'language-not-supported') && canRecordAudio()) {
+          fellBack = true;
+          return; /* onend 에서 녹음 방식으로 넘어간다 */
+        }
         var msg = '';
         if (code === 'not-allowed' || code === 'service-not-allowed') msg = '마이크 권한이 필요해요. 브라우저 설정에서 마이크를 허용해 주세요.';
         else if (code === 'no-speech') msg = '소리가 잘 안 들렸어요. 한 번 더 말해 볼래요?';
@@ -1897,22 +2515,28 @@
       rec.onend = function () {
         state.listening = false;
         state.recognition = null;
-        if (micBtn) { micBtn.classList.remove('is-live'); micBtn.setAttribute('aria-pressed', 'false'); }
+        setMicLive(false);
         if (state.face === 'listening') setFace('idle');
         var said = String(state.micFinal || '').trim();
         state.micFinal = '';
         if (said) {
           if (chatInput) chatInput.value = '';
           handleSend(said);
+          return;
+        }
+        if (fellBack && canRecordAudio()) {
+          showToast('이 브라우저에선 녹음 방식으로 들을게요.', 2600);
+          startRecorder();
         }
       };
       rec.start();
     } catch (e) {
       state.listening = false;
       state.recognition = null;
-      if (micBtn) { micBtn.classList.remove('is-live'); micBtn.setAttribute('aria-pressed', 'false'); }
+      setMicLive(false);
       if (state.face === 'listening') setFace('idle');
-      showToast('음성 인식을 시작하지 못했어요. 잠시 뒤 다시 시도해 주세요.');
+      if (canRecordAudio()) startRecorder();
+      else showToast('음성 인식을 시작하지 못했어요. 잠시 뒤 다시 시도해 주세요.');
     }
   }
 
@@ -2314,11 +2938,29 @@
       if (eyesFull && !eyesFull.hidden) { closeEyesFull(); return; }
     });
 
-    /* 오디오 잠금 해제(아이폰 대비) */
-    document.addEventListener('pointerdown', unlockAudio, { once: true });
+    /* 오디오 잠금 해제(아이폰 대비) — 첫 사용자 제스처에서 공용 <audio>·speechSynthesis·WebAudio 를 모두 깨운다 */
+    var releaseAudioLock = function () { unlockPlayback(); };
+    try {
+      document.addEventListener('pointerdown', releaseAudioLock, { passive: true });
+      document.addEventListener('touchstart', releaseAudioLock, { passive: true });
+      document.addEventListener('click', releaseAudioLock, { passive: true });
+      document.addEventListener('keydown', releaseAudioLock);
+    } catch (e) {
+      document.addEventListener('pointerdown', releaseAudioLock);
+    }
 
-    /* 페이지를 떠나면 진행 중인 TTS·알림음을 정리 */
-    window.addEventListener('pagehide', function () { stopSpeaking(true); clearTimerAlert(); });
+    /* 테마 전환 버튼(상단 바) · 설정 시트의 자동/라이트/다크 3단 버튼 */
+    var themeBtn = $('themeToggle');
+    if (themeBtn) themeBtn.addEventListener('click', cycleTheme);
+    var themeChoices = document.querySelectorAll('[data-theme-choice]');
+    for (var tc = 0; tc < themeChoices.length; tc++) {
+      (function (segBtn) {
+        segBtn.addEventListener('click', function () { setTheme(segBtn.getAttribute('data-theme-choice')); });
+      })(themeChoices[tc]);
+    }
+
+    /* 페이지를 떠나면 진행 중인 TTS·알림음·녹음을 정리 */
+    window.addEventListener('pagehide', function () { stopSpeaking(true); clearTimerAlert(); cancelRecorder(); });
 
     /* 탭 복귀 시 타이머 동기화 */
     document.addEventListener('visibilitychange', function () {
@@ -2332,6 +2974,8 @@
   function init() {
     bindEvents();
     hookVoiceEvents();
+    hookThemeMedia();
+    applyTheme(settings.theme);
 
     var savedTimer = loadStore(STORE.timer, null);
     if (savedTimer && typeof savedTimer === 'object' && savedTimer.total > 0 && isFinite(savedTimer.total)) {
