@@ -94,11 +94,15 @@ body.no-scroll{overflow:hidden}
 /* ── 노바 얼굴 (파란 알약 두 눈 + 은은한 글로우) ── */
 .nova-face{--u:1px;position:relative;display:grid;place-items:center;width:max-content}
 .nova-face .eyes{
+  flex:0 0 auto;
   display:flex;align-items:center;gap:calc(var(--u)*17);
   transition:gap .45s var(--ease-out),transform .45s var(--ease-out);
 }
 .nova-face .eye{
+  flex:0 0 auto;
   width:calc(var(--u)*31);height:calc(var(--u)*49);
+  min-width:calc(var(--u)*31);min-height:calc(var(--u)*49);
+  aspect-ratio:31 / 49;
   border-radius:999px;
   background:linear-gradient(180deg,#8CC8FF 0%,#4794FF 48%,#2C6FE2 100%);
   box-shadow:
@@ -112,7 +116,7 @@ body.no-scroll{overflow:hidden}
 .nova-face[data-state="idle"] .eye{animation:eyeBlink 6.4s infinite}
 .nova-face[data-state="listening"] .eyes{gap:calc(var(--u)*21)}
 .nova-face[data-state="listening"] .eye{
-  width:calc(var(--u)*33);height:calc(var(--u)*54);
+  width:calc(var(--u)*33);height:calc(var(--u)*52.2);
   animation:listenPulse 1.15s ease-in-out infinite;
   box-shadow:
     0 0 calc(var(--u)*36) rgba(57,139,255,.85),
@@ -123,7 +127,7 @@ body.no-scroll{overflow:hidden}
   gap:calc(var(--u)*19);
   animation:thinkScan 2.1s ease-in-out infinite;
 }
-.nova-face[data-state="thinking"] .eye{height:calc(var(--u)*38);animation:eyeBlink 2.2s infinite}
+.nova-face[data-state="thinking"] .eye{animation:eyeBlink 2.2s infinite}
 .nova-face[data-state="speaking"] .eyes{gap:calc(var(--u)*16);animation:speakBounce .9s ease-in-out infinite}
 .nova-face[data-state="speaking"] .eye{
   animation:speakPulse .42s ease-in-out infinite alternate;
@@ -134,11 +138,10 @@ body.no-scroll{overflow:hidden}
 }
 
 /* 비율 고정 — 가로:세로 = 31:49 (약 1:1.58, 공식 NOVA MAX 파란 세로 알약).
-   높이를 auto로 두고 aspect-ratio가 비율을 지키게 해 어떤 기기에서도 정사각형으로 보이지 않음.
-   listening(33×54)·thinking(31×38) 상태는 위 상태 규칙의 명시 높이를 그대로 씀. */
-@supports (aspect-ratio: 1 / 1){
-  .nova-face .eye{height:auto;aspect-ratio:31 / 49}
-}
+   높이를 aspect-ratio 자동 계산에 맡기지 않고 width·height를 둘 다 calc(--u)로 못 박고
+   flex:0 0 auto/min을 함께 둬서, 대화가 아무리 쌓여도(flex 압축·구형 WebView 포함)
+   idle·listening·thinking·speaking 어느 상태에서도 세로 타원 비율이 그대로 유지된다.
+   (listening 33×52.2 = 같은 31:49 비율, thinking은 높이를 줄이지 않고 스캔 이동·빠른 깜빡임만) */
 
 .mini-face{--u:.3px}
 .face-main{--u:2px}
@@ -167,7 +170,7 @@ body.no-scroll{overflow:hidden}
 .face-card[data-state="listening"] .face-glow{opacity:1;transform:translate(-50%,-56%) scale(1.14)}
 .face-card[data-state="thinking"] .face-glow{opacity:.6;transform:translate(-50%,-60%) scale(.94)}
 .face-card[data-state="speaking"] .face-glow{opacity:1;transform:translate(-50%,-56%) scale(1.06)}
-.face-main{position:relative;z-index:1;margin-top:2px}
+.face-main{position:relative;z-index:1;margin-top:2px;flex:0 0 auto}
 .face-caption{position:relative;z-index:1;font-size:12px;color:#93A3BA;text-align:center}
 .face-card[data-state="listening"] .face-caption{color:#CFE3FF}
 .face-badge{
@@ -394,7 +397,7 @@ body.no-scroll{overflow:hidden}
 }
 .eyes-full[data-state="listening"] .eyes-full-glow{opacity:1;transform:translate(-50%,-50%) scale(1.1)}
 .eyes-full[data-state="thinking"] .eyes-full-glow{opacity:.55}
-.face-full{position:relative;z-index:1}
+.face-full{position:relative;z-index:1;flex:0 0 auto}
 .eyes-full-caption{position:relative;z-index:1;font-size:13px;letter-spacing:.08em;color:#7FA4D6}
 .eyes-full-hint{
   position:absolute;left:0;right:0;bottom:calc(22px + env(safe-area-inset-bottom));
@@ -701,7 +704,8 @@ body.no-scroll{overflow:hidden}
 
 /* ─────────────────────────── 라이트 테마 ───────────────────────────
    html[data-theme="light"] — 자동(auto)이면 JS가 prefers-color-scheme 을 읽어 붙인다.
-   파란 두 눈은 라이트 배경에서도 선명하도록 조금 더 진한 파랑으로 조정. */
+   눈 카드와 눈 전체화면은 앱 아이콘·다크 모드처럼 어두운 네이비~블랙 '바이저'로 두고,
+   그 안의 두 눈은 다크 모드와 같은 밝고 영롱한 하늘~파랑 발광으로 유지한다. */
 :root[data-theme="light"]{
   color-scheme:light;
   --bg:#eef3fb;
@@ -733,32 +737,46 @@ body.no-scroll{overflow:hidden}
 :root[data-theme="light"] .icon-btn[aria-pressed="false"]{color:#7d8da3}
 :root[data-theme="light"] .icon-btn[aria-pressed="true"]{border-color:rgba(31,111,235,.6);background:rgba(31,111,235,.12);color:#1450b0}
 
-/* 파란 두 눈 — 라이트 배경에서도 또렷하게 */
+/* 파란 두 눈 — 다크 모드와 같은 밝고 부드럽게 빛나는 하늘~파랑 (어두운 바이저 위에서 귀엽게) */
 :root[data-theme="light"] .nova-face .eye{
-  background:linear-gradient(180deg,#5aa5ff 0%,#1f74f0 48%,#1047ab 100%);
+  background:linear-gradient(180deg,#8CC8FF 0%,#4794FF 48%,#2C6FE2 100%);
   box-shadow:
-    0 0 calc(var(--u)*24) rgba(31,111,235,.5),
-    0 0 calc(var(--u)*64) rgba(31,111,235,.24),
-    inset 0 calc(var(--u)*-5) calc(var(--u)*10) rgba(6,22,58,.35);
+    0 0 calc(var(--u)*24) rgba(57,139,255,.6),
+    0 0 calc(var(--u)*64) rgba(57,139,255,.3),
+    inset 0 calc(var(--u)*-5) calc(var(--u)*10) rgba(6,22,58,.32);
 }
 :root[data-theme="light"] .nova-face[data-state="listening"] .eye,
 :root[data-theme="light"] .nova-face[data-state="speaking"] .eye{
   box-shadow:
-    0 0 calc(var(--u)*36) rgba(31,111,235,.75),
-    0 0 calc(var(--u)*96) rgba(31,111,235,.35),
+    0 0 calc(var(--u)*36) rgba(57,139,255,.88),
+    0 0 calc(var(--u)*96) rgba(57,139,255,.45),
     inset 0 calc(var(--u)*-5) calc(var(--u)*10) rgba(6,22,58,.3);
 }
 
+/* 눈 카드 = 어두운 네이비~블랙 바이저 (앱 아이콘·다크 모드와 동일).
+   그라데이션을 불투명 색으로 둬서 TV 포커스 보정의 background-color가 비쳐도 바이저가 유지된다. */
 :root[data-theme="light"] .face-card{
-  border-color:rgba(31,111,235,.26);
-  background:linear-gradient(160deg,#ffffff 0%,#e7effc 100%);
-  box-shadow:0 10px 30px -22px rgba(15,35,70,.45);
+  border-color:rgba(57,139,255,.42);
+  background:linear-gradient(160deg,#111c31 0%,#070b14 55%,#04070d 100%);
+  box-shadow:
+    0 18px 36px -20px rgba(6,16,40,.62),
+    0 4px 12px -6px rgba(6,16,40,.34),
+    inset 0 1px 0 rgba(255,255,255,.07),
+    inset 0 0 0 1px rgba(57,139,255,.08);
 }
-:root[data-theme="light"] .face-glow{background:radial-gradient(circle,rgba(31,111,235,.22),transparent 66%)}
-:root[data-theme="light"] .face-caption{color:#4d6079}
-:root[data-theme="light"] .face-card[data-state="listening"] .face-caption{color:#134a9e}
+:root[data-theme="light"] .face-glow{background:radial-gradient(circle,rgba(57,139,255,.36),transparent 66%)}
+:root[data-theme="light"] .face-caption{color:#B8CBE6}
+:root[data-theme="light"] .face-card[data-state="listening"] .face-caption{color:#DCEBFF}
 :root[data-theme="light"] .face-badge{
-  border-color:rgba(31,111,235,.4);background:rgba(31,111,235,.1);color:#134a9e;
+  border-color:rgba(57,139,255,.5);background:rgba(57,139,255,.16);color:#DCEAFF;
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+}
+/* 첫 실행 안내 모달의 작은 눈도 라이트에서는 작은 바이저 위에 */
+:root[data-theme="light"] .modal-face .nova-face{
+  padding:8px 12px;border-radius:14px;
+  background:linear-gradient(160deg,#111c31 0%,#04070d 100%);
+  border:1px solid rgba(57,139,255,.4);
+  box-shadow:0 8px 18px -12px rgba(6,16,40,.5);
 }
 
 :root[data-theme="light"] .tabs{background:rgba(255,255,255,.86);border-color:var(--line)}
@@ -817,10 +835,13 @@ body.no-scroll{overflow:hidden}
 :root[data-theme="light"] .btn{border-color:rgba(15,35,70,.16);background:#fff;color:var(--text)}
 :root[data-theme="light"] .btn-primary{background:linear-gradient(135deg,#1f6feb,#1450b8);background-color:#1f6feb;color:#fff}
 
-:root[data-theme="light"] .eyes-full{background:#f2f6fd}
-:root[data-theme="light"] .eyes-full-glow{background:radial-gradient(circle,rgba(31,111,235,.18),transparent 66%)}
-:root[data-theme="light"] .eyes-full-caption{color:#3c5a86}
-:root[data-theme="light"] .eyes-full-hint{color:#6c82a2}
+/* 눈 전체화면 — 라이트에서도 어두운 바이저 유지 */
+:root[data-theme="light"] .eyes-full{
+  background:radial-gradient(120% 90% at 50% 45%,#0d1830 0%,#05080f 58%,#02040a 100%);
+}
+:root[data-theme="light"] .eyes-full-glow{background:radial-gradient(circle,rgba(57,139,255,.24),transparent 66%)}
+:root[data-theme="light"] .eyes-full-caption{color:#A9C6F0}
+:root[data-theme="light"] .eyes-full-hint{color:#86A2C8}
 
 :root[data-theme="light"] .modal{background:rgba(20,35,60,.35)}
 :root[data-theme="light"] .modal-card{border-color:rgba(31,111,235,.26);background:#fff;box-shadow:0 30px 80px -30px rgba(15,35,70,.4)}
@@ -869,8 +890,8 @@ body.no-scroll{overflow:hidden}
   }
   :root[data-theme="light"] .reason:focus-within{border-color:#1f6feb;background:rgba(31,111,235,.1);box-shadow:0 0 0 3px rgba(31,111,235,.22)}
   :root[data-theme="light"] #eyesFull:focus-visible{
-    background-color:#f2f6fd!important;
-    outline-color:#1f6feb!important;
-    box-shadow:inset 0 0 0 4px rgba(31,111,235,.5),inset 0 0 80px rgba(31,111,235,.2)!important;
+    background-color:#03050a!important;
+    outline-color:#5EC8FF!important;
+    box-shadow:inset 0 0 0 4px rgba(94,200,255,.55),inset 0 0 80px rgba(57,139,255,.22)!important;
   }
 }
