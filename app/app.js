@@ -204,6 +204,15 @@
     recTimer: null,
     recDoUpload: false,
     recMime: '',
+    recAudioCtx: null,
+    recMeterTimer: null,
+    recAnalyser: null,
+    recStreamSource: null,
+    recMeterBuf: null,
+    recMeterActive: false,
+    recMaxRms: 0,
+    geoBusy: false,
+    geoOn: false,
     sttBusy: false,
     weatherCache: {},
     alarmToken: 0,
@@ -1483,6 +1492,59 @@
     });
   }
 
+  /* ─────────────────── 원터치 위치 버튼 (#geoBtn) ───────────────────
+     · 미허용 상태에서 탭하면 그때만 getCurrentPosition() 으로 권한을 요청한다(사용자 탭 = 유일한 권한 요청 경로).
+       성공하면 STORE.geo 에 즉시 저장 + 토스트 + 버튼이 '📍 위치 ON' 으로 바뀐다.
+     · 이미 캐시 좌표가 있으면 로드 시 바로 '📍 위치 ON' 표시(로드·인사·타이핑 시 getCurrentPosition 0 유지).
+       ON 상태에서 탭하면 위치를 새로고침하고, 해제는 설정 패널의 '위치 연결 해제' 로 한다. */
+  var GEO_BUTTON_TIMEOUT_MS = 12000;
+  function geoButtonIsOn() { return !!loadGeoCache() || state.geoOn === true; }
+  function updateGeoButton() {
+    var on = geoButtonIsOn();
+    var btn = $('geoBtn');
+    if (btn) {
+      btn.textContent = on ? '📍 위치 ON' : '📍 위치';
+      btn.classList.toggle('is-on', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      btn.setAttribute('aria-label', on ? '내 위치 연결됨 — 탭하면 새로고침' : '내 위치 연결하기');
+    }
+    var note = $('geoNote');
+    if (note) {
+      note.textContent = loadGeoCache() ? '연결됨 — 길찾기·거리·날씨에 내 위치를 써요.' : (state.geoOn ? '연결됨' : '연결 안 됨 — 위치 버튼을 누르면 연결돼요.');
+    }
+  }
+  function toggleGeoButton() {
+    if (state.geoBusy) return;
+    if (!navigator.geolocation) { showToast('이 브라우저는 위치를 지원하지 않아요.', 3200); return; }
+    var wasOn = geoButtonIsOn();
+    state.geoBusy = true;
+    var btn = $('geoBtn');
+    if (btn) btn.classList.add('is-busy');
+    currentPosition(GEO_BUTTON_TIMEOUT_MS).then(function (p) {
+      state.geoBusy = false;
+      if (btn) btn.classList.remove('is-busy');
+      saveGeoCache(p.lat, p.lon);
+      state.geoOn = true;
+      updateGeoButton();
+      showToast(wasOn ? '위치를 새로고침했어요.' : '위치를 연결했어요! 이제 길찾기·거리·날씨를 알려 드릴게요.', 3600);
+    }, function (err) {
+      state.geoBusy = false;
+      if (btn) btn.classList.remove('is-busy');
+      var code = err && err.message;
+      if (code === 'geo-1') showToast('위치 권한이 필요해요. 브라우저 설정에서 위치를 허용해 주세요.', 4200);
+      else if (code === 'geo-2') showToast('지금은 위치를 찾을 수 없어요. 잠시 뒤 다시 시도해 주세요.', 3600);
+      else if (code === 'geo-3' || code === 'geo-timeout') showToast('위치를 찾는 데 시간이 오래 걸려요. 다시 시도해 주세요.', 3600);
+      else if (code === 'geo-unsupported') showToast('이 브라우저는 위치를 지원하지 않아요.', 3200);
+      else showToast('위치를 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.', 3600);
+    });
+  }
+  function clearGeoConnection() {
+    removeStore(STORE.geo);
+    state.geoOn = false;
+    updateGeoButton();
+    showToast('위치 연결을 해제했어요.', 2600);
+  }
+
   /* ─────────────────────────── AI 연결 (NOVA MAX AI · Gemini · Groq) ─────────────────────────── */
   function sanitizeKey(k) {
     var s = String(k == null ? '' : k).trim();
@@ -2534,6 +2596,7 @@
     $('groqModel').value = settings.groqModel;
     updateKeyMasks();
     updateThemeUi();
+    updateGeoButton();
     settingsModal.hidden = false;
     pushOverlayHistory();
     focusNode($('providerSelect'));
@@ -2594,6 +2657,8 @@
     removeStore(STORE.reported);
     removeStore(STORE.settings);
     removeStore(STORE.timer);
+    removeStore(STORE.geo);
+    state.geoOn = false;
     memoryStore = {};
     settings = defaultSettings();
     chat = [defaultWelcome()];
@@ -2610,6 +2675,7 @@
     updateProviderUi();
     updateTtsBtn();
     updateKeyMasks();
+    updateGeoButton();
     $('geminiKey').value = '';
     $('groqKey').value = '';
     closeSettings();
@@ -2626,6 +2692,10 @@
   var STT_MAX_REC_MS = 20000;
   var STT_MAX_BYTES = 5 * 1024 * 1024;
   var STT_MIN_BYTES = 800;
+  /* 무음 녹음 업로드 차단: 녹음 중 Analyser 로 잰 최대 RMS 가 이 값 미만이면 "말소리가 없었다" 로 보고 /stt 호출을 생략한다.
+     (Analyser 가 없거나 실패한 기기는 기존처럼 /stt 로 보낸다.) */
+  var STT_SILENT_RMS = 0.008;
+  var STT_METER_INTERVAL_MS = 100;
 
   function isStandalonePWA() {
     try {
@@ -2671,17 +2741,28 @@
     '뉴스입니다', '자막제공', '자막제공합니다', '자막제공해드립니다', '한글자막제공', '한국어자막제공',
     'mbc뉴스', 'kbs뉴스', 'sbs뉴스', 'jtbc뉴스', 'mbn뉴스', 'ytn뉴스', 'tv조선뉴스', '채널a뉴스', '연합뉴스',
     'mbc뉴스입니다', 'kbs뉴스입니다', 'sbs뉴스입니다', 'jtbc뉴스입니다',
-    '광고를건너뛰십시오', '광고후계속됩니다'
+    '광고를건너뛰십시오', '광고후계속됩니다',
+    '김성현입니다', '이덕영입니다', '김민지입니다'
   ];
   var STT_HALLUCINATION_PATTERNS = [
     /^시청해주셔서(감사합니다|감사해요|고맙습니다|감사)$/,
+    /^(끝까지)?(시청해주셔서|시청해|봐주셔서|들어주셔서)(감사합니다|감사해요|고맙습니다|감사)$/,
     /^(감사합니다|고맙습니다)(여러분|시청자여러분)?$/,
     /^수고하셨습니다(여러분)?$/,
     /^(구독과좋아요|구독좋아요|좋아요와구독|좋아요구독|구독과알림설정|알림설정과구독|구독좋아요알림설정|구독과좋아요알림설정)(를|이)?(부탁드립니다|부탁해요|눌러주세요|해주세요|눌러주시면감사하겠습니다)?$/,
+    /^(구독|좋아요|알림설정)(와|과|하고|및)?(구독|좋아요|알림설정)+(을|를)?(부탁드립니다|부탁해요|부탁합니다|눌러주세요|해주세요|잊지마세요|추천해주세요)?$/,
+    /^(구독|좋아요|알림설정)(을|를)?(부탁드립니다|부탁해요|부탁합니다|눌러주세요|눌러주시면감사하겠습니다|해주세요|잊지마세요)$/,
+    /^(구독|알림설정|시청해주셔서)$/,
     /^다음(영상|시간|에피소드|화)에서(만나요|봐요|뵈요)$/,
     /^이시각(세계|뉴스)(였습니다|입니다)$/,
-    /^(mbc|kbs|sbs|jtbc|mbn|tv조선|채널a|연합뉴스|ytn)뉴스(입니다)?$/,
-    /^(한국어|한글|영어)?자막(제공|제공합니다|제공해드립니다|제공해요)$/,
+    /^(mbc|kbs|sbs|jtbc|mbn|tv조선|채널a|연합뉴스|연합|ytn|obs)뉴스(입니다|였습니다)?$/,
+    /* 방송사 뉴스 앵커/기자 클로징 — 'MBC 뉴스 김성현입니다', 'KBS 뉴스 이민호입니다' 같은 패턴만 차단.
+       '오늘 MBC 뉴스 봤어'·'MBC 뉴스에서 뭐 나왔어?' 처럼 서술·질문이 섞인 정상 발화는 통과. */
+    /^(mbc|kbs|sbs|jtbc|ytn|tv조선|mbn|채널a|연합뉴스|연합|obs)뉴스[가-힣]{0,6}(입니다|였습니다)$/,
+    /^뉴스[가-힣]{2,5}(입니다|였습니다)$/,
+    /^(이덕영|김성현|김민지|박[가-힣]{2}|이[가-힣]{2})입니다$/,
+    /^[가-힣]{2,4}(기자|앵커)(입니다|였습니다)$/,
+    /^(한국어|한글|영어)?자막(제공|제공합니다|제공해드립니다|제공해요|달아주세요|부탁드립니다|있습니다|입니다)?$/,
     /^(뉴스입니다|자막제공)$/
   ];
   function compactSttText(s) {
@@ -2743,11 +2824,70 @@
   function clearRecTimer() {
     if (state.recTimer) { clearTimeout(state.recTimer); state.recTimer = null; }
   }
+  /* 녹음 음량 계측(무음 환각 차단) — 통화 모드의 callAudioCtx 와 별도로 단일 녹음 전용 AudioContext 를 쓴다.
+     iOS 는 사용자 탭 제스처 안에서 만들어 resume 해야 analyser 가 소리를 읽는다. */
+  function ensureRecAudioCtx() {
+    if (!state.recAudioCtx) {
+      try {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) state.recAudioCtx = new AC();
+      } catch (e) { state.recAudioCtx = null; }
+    }
+    var ctx = state.recAudioCtx;
+    if (ctx) { try { if (ctx.state === 'suspended' && ctx.resume) ctx.resume(); } catch (e) {} }
+    return ctx;
+  }
+  function sampleRecLevel() {
+    var an = state.recAnalyser, buf = state.recMeterBuf;
+    if (!an || !buf) return;
+    try {
+      an.getByteTimeDomainData(buf);
+      var sum = 0;
+      for (var i = 0; i < buf.length; i++) { var v = (buf[i] - 128) / 128; sum += v * v; }
+      var rms = Math.sqrt(sum / buf.length);
+      if (rms > state.recMaxRms) state.recMaxRms = rms;
+    } catch (e) {}
+  }
+  function startRecMeter(stream) {
+    state.recMeterActive = false;
+    state.recMaxRms = 0;
+    try {
+      var actx = ensureRecAudioCtx();
+      if (!actx || !actx.createAnalyser || !actx.createMediaStreamSource) return;
+      var src = actx.createMediaStreamSource(stream);
+      var an = actx.createAnalyser();
+      an.fftSize = 1024;
+      src.connect(an);
+      state.recStreamSource = src;
+      state.recAnalyser = an;
+      state.recMeterBuf = new Uint8Array(an.fftSize);
+      state.recMeterActive = true;
+      sampleRecLevel();
+      state.recMeterTimer = setInterval(sampleRecLevel, STT_METER_INTERVAL_MS);
+    } catch (e) {
+      state.recMeterActive = false;
+      state.recAnalyser = null;
+      state.recMeterBuf = null;
+      state.recStreamSource = null;
+    }
+  }
+  function stopRecMeter() {
+    if (state.recMeterTimer) { clearInterval(state.recMeterTimer); state.recMeterTimer = null; }
+    try { if (state.recStreamSource && state.recStreamSource.disconnect) state.recStreamSource.disconnect(); } catch (e) {}
+    state.recStreamSource = null;
+    state.recAnalyser = null;
+    state.recMeterBuf = null;
+    var ctx = state.recAudioCtx;
+    if (ctx && !state.callActive) { try { if (ctx.state === 'running' && ctx.suspend) ctx.suspend(); } catch (e) {} }
+  }
   /* 녹음 취소(업로드 안 함) — TTS·알림음 재생 전, 페이지 이탈 시에도 마이크를 닫는다 */
   function cancelRecorder() {
     state.recDoUpload = false;
     state.micSession = (state.micSession || 0) + 1;  /* 진행 중인 getUserMedia 응답도 무효화 */
     clearRecTimer();
+    stopRecMeter();
+    state.recMeterActive = false;
+    state.recMaxRms = 0;
     var rec = state.mediaRecorder;
     state.mediaRecorder = null;
     state.recChunks = [];
@@ -2764,6 +2904,7 @@
   function stopRecorder(upload) {
     state.recDoUpload = upload !== false;
     clearRecTimer();
+    sampleRecLevel();
     var rec = state.mediaRecorder;
     if (rec && rec.state !== 'inactive') {
       try { rec.stop(); return; } catch (e) {}
@@ -2773,7 +2914,13 @@
   }
   function handleRecorderStop(rec) {
     if (state.mediaRecorder !== rec) return; /* 이미 취소됨 */
+    sampleRecLevel();
     var upload = state.recDoUpload !== false;
+    var meterOK = state.recMeterActive === true;
+    var maxRms = state.recMaxRms;
+    state.recMeterActive = false;
+    state.recMaxRms = 0;
+    stopRecMeter();
     var chunks = state.recChunks || [];
     var mime = state.recMime || (rec && rec.mimeType) || 'audio/mp4';
     state.mediaRecorder = null;
@@ -2785,6 +2932,8 @@
     setMicLive(false);
     if (state.face === 'listening') setFace('idle');
     if (!upload) return;
+    /* 무음 녹음은 /stt 로 보내지 않는다 — Whisper 가 무음에서 방송·유튜브 문구를 지어내지 못하게 원천 차단 */
+    if (meterOK && maxRms < STT_SILENT_RMS) { showToast('소리가 잘 안 들렸어요. 한 번 더 말해 볼래요?', 3400); return; }
     var blob = null;
     try { blob = new Blob(chunks, { type: mime }); } catch (e) { blob = null; }
     if (!blob || blob.size < STT_MIN_BYTES) { showToast('소리가 잘 안 들렸어요. 한 번 더 말해 볼래요?', 3400); return; }
@@ -2806,6 +2955,8 @@
     setMicLive(true, 'rec');
     setFace('listening');
     showToast('말씀해 주세요. 다 말하면 마이크를 다시 눌러 주세요.', 2800);
+    /* iOS: 탭 제스처 안에서 AudioContext 를 만들고 깨워 둔다(무음 계측용 Analyser) */
+    ensureRecAudioCtx();
 
     var ask = function (constraints) { return navigator.mediaDevices.getUserMedia(constraints); };
     var req;
@@ -2836,6 +2987,8 @@
       rec.onstop = function () { handleRecorderStop(rec); };
       try { rec.start(); }
       catch (e) { cancelRecorder(); showToast('녹음을 시작하지 못했어요. 잠시 뒤 다시 시도해 주세요.', 3600); return; }
+      /* 녹음 중 WebAudio Analyser 로 최대 음량(RMS)을 추적 — 무음이면 /stt 업로드 생략 */
+      startRecMeter(stream);
       clearRecTimer();
       state.recTimer = setTimeout(function () {
         state.recTimer = null;
@@ -2844,6 +2997,9 @@
     }, function (err) {
       state.micMode = '';
       state.recDoUpload = false;
+      stopRecMeter();
+      state.recMeterActive = false;
+      state.recMaxRms = 0;
       setMicLive(false);
       if (state.face === 'listening') setFace('idle');
       var name = err && err.name ? String(err.name) : '';
@@ -3550,7 +3706,9 @@
       chips.addEventListener('click', function (ev) {
         var t = ev.target;
         while (t && t !== chips && !(t.classList && t.classList.contains('quick-chip'))) t = t.parentNode;
-        if (t && t.classList && t.classList.contains('quick-chip')) handleSend(t.getAttribute('data-say'));
+        if (!t || t === chips) return;
+        if (t.id === 'geoBtn') { toggleGeoButton(); return; }
+        handleSend(t.getAttribute('data-say'));
       });
     }
 
@@ -3650,6 +3808,10 @@
     if (clearR) clearR.addEventListener('click', function () { clearKey('groq'); });
     var resetData = $('settingsResetData');
     if (resetData) resetData.addEventListener('click', resetAllData);
+    var geoRefresh = $('geoRefreshBtn');
+    if (geoRefresh) geoRefresh.addEventListener('click', function () { toggleGeoButton(); });
+    var geoClear = $('geoClearBtn');
+    if (geoClear) geoClear.addEventListener('click', clearGeoConnection);
 
     /* 신고 */
     var repCancel = $('reportCancel');
@@ -3845,6 +4007,7 @@
     updateProviderUi();
     updateTtsBtn();
     updateKeyMasks();
+    updateGeoButton();
     setFace('idle');
     setTab('chat');
 

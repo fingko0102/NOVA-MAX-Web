@@ -328,6 +328,10 @@ body.no-scroll{overflow:hidden}
   -webkit-tap-highlight-color:transparent;
 }
 .quick-chip:hover{border-color:rgba(57,139,255,.6);background:rgba(57,139,255,.15)}
+/* 원터치 위치 버튼 — 연결되면 초록색 */
+.quick-chip.geo-chip{font-weight:700}
+.quick-chip.geo-chip.is-on{border-color:rgba(52,211,153,.7);background:rgba(52,211,153,.18);color:#A7F3D0}
+.quick-chip.geo-chip.is-busy{opacity:.6}
 
 .chat-form{flex:0 0 auto;display:flex;gap:8px;align-items:center;padding-bottom:max(8px,env(safe-area-inset-bottom))}
 .chat-input{
@@ -907,6 +911,7 @@ body.no-scroll{overflow:hidden}
 :root[data-theme="light"] .typing span{background:#2f7cf6}
 :root[data-theme="light"] .quick-chip{border-color:rgba(31,111,235,.34);background:rgba(31,111,235,.08);color:#164a9c}
 :root[data-theme="light"] .quick-chip:hover{border-color:rgba(31,111,235,.65);background:rgba(31,111,235,.15)}
+:root[data-theme="light"] .quick-chip.geo-chip.is-on{border-color:rgba(16,138,86,.55);background:rgba(16,185,129,.16);color:#0B6B45}
 :root[data-theme="light"] .chat-input{background:#fff;border-color:rgba(15,35,70,.16);color:var(--text)}
 :root[data-theme="light"] .chat-input::placeholder{color:#7b8ba1}
 :root[data-theme="light"] .send{background:linear-gradient(135deg,#1f6feb,#1450b8);background-color:#1f6feb;color:#fff}

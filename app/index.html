@@ -17,7 +17,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="NOVA MAX">
-<link rel="stylesheet" href="./app.css?v=9">
+<link rel="stylesheet" href="./app.css?v=10">
 <link rel="stylesheet" href="./season.css?v=1">
 </head>
 <body>
@@ -88,6 +88,7 @@
     <div class="chat-log" id="chatLog" aria-live="polite"></div>
 
     <div class="quick-chips" id="quickChips" role="group" aria-label="빠른 질문">
+      <button class="quick-chip geo-chip" id="geoBtn" type="button" aria-pressed="false" aria-label="내 위치 연결하기">📍 위치</button>
       <button class="quick-chip" type="button" data-say="ㅎㅇ">ㅎㅇ</button>
       <button class="quick-chip" type="button" data-say="지금 몇 시야?">지금 몇 시야?</button>
       <button class="quick-chip" type="button" data-say="3분 타이머">3분 타이머</button>
@@ -213,6 +214,16 @@
     <p class="tool-note">🎤 아이폰에서는 마이크 버튼을 누르면 녹음을 시작하고, 다시 누르면 글로 바꿔 노바에게 보내요. (최대 20초)</p>
 
     <div class="field">
+      <span class="field-label">📍 내 위치</span>
+      <p class="tool-note" id="geoNote">연결 안 됨 — 위치 버튼을 누르면 연결돼요.</p>
+      <div class="btn-row">
+        <button class="mini-btn" id="geoRefreshBtn" type="button">위치 새로고침</button>
+        <button class="mini-btn" id="geoClearBtn" type="button">위치 연결 해제</button>
+      </div>
+      <p class="tool-note">위치를 연결하면 길찾기·거리·날씨 질문에 내 위치를 함께 보내요. 위치는 이 기기 브라우저에만 저장되고, 위치 버튼을 누를 때만 권한을 물어요.</p>
+    </div>
+
+    <div class="field">
       <span class="field-label" id="themeLabel">🎨 테마</span>
       <div class="segmented" role="radiogroup" aria-labelledby="themeLabel" id="themeSeg">
         <button class="seg-btn is-on" type="button" role="radio" aria-checked="true" data-theme-choice="auto">자동</button>
@@ -274,6 +285,6 @@
 </div>
 
 <script src="./season.js?v=1" defer></script>
-<script src="./app.js?v=13" defer></script>
+<script src="./app.js?v=14" defer></script>
 </body>
 </html>
