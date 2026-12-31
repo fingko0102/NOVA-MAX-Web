@@ -38,7 +38,7 @@
 
 ## 📌 이 저장소는
 
-**NOVA MAX AI의 공식 홈페이지**입니다. 공식 주소 **<https://www.novamaxai.kro.kr/>**에서 **Cloudflare Pages**로 서비스하고, 예전 GitHub Pages 주소(`fingko0102.github.io/NOVA-MAX-Web`)는 공식 도메인으로 넘어옵니다.
+**NOVA MAX AI의 공식 홈페이지**입니다. 공식 주소 <https://www.novamaxai.kro.kr/>에서 **Cloudflare Pages**로 서비스하고, 예전 GitHub Pages 주소(`fingko0102.github.io/NOVA-MAX-Web`)는 공식 도메인으로 넘어옵니다.
 빌드 도구도, 프레임워크도 없이 `index.html` 한 장(+ `privacy.html` · `terms.html`)으로 동작하는 정적 사이트입니다.
 
 - 🆓 **모든 기능 무료** (v1.1.1~): 인앱 결제·구독·인앱 상품이 없고, 기능을 잠그거나 횟수로 막지 않습니다. 무료 AI 제공자의 하루 호출 한도(모델별 80회)는 기기 안에서만 세어 다른 무료 모델로 넘어가는 데 씁니다.
