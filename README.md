@@ -12,8 +12,11 @@
 <a href="https://github.com/fingko0102/NOVA-MAX-Web/releases/download/v1.4.34/NOVA-1.4.34.apk">
   <img src="https://img.shields.io/badge/APK_다운로드-v1.4.34-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="NOVA MAX AI v1.4.34 APK 다운로드" />
 </a>
-<a href="https://fingko0102.github.io/NOVA-MAX-Web/">
-  <img src="https://img.shields.io/badge/LIVE_DEMO-데모_바로_보기-398BFF?style=for-the-badge&logo=githubpages&logoColor=white" alt="라이브 데모 바로 보기" />
+<a href="https://www.novamaxai.kro.kr/">
+  <img src="https://img.shields.io/badge/LIVE_DEMO-데모_바로_보기-398BFF?style=for-the-badge&logo=cloudflarepages&logoColor=white" alt="라이브 데모 바로 보기" />
+</a>
+<a href="https://gitdiagram.com/fingko0102/nova-max-web?utm_source=readme&amp;utm_medium=badge">
+  <img src="https://gitdiagram.com/diagram-badge.svg" alt="NOVA MAX AI 아키텍처 다이어그램 — GitDiagram" />
 </a>
 <img src="https://img.shields.io/badge/Android-10%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android 10+" />
 <img src="https://img.shields.io/badge/Kotlin-2.0-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white" alt="Kotlin 2.0" />
@@ -21,10 +24,11 @@
 <img src="https://img.shields.io/badge/v1.4.34-NOVA_MAX_AI-398BFF?style=for-the-badge" alt="NOVA MAX AI v1.4.34" />
 
 [APK 다운로드 v1.4.34](https://github.com/fingko0102/NOVA-MAX-Web/releases/download/v1.4.34/NOVA-1.4.34.apk) ·
-[라이브 데모](https://fingko0102.github.io/NOVA-MAX-Web/) ·
+[라이브 데모](https://www.novamaxai.kro.kr/) ·
 [미리보기](#-미리보기) ·
 [주요 기능](#-주요-기능) ·
 [하드웨어](#-하드웨어-아키텍처) ·
+[아키텍처 다이어그램](https://gitdiagram.com/fingko0102/nova-max-web) ·
 [로드맵](#-프로젝트-로드맵) ·
 [English](#english-summary)
 
@@ -34,8 +38,8 @@
 
 ## 📌 이 저장소는
 
-**NOVA MAX AI의 공식 홈페이지**입니다.
-빌드 도구도, 프레임워크도 없이 `index.html` 한 장(+ `privacy.html` · `terms.html`)으로 동작하는 정적 사이트이고, GitHub Pages로 배포됩니다.
+**NOVA MAX AI의 공식 홈페이지**입니다. 공식 주소 **<https://www.novamaxai.kro.kr/>**에서 **Cloudflare Pages**로 서비스하고, 예전 GitHub Pages 주소(`fingko0102.github.io/NOVA-MAX-Web`)는 공식 도메인으로 넘어옵니다.
+빌드 도구도, 프레임워크도 없이 `index.html` 한 장(+ `privacy.html` · `terms.html`)으로 동작하는 정적 사이트입니다.
 
 - 🆓 **모든 기능 무료** (v1.1.1~): 인앱 결제·구독·인앱 상품이 없고, 기능을 잠그거나 횟수로 막지 않습니다. 무료 AI 제공자의 하루 호출 한도(모델별 80회)는 기기 안에서만 세어 다른 무료 모델로 넘어가는 데 씁니다.
 - ☁️ **Cloudflare Workers AI** (v1.1.3): 결제 없이 매일 무료 뉴런으로 답하는 AI 경로를 추가했습니다. 코딩·추론은 Cloudflare → OpenRouter → Gemini Thinking 순서로 라우팅하고, 답마다 `☁️ Cloudflare GPT-OSS` 배지로 보여 줍니다.
@@ -55,11 +59,12 @@
 - ☁️ **v1.4.22 그림 백업·다시 시도 · 인앱 브라우저 · 초대 · 노래**: Gemini 그림 한도를 다 쓰면 Cloudflare Workers AI(`flux-1-schnell`) 무료 백업으로 자동 대체하고, 실패 말풍선의 `다시 시도` 또는 "다시시도"·"svg 말고 이미지"로 다시 그립니다. "노바 브라우저 열어"는 인앱 브라우저로 열고, `+` 플로팅 팝업·채팅 상단 `초대` 시트(링크 복사·카카오톡·인스타 DM·메시지·스레드)·노래/웃음 모드·설정 메모리 통합 메뉴·노바 콜 마이크·받아쓰기 수정을 넣었습니다.
 - 🛡️ **v1.4.19 안전·보안(유지)**: 구분자·초성·숫자 치환 우회까지 잡는 통합 안전 필터를 채팅·음성·이미지에 적용하고, 자해 위기 표현에는 109·112·119 안내를 보여 줍니다. 텍스트 Gemini에도 4범주 `BLOCK_LOW_AND_ABOVE` safetySettings, 평문 HTTP 차단, 설정 화면 `FLAG_SECURE`, 첫 실행 안전 동의, https 전용 인앱 브라우저를 넣었습니다.
 - 🔐 **소스 코드는 비공개**: 이 저장소에는 홈페이지와 배포용 APK(Releases 에셋)만 올라가고, 앱 소스·키는 비공개 저장소에서 관리합니다.
-- 📄 **약관·방침**: [개인정보처리방침](https://fingko0102.github.io/NOVA-MAX-Web/privacy.html) · [이용약관](https://fingko0102.github.io/NOVA-MAX-Web/terms.html) · 삭제 요청은 [저장소 이슈](https://github.com/fingko0102/NOVA-MAX-Web/issues)
+- 📄 **약관·방침**: [개인정보처리방침](https://www.novamaxai.kro.kr/privacy) · [이용약관](https://www.novamaxai.kro.kr/terms) · 삭제 요청은 [저장소 이슈](https://github.com/fingko0102/NOVA-MAX-Web/issues)
 
 - 🖥️ **웹 데모**: 실제 앱 화면을 웹으로 옮겼습니다. 표정·대화·브리핑 카드를 직접 체험할 수 있고, 대화는 사이트의 데모 전용 주소(`POST /web-demo`)로 보내져 **실제 AI 모델**이 답합니다. 로봇 하드웨어 제어와 브리핑 내용은 웹 시뮬레이션·예시 데이터입니다.
 - 📱 **앱 본체**: 얼굴·AI·음성·로봇 제어를 담당하는 Android 앱(Kotlin · Jetpack Compose)은 이 저장소와 별도로 개발 중입니다.
-- 🌐 **주소**: <https://fingko0102.github.io/NOVA-MAX-Web/>
+- 🌐 **공식 주소**: <https://www.novamaxai.kro.kr/> (Cloudflare Pages)
+- 🗺️ **아키텍처 다이어그램**: [GitDiagram — fingko0102/NOVA-MAX-Web](https://gitdiagram.com/fingko0102/nova-max-web) — 저장소 구조를 인터랙티브 다이어그램으로 보여 줍니다.
 
 ## 🖼 미리보기
 
@@ -76,7 +81,7 @@
   </tr>
 </table>
 
-> 🖱️ **설치 없이 바로 체험해 보세요** — [라이브 데모](https://fingko0102.github.io/NOVA-MAX-Web/)에서 표정 5종을 바꾸고, 실제 AI와 대화하고, 브리핑 카드까지 눌러 볼 수 있습니다.
+> 🖱️ **설치 없이 바로 체험해 보세요** — [라이브 데모](https://www.novamaxai.kro.kr/)에서 표정 5종을 바꾸고, 실제 AI와 대화하고, 브리핑 카드까지 눌러 볼 수 있습니다.
 
 ## ✨ 주요 기능
 
@@ -187,7 +192,7 @@ PHASE 01부터 하나씩 쌓아 왔습니다. 지금은 앱 **v1.4.34**(로컬 A
 
 | 구분 | 사용 기술 |
 | --- | --- |
-| **웹 (이 저장소)** | HTML · CSS · Vanilla JS 단일 페이지 · GitHub Pages (빌드 없음) |
+| **웹 (이 저장소)** | HTML · CSS · Vanilla JS 단일 페이지 · Cloudflare Pages (빌드 없음) |
 | **앱** | Kotlin 2.0 · Jetpack Compose · Material 3 · MVVM · Room · DataStore · minSdk 29 / targetSdk 36 |
 | **클라우드 AI** | Google Gemini `gemini-3.5-flash-lite` (REST + SSE 스트리밍) |
 | **온디바이스 AI** | MediaPipe LLM Inference · Qwen2.5 1.5B / 0.5B (CPU 추론, 모델은 최초 실행 시 다운로드) |
@@ -233,8 +238,9 @@ python3 -m http.server 8000   # → http://localhost:8000
 
 ## 📄 문서
 
-- 🌐 **공식 홈페이지 · 라이브 데모** — <https://fingko0102.github.io/NOVA-MAX-Web/>
-- 🔒 **개인정보처리방침** — [privacy.html](https://fingko0102.github.io/NOVA-MAX-Web/privacy.html)
+- 🌐 **공식 홈페이지 · 라이브 데모** — <https://www.novamaxai.kro.kr/>
+- 🗺️ **아키텍처 다이어그램 (GitDiagram)** — <https://gitdiagram.com/fingko0102/nova-max-web>
+- 🔒 **개인정보처리방침** — [privacy.html](https://www.novamaxai.kro.kr/privacy)
 
 ---
 
@@ -248,9 +254,9 @@ The robot layer talks to an **ESP32-WROOM-32** (USB-C · CH340) over **Bluetooth
 
 > Google Play is temporarily suspended pending appeal; until it is restored, download the latest safe APK (v1.4.34 · universal 64-bit phone + 32-bit Android TV) directly from this official site.
 
-This repository is the **official website** (a single static page, no build step, deployed with GitHub Pages) including an interactive web demo of the app's face and chat UI.
+This repository is the **official website** at <https://www.novamaxai.kro.kr/> (static pages, no build step, deployed with Cloudflare Pages), including an interactive web demo of the app's face and chat UI. An interactive architecture diagram is available on [GitDiagram](https://gitdiagram.com/fingko0102/nova-max-web).
 
-> **Live demo** — <https://fingko0102.github.io/NOVA-MAX-Web/>
+> **Live demo** — <https://www.novamaxai.kro.kr/>
 
 <div align="center">
 <sub>NOVA MAX AI · Built by <a href="https://github.com/fingko0102">@fingko0102</a> · © NOVA MAX AI</sub>
