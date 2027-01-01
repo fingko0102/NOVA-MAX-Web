@@ -1448,6 +1448,704 @@ html[data-theme="light"] .arch-links a:hover{color:#08356B}
 }
 
 </style>
+<style id="nova-ui-2027-full">
+/* ═══════════════════════════════════════════════════════════════════════
+   NOVA UI 2027 · FULL — TOP 5 디자인 언어를 페이지 맨 위부터 맨 아래까지
+   ① 유리 질감(glassmorphism) · ② 다크/라이트 완전 대비
+   ③ 젤리 스프링 마이크로 인터랙션 · ④ 부드러운 스크롤 등장 모션
+   ⑤ #00A8FF 시안 + 깔끔한 타이포·간격 리듬
+   기존 레이아웃·링크·기능은 그대로 두고 '표면과 감각'만 통일한다.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* ── 토큰 ─────────────────────────────────────────────────────────────── */
+html{
+  --cyan:#00A8FF;
+  --cyan-rgb:0,168,255;
+  --spring:cubic-bezier(.34,1.56,.64,1);
+  --jelly:cubic-bezier(.22,.9,.3,1);
+  --glass-panel:linear-gradient(160deg,rgba(20,33,56,.62),rgba(8,13,24,.56));
+  --glass-card:linear-gradient(160deg,rgba(22,37,64,.66),rgba(9,14,25,.58));
+  --glass-soft:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.02));
+  --glass-stroke:rgba(132,190,255,.19);
+  --glass-stroke-hi:rgba(0,168,255,.55);
+  --glass-top:rgba(255,255,255,.10);
+  --glass-depth:0 24px 54px -34px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.10);
+  --glow-hover:0 0 0 1px rgba(0,168,255,.24),0 26px 52px -26px rgba(0,168,255,.5),inset 0 1px 0 rgba(255,255,255,.13);
+  --chip-ink:#CDEBFF;
+  --chip-bg:rgba(0,168,255,.09);
+  --chip-stroke:rgba(0,168,255,.30);
+  --tag-ink:#BBD9FA;
+  --tag-bg:rgba(0,168,255,.08);
+  --tag-stroke:rgba(0,168,255,.24);
+  --label-ink:#6FD0FF;
+  --body-2:#93A8C4;
+}
+html[data-theme="light"]{
+  --cyan:#00A0F0;
+  --cyan-rgb:0,144,232;
+  --glass-panel:linear-gradient(160deg,rgba(255,255,255,.82),rgba(234,244,255,.64));
+  --glass-card:linear-gradient(160deg,rgba(255,255,255,.86),rgba(232,243,255,.68));
+  --glass-soft:linear-gradient(160deg,rgba(255,255,255,.74),rgba(240,247,255,.46));
+  --glass-stroke:rgba(10,120,214,.16);
+  --glass-stroke-hi:rgba(0,144,232,.58);
+  --glass-top:#FFFFFF;
+  --glass-depth:0 22px 46px -32px rgba(13,42,86,.38),inset 0 1px 0 #FFFFFF;
+  --glow-hover:0 0 0 1px rgba(0,144,232,.16),0 24px 48px -28px rgba(13,42,86,.36),inset 0 1px 0 #FFFFFF;
+  --chip-ink:#0662AE;
+  --chip-bg:rgba(0,144,232,.08);
+  --chip-stroke:rgba(0,144,232,.30);
+  --tag-ink:#0B5AA8;
+  --tag-bg:rgba(0,144,232,.09);
+  --tag-stroke:rgba(0,144,232,.26);
+  --label-ink:#064E99;
+  --body-2:#4E6285;
+  --muted:#42556F;
+}
+
+/* ── 섹션별 은은한 시안 앰비언트 ──────────────────────────────────────── */
+section{position:relative}
+/* 광원은 섹션 안쪽에 두어 가장자리에서 잘리지 않게(경계선 없는 은은한 빛) */
+#demo{background:radial-gradient(ellipse 68% 34% at 50% 34%,rgba(0,168,255,.075),transparent 70%)}
+#release{background:radial-gradient(ellipse 34% 42% at 30% 50%,rgba(57,139,255,.07),transparent 70%)}
+#features{background:radial-gradient(ellipse 36% 30% at 72% 28%,rgba(0,168,255,.07),transparent 70%),radial-gradient(ellipse 30% 26% at 26% 62%,rgba(57,139,255,.055),transparent 72%)}
+#progress{background:radial-gradient(ellipse 32% 26% at 26% 22%,rgba(0,168,255,.06),transparent 70%),radial-gradient(ellipse 30% 26% at 74% 64%,rgba(57,139,255,.055),transparent 72%)}
+#architecture{background:radial-gradient(ellipse 54% 30% at 50% 30%,rgba(0,168,255,.075),transparent 72%)}
+.hw{background:radial-gradient(ellipse 30% 24% at 28% 34%,rgba(0,168,255,.06),transparent 70%),linear-gradient(180deg,transparent,rgba(12,20,34,.6) 22%,rgba(12,20,34,.6) 78%,transparent)}
+html[data-theme="light"] #demo{background:radial-gradient(ellipse 68% 34% at 50% 34%,rgba(0,168,255,.08),transparent 70%)}
+html[data-theme="light"] #release{background:radial-gradient(ellipse 34% 42% at 30% 50%,rgba(0,144,232,.07),transparent 70%)}
+html[data-theme="light"] #features{background:radial-gradient(ellipse 36% 30% at 72% 28%,rgba(0,168,255,.07),transparent 70%),radial-gradient(ellipse 30% 26% at 26% 62%,rgba(0,144,232,.05),transparent 72%)}
+html[data-theme="light"] #progress{background:radial-gradient(ellipse 32% 26% at 26% 22%,rgba(0,168,255,.06),transparent 70%),radial-gradient(ellipse 30% 26% at 74% 64%,rgba(0,144,232,.06),transparent 72%)}
+html[data-theme="light"] #architecture{background:radial-gradient(ellipse 54% 30% at 50% 30%,rgba(0,168,255,.08),transparent 72%)}
+html[data-theme="light"] .hw{background:radial-gradient(ellipse 30% 24% at 28% 34%,rgba(0,168,255,.07),transparent 70%),linear-gradient(180deg,transparent,rgba(226,238,252,.82) 22%,rgba(226,238,252,.82) 78%,transparent)}
+
+/* ── 섹션 태그 — 히어로 eyebrow와 같은 유리 알약 ──────────────────────── */
+.sec-tag{
+  display:inline-flex;align-items:center;gap:8px;padding:5px 13px 5px 11px;
+  border-radius:999px;border:1px solid var(--chip-stroke);background:var(--chip-bg);
+  color:var(--label-ink);line-height:1.4;box-shadow:inset 0 1px 0 rgba(255,255,255,.09);
+}
+.sec-tag::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px var(--cyan);flex:0 0 auto}
+html[data-theme="light"] .sec-tag{box-shadow:inset 0 1px 0 #fff}
+
+/* ── 유리 표면 공통 ───────────────────────────────────────────────────── */
+.card,.part,.phase,.stat,.arch-card,.hw-stat,.chain li,.since,.release-meta .rm,.ios-add,
+.arch-author,.demo-panel,.release-card,.status-cta{
+  -webkit-backdrop-filter:blur(16px) saturate(165%);
+  backdrop-filter:blur(16px) saturate(165%);
+}
+.card,.part,.phase,.stat,.arch-card,.hw-stat,.since{
+  background:var(--glass-card);
+  border-color:var(--glass-stroke);
+  box-shadow:var(--glass-depth);
+  transition:transform .4s var(--spring),border-color .26s ease,box-shadow .3s ease,background .3s ease;
+}
+html[data-theme="light"] .card,html[data-theme="light"] .part,html[data-theme="light"] .phase,
+html[data-theme="light"] .stat,html[data-theme="light"] .arch-card,html[data-theme="light"] .hw-stat,
+html[data-theme="light"] .since{background:var(--glass-card);border-color:var(--glass-stroke);box-shadow:var(--glass-depth)}
+
+/* hover 미세 리프트 + 시안 글로우 (터치 기기에서는 눌어붙지 않게 hover:hover만) */
+@media (hover:hover){
+  .card:hover,.part:hover,.phase:hover,.stat:hover,.arch-card:hover,.hw-stat:hover{
+    transform:translateY(-5px);
+    border-color:var(--glass-stroke-hi);
+    box-shadow:var(--glow-hover);
+  }
+  html[data-theme="light"] .card:hover,html[data-theme="light"] .part:hover,html[data-theme="light"] .phase:hover,
+  html[data-theme="light"] .stat:hover,html[data-theme="light"] .arch-card:hover,html[data-theme="light"] .hw-stat:hover{
+    transform:translateY(-5px);
+    border-color:var(--glass-stroke-hi);
+    box-shadow:var(--glow-hover);
+  }
+}
+
+/* 카드 위를 스치는 시안 빛줄기 + 모서리 글로우 */
+.part,.phase,.stat,.hw-stat{position:relative;overflow:hidden}
+.part::before,.phase::before,.stat::before,.hw-stat::before,
+.arch-card::after,.release-card::before,.demo-panel::before{
+  content:"";position:absolute;top:0;left:0;right:0;height:1px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(var(--cyan-rgb),.78),transparent);
+  opacity:0;transition:opacity .3s ease;
+}
+.part:hover::before,.phase:hover::before,.stat:hover::before,.hw-stat:hover::before,
+.arch-card:hover::after{opacity:1}
+.card::before{background:linear-gradient(90deg,transparent,rgba(var(--cyan-rgb),.85),transparent)}
+.card::after{
+  content:"";position:absolute;right:-28%;top:-46%;width:68%;aspect-ratio:1/1;border-radius:50%;
+  background:radial-gradient(circle,rgba(var(--cyan-rgb),.18),transparent 66%);
+  opacity:0;transition:opacity .35s ease;pointer-events:none;
+}
+.card:hover::after{opacity:1}
+
+/* ── 데모: 유리 패널 프레임 ──────────────────────────────────────────── */
+.demo-panel{
+  position:relative;overflow:hidden;border-radius:26px;
+  background:var(--glass-panel);
+  border:1px solid var(--glass-stroke);
+  box-shadow:0 30px 66px -38px rgba(0,0,0,.9),0 0 0 1px rgba(var(--cyan-rgb),.07),inset 0 1px 0 rgba(255,255,255,.12);
+  -webkit-backdrop-filter:blur(24px) saturate(175%);
+  backdrop-filter:blur(24px) saturate(175%);
+}
+.demo-panel::before{opacity:1}
+.demo-panel::after{
+  content:"";position:absolute;right:-110px;top:-150px;width:330px;height:330px;border-radius:50%;
+  background:radial-gradient(circle,rgba(var(--cyan-rgb),.15),transparent 66%);pointer-events:none;
+}
+.demo-panel > *{position:relative;z-index:1}
+html[data-theme="light"] .demo-panel{
+  background:var(--glass-panel);border-color:var(--glass-stroke);
+  box-shadow:0 26px 56px -38px rgba(13,42,86,.4),0 0 0 1px rgba(var(--cyan-rgb),.06),inset 0 1px 0 #fff;
+}
+
+/* 데모 폰 — 유리 베젤 위 시안 링 + 라이트 모드 대비 재조정 */
+.demo-phone{
+  border:1px solid rgba(140,190,255,.18);
+  box-shadow:0 30px 62px -24px rgba(0,0,0,.9),0 0 0 1px rgba(var(--cyan-rgb),.22),0 0 46px -14px rgba(var(--cyan-rgb),.38),inset 0 1px 0 rgba(255,255,255,.1);
+}
+.phone-screen{
+  border-color:rgba(0,168,255,.26);
+  box-shadow:inset 0 0 32px rgba(0,168,255,.14),inset 0 1px 0 rgba(255,255,255,.06);
+  background:
+    radial-gradient(ellipse 90% 45% at 50% 22%,rgba(0,168,255,.26),transparent 70%),
+    radial-gradient(ellipse 80% 36% at 50% 58%,rgba(57,139,255,.16),transparent 74%),
+    #04070D;
+}
+.app-name{color:#E8F3FF}
+.engine-badge{color:#D2ECFF;background:rgba(0,168,255,.16);border-color:rgba(0,168,255,.42)}
+.mini-chip{color:#A3B9D6;background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.11)}
+.chat-clear{color:#A3B9D6;background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.12)}
+.face-state{color:#93ACC9}
+.chat-empty{color:#A6BBD6}
+.chat-input{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.14);color:#EEF5FF}
+.chat-input::placeholder{color:#8499B8}
+.msg.bot{background:rgba(22,36,60,.95);border-color:rgba(0,168,255,.28);color:#E0ECFA}
+.msg.sys{color:#9BB0CB;border-color:rgba(255,255,255,.18);background:rgba(255,255,255,.035)}
+.brief-lead{color:#A3B9D6}
+.bcard{background:linear-gradient(150deg,rgba(22,36,60,.95),rgba(10,17,30,.95));border-color:rgba(0,168,255,.24)}
+.bcard .bt{color:#7FC8FF}
+.bcard .bs{color:#9FB5D2}
+.blist li{color:#C3D4E8}
+.chat-form{background:rgba(6,10,18,.6);border-top-color:rgba(128,186,255,.12)}
+.send{background:linear-gradient(135deg,#0E9BF0,#0A5FC4);border-color:rgba(0,168,255,.6);box-shadow:0 6px 16px -8px rgba(0,168,255,.8)}
+
+html[data-theme="light"] .demo-phone{
+  border-color:rgba(0,144,232,.4);
+  box-shadow:0 26px 52px -22px rgba(13,42,86,.55),0 0 0 1px rgba(0,144,232,.26),0 0 48px -10px rgba(0,168,255,.45),inset 0 1px 0 rgba(255,255,255,.14);
+}
+html[data-theme="light"] .phone-screen{
+  border-color:rgba(0,168,255,.4);
+  box-shadow:inset 0 0 38px rgba(0,168,255,.22),inset 0 1px 0 rgba(255,255,255,.08);
+  background:
+    radial-gradient(ellipse 92% 48% at 50% 24%,rgba(0,168,255,.36),transparent 70%),
+    radial-gradient(ellipse 84% 40% at 50% 58%,rgba(57,139,255,.22),transparent 74%),
+    #03060C;
+}
+/* 라이트 모드에서도 폰 화면은 검은색 — 눈을 더 밝고 또렷하게, 안쪽 글자는 한 단계 더 밝게 */
+html[data-theme="light"] .phone-face .nova-face .eye{
+  background:linear-gradient(180deg,#B4DCFF 0%,#55A6FF 48%,#2E77EE 100%);
+  box-shadow:
+    0 0 calc(var(--u)*30) rgba(var(--eye-rgb),.85),
+    0 0 calc(var(--u)*76) rgba(var(--eye-rgb),.46),
+    inset 0 calc(var(--u)*-5) calc(var(--u)*10) rgba(6,22,58,.3);
+}
+html[data-theme="light"] .phone-face .nova-face .mouth{border-color:rgba(180,220,255,.95);filter:drop-shadow(0 0 calc(var(--u)*10) rgba(var(--eye-rgb),.7))}
+html[data-theme="light"] .app-name{color:#F2F8FF}
+html[data-theme="light"] .engine-badge{color:#DCF2FF;background:rgba(0,168,255,.2);border-color:rgba(0,168,255,.5)}
+html[data-theme="light"] .mini-chip{color:#B7CCE6;background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.15)}
+html[data-theme="light"] .mini-chip-sim{color:#C4D6EC}
+html[data-theme="light"] .chat-clear{color:#B7CCE6;background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.16)}
+html[data-theme="light"] .face-state{color:#B4CBE6}
+html[data-theme="light"] .chat-empty{color:#C7D8EC}
+html[data-theme="light"] .chat-input{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:#F4F9FF}
+html[data-theme="light"] .chat-input::placeholder{color:#A6BCD8}
+html[data-theme="light"] .msg.bot{background:rgba(24,40,66,.96);border-color:rgba(0,168,255,.38);color:#EAF2FD}
+html[data-theme="light"] .msg.sys{color:#B2C6DF;border-color:rgba(255,255,255,.22);background:rgba(255,255,255,.05)}
+html[data-theme="light"] .brief-lead{color:#B7CCE6}
+html[data-theme="light"] .bcard .bt{color:#8FD4FF}
+html[data-theme="light"] .bcard .bs{color:#B0C4DE}
+html[data-theme="light"] .blist li{color:#D0DFF0}
+html[data-theme="light"] .status-row{color:#A3BAD8}
+html[data-theme="light"] .bubble{color:#EEF6FF;background:rgba(13,28,52,.95);border-color:rgba(0,168,255,.55)}
+
+/* 데모 조작 패널 — 유리 탭 · 젤리 버튼 */
+.mode-tabs{
+  background:rgba(4,8,15,.55);
+  border-color:rgba(128,186,255,.15);
+  box-shadow:inset 0 2px 10px rgba(0,0,0,.38),inset 0 -1px 0 rgba(255,255,255,.05);
+  border-radius:16px;padding:6px;
+}
+.mode-ind{
+  background:linear-gradient(135deg,#0C7FD8,#0A57B8);
+  box-shadow:0 8px 20px -8px rgba(0,168,255,.95),inset 0 1px 0 rgba(255,255,255,.35);
+  border-radius:11px;
+}
+/* 선택된 탭은 라이트에서도 흰 글씨 — 인디케이터 위에서 또렷하게 */
+.mode-tab.is-on,.mode-tab.is-on:hover{color:#fff}
+html[data-theme="light"] .mode-tab.is-on,html[data-theme="light"] .mode-tab.is-on:hover{color:#fff;background:transparent}
+html[data-theme="light"] .mode-tab:hover{color:#0B1524;background:rgba(0,144,232,.07)}
+.mode-tab{color:#9DB3D0;border-radius:11px;transform-origin:50% 60%}
+html[data-theme="light"] .mode-tabs{background:rgba(10,40,90,.06);border-color:rgba(10,120,214,.12);box-shadow:inset 0 2px 8px rgba(13,42,86,.08),inset 0 -1px 0 #fff}
+html[data-theme="light"] .mode-tab{color:#3F5474}
+html[data-theme="light"] .mode-tab:hover{color:#0B1524;background:rgba(0,144,232,.07)}
+
+.panel-block h3{color:var(--label-ink);letter-spacing:.16em}
+.face-btn{
+  position:relative;overflow:hidden;border-radius:14px;
+  background:linear-gradient(180deg,rgba(255,255,255,.065),rgba(255,255,255,.02));
+  border-color:rgba(128,186,255,.17);
+  color:#DCE9F8;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 8px 18px -16px rgba(0,0,0,.9);
+  transform-origin:50% 62%;
+}
+.face-btn small{color:#93A8C4}
+.face-btn.is-on{
+  background:linear-gradient(180deg,rgba(0,168,255,.24),rgba(0,120,220,.12));
+  border-color:rgba(0,168,255,.78);
+  color:#F2FAFF;
+  box-shadow:0 12px 24px -14px rgba(0,168,255,.75),inset 0 1px 0 rgba(255,255,255,.22),0 0 0 1px rgba(0,168,255,.28);
+}
+.face-btn.is-on small{color:#C4E8FF}
+html[data-theme="light"] .face-btn{
+  background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(236,245,255,.62));
+  border-color:rgba(10,120,214,.16);
+  color:#12233C;
+  box-shadow:inset 0 1px 0 #fff,0 8px 18px -16px rgba(13,42,86,.5);
+}
+html[data-theme="light"] .face-btn small{color:#4E6285}
+html[data-theme="light"] .face-btn.is-on{
+  background:linear-gradient(180deg,rgba(0,168,255,.22),rgba(0,144,232,.1));
+  border-color:rgba(0,144,232,.78);
+  color:#06346B;
+  box-shadow:0 12px 24px -16px rgba(13,42,86,.55),inset 0 1px 0 #fff,0 0 0 1px rgba(0,144,232,.22);
+}
+html[data-theme="light"] .face-btn.is-on small{color:#0B4E96}
+
+.quick-chip{
+  background:linear-gradient(180deg,rgba(0,168,255,.14),rgba(0,168,255,.05));
+  border-color:rgba(0,168,255,.34);
+  color:#CDEBFF;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 8px 18px -16px rgba(0,168,255,.7);
+  transform-origin:50% 62%;
+}
+html[data-theme="light"] .quick-chip{
+  background:linear-gradient(180deg,rgba(0,168,255,.15),rgba(0,144,232,.05));
+  border-color:rgba(0,144,232,.36);
+  color:#07509E;
+  box-shadow:inset 0 1px 0 #fff,0 8px 18px -18px rgba(13,42,86,.45);
+}
+.demo-note{border-top-color:var(--glass-stroke);color:#93A8C4}
+.demo-note a{color:#7FD0FF;text-decoration:underline;text-underline-offset:2px;text-decoration-color:rgba(0,168,255,.45);border-radius:4px;transition:color .2s ease}
+html[data-theme="light"] .demo-note{color:#42577A;border-top-color:var(--glass-stroke)}
+html[data-theme="light"] .demo-note a{color:#0A5BB5;text-decoration-color:rgba(0,144,232,.42)}
+
+/* ── 출시 안내 ────────────────────────────────────────────────────────── */
+.release-card{
+  position:relative;overflow:hidden;border-radius:26px;
+  background:linear-gradient(125deg,rgba(0,168,255,.16),rgba(10,16,28,.55) 58%);
+  border-color:rgba(0,168,255,.28);
+  box-shadow:0 30px 66px -40px rgba(0,168,255,.65),inset 0 1px 0 rgba(255,255,255,.1);
+  -webkit-backdrop-filter:blur(20px) saturate(170%);
+  backdrop-filter:blur(20px) saturate(170%);
+}
+.release-card::before{opacity:1}
+.release-card::after{
+  content:"";position:absolute;left:-120px;bottom:-190px;width:360px;height:360px;border-radius:50%;
+  background:radial-gradient(circle,rgba(var(--cyan-rgb),.13),transparent 66%);pointer-events:none;
+}
+.release-card > *{position:relative;z-index:1}
+html[data-theme="light"] .release-card{
+  background:linear-gradient(125deg,rgba(0,168,255,.13),rgba(255,255,255,.82) 58%);
+  border-color:rgba(0,144,232,.26);
+  box-shadow:0 26px 58px -38px rgba(13,42,86,.45),inset 0 1px 0 #fff;
+}
+.release-meta .rm{
+  background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.025));
+  border-color:rgba(128,186,255,.16);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08);border-radius:15px;
+  transition:transform .36s var(--spring),border-color .24s ease,box-shadow .28s ease;
+}
+.release-meta .rm-dday{
+  border-color:rgba(0,168,255,.45);
+  background:linear-gradient(180deg,rgba(0,168,255,.2),rgba(0,120,220,.08));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 10px 24px -18px rgba(0,168,255,.7);
+}
+html[data-theme="light"] .release-meta .rm{background:linear-gradient(180deg,rgba(255,255,255,.86),rgba(238,246,255,.55));border-color:rgba(10,120,214,.14);box-shadow:inset 0 1px 0 #fff}
+html[data-theme="light"] .release-meta .rm-dday{background:linear-gradient(180deg,rgba(0,168,255,.18),rgba(0,144,232,.06));border-color:rgba(0,144,232,.4);box-shadow:inset 0 1px 0 #fff,0 10px 22px -18px rgba(13,42,86,.4)}
+@media (hover:hover){
+  .release-meta .rm:hover{transform:translateY(-2px);border-color:var(--glass-stroke-hi);box-shadow:0 12px 24px -18px rgba(0,168,255,.6),inset 0 1px 0 rgba(255,255,255,.12)}
+  html[data-theme="light"] .release-meta .rm:hover{box-shadow:0 12px 24px -20px rgba(13,42,86,.4),inset 0 1px 0 #fff}
+}
+.ios-add{
+  background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));
+  border-color:rgba(128,186,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.08);border-radius:16px;
+}
+html[data-theme="light"] .ios-add{background:linear-gradient(180deg,rgba(255,255,255,.88),rgba(238,246,255,.55));border-color:rgba(10,120,214,.14);box-shadow:inset 0 1px 0 #fff}
+.ios-app-btn{
+  background:linear-gradient(180deg,rgba(0,168,255,.2),rgba(0,140,230,.08));
+  border-color:rgba(0,168,255,.48);color:#DDF3FF;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14);
+  transform-origin:50% 60%;
+}
+html[data-theme="light"] .ios-app-btn{
+  background:linear-gradient(180deg,rgba(0,168,255,.16),rgba(0,144,232,.06));
+  border-color:rgba(0,144,232,.42);color:#07509E;box-shadow:inset 0 1px 0 #fff;
+}
+.release-foot{color:#93A8C4}
+.release-steps{color:#9DB2CC}
+.release-steps b{color:#D2E4F8}
+html[data-theme="light"] .release-meta span{color:#42566F}
+html[data-theme="light"] .release-steps{color:#42566F}
+html[data-theme="light"] .release-foot{color:#4E6285}
+
+/* ── 주요 기능 ────────────────────────────────────────────────────────── */
+.ico{
+  background:linear-gradient(150deg,rgba(0,168,255,.22),rgba(0,168,255,.05));
+  border-color:rgba(0,168,255,.32);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 8px 18px -14px rgba(0,168,255,.6);
+  transition:transform .42s var(--spring),box-shadow .3s ease;
+}
+.card:hover .ico{transform:translateY(-2px) scale(1.05);box-shadow:0 10px 22px -12px rgba(0,168,255,.7),inset 0 1px 0 rgba(255,255,255,.2)}
+html[data-theme="light"] .ico{
+  background:linear-gradient(150deg,rgba(0,168,255,.2),rgba(0,144,232,.05));
+  border-color:rgba(0,144,232,.3);
+  box-shadow:inset 0 1px 0 #fff,0 8px 18px -16px rgba(13,42,86,.3);
+}
+.card h3 small{color:#5BC6FF}
+html[data-theme="light"] .card h3 small{color:#0A5BB5}
+.tag{
+  color:var(--tag-ink);background:var(--tag-bg);border:1px solid var(--tag-stroke);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07);
+  transition:transform .3s var(--spring),border-color .22s ease,background .22s ease,box-shadow .26s ease;
+}
+.since{
+  background:var(--glass-card);border-color:var(--glass-stroke);box-shadow:var(--glass-depth);border-radius:20px;
+}
+.since-title{color:var(--label-ink)}
+.since-list li::before{background:var(--cyan);box-shadow:0 0 8px rgba(var(--cyan-rgb),.8)}
+.since-list b{color:#E6F1FC}
+.since-list span{color:#9DB2CC}
+html[data-theme="light"] .since{background:var(--glass-card);border-color:var(--glass-stroke);box-shadow:var(--glass-depth)}
+html[data-theme="light"] .since-title{color:#0662AE}
+html[data-theme="light"] .since-list b{color:#10233C}
+html[data-theme="light"] .since-list span{color:#4E6285}
+
+/* ── 하드웨어 ─────────────────────────────────────────────────────────── */
+.chain li{
+  border-radius:14px;
+  background:var(--glass-soft);
+  border-color:var(--glass-stroke);
+  box-shadow:inset 0 1px 0 var(--glass-top);
+  transition:transform .36s var(--spring),border-color .24s ease,background .26s ease,box-shadow .28s ease;
+}
+.chain .cn{
+  color:#7FD0FF;background:rgba(0,168,255,.12);border-color:rgba(0,168,255,.32);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1);
+}
+.chain small{color:#93A8C4}
+html[data-theme="light"] .chain li{background:var(--glass-soft);border-color:rgba(10,120,214,.14);box-shadow:inset 0 1px 0 #fff}
+html[data-theme="light"] .chain .cn{color:#0A5BB5;background:rgba(0,144,232,.1);border-color:rgba(0,144,232,.28);box-shadow:inset 0 1px 0 #fff}
+html[data-theme="light"] .chain small{color:#4E6285}
+.hw-stat{
+  border-radius:15px;background:var(--glass-soft);border-color:var(--glass-stroke);
+  box-shadow:inset 0 1px 0 var(--glass-top);
+}
+.hw-stat b{color:#EAF3FF}
+.hw-stat span{color:#93A8C4}
+html[data-theme="light"] .hw-stat{background:var(--glass-soft);border-color:rgba(10,120,214,.14);box-shadow:inset 0 1px 0 #fff}
+html[data-theme="light"] .hw-stat b{color:#0B1524}
+html[data-theme="light"] .hw-stat span{color:#4E6285}
+.part .role{color:var(--label-ink)}
+html[data-theme="light"] .part .role{color:#0A5BB5}
+.hw-note{
+  margin-top:18px;padding:14px 16px 14px 18px;border-radius:4px 16px 16px 4px;
+  border:1px solid rgba(0,168,255,.2);border-left:3px solid rgba(0,168,255,.7);
+  background:linear-gradient(180deg,rgba(0,168,255,.08),rgba(255,255,255,.02));
+  color:#A7BBD6;box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+}
+.hw-note b{color:#D6E6F8}
+html[data-theme="light"] .hw-note{
+  background:linear-gradient(180deg,rgba(0,168,255,.08),rgba(255,255,255,.5));
+  border-color:rgba(0,144,232,.2);border-left-color:rgba(0,144,232,.7);
+  color:#3F5474;box-shadow:inset 0 1px 0 #fff;
+}
+html[data-theme="light"] .hw-note b{color:#14283F}
+.philo div{
+  border-left:3px solid rgba(0,168,255,.65);padding:10px 12px 10px 16px;border-radius:0 14px 14px 0;
+  background:linear-gradient(90deg,rgba(0,168,255,.07),rgba(255,255,255,.015) 70%);
+  color:#A7BBD6;
+}
+.philo strong{color:#EAF3FF}
+html[data-theme="light"] .philo div{background:linear-gradient(90deg,rgba(0,144,232,.07),rgba(255,255,255,.35) 70%);color:#3F5474;border-left-color:rgba(0,144,232,.65)}
+html[data-theme="light"] .philo strong{color:#14283F}
+@media (hover:hover){
+  .chain li:hover{
+    transform:translateX(4px);
+    background:linear-gradient(180deg,rgba(0,168,255,.1),rgba(255,255,255,.03));
+    border-color:var(--glass-stroke-hi);
+    box-shadow:0 14px 28px -22px rgba(0,168,255,.65),inset 0 1px 0 rgba(255,255,255,.12);
+  }
+  html[data-theme="light"] .chain li:hover{
+    background:linear-gradient(180deg,#FFFFFF,rgba(240,247,255,.82));
+    border-color:var(--glass-stroke-hi);
+    box-shadow:0 14px 28px -22px rgba(13,42,86,.4),inset 0 1px 0 #fff;
+  }
+}
+
+/* ── 진행 현황 ────────────────────────────────────────────────────────── */
+.phase .ph-n{color:#7FD0FF}
+.phase small{color:#9DB2CC}
+.phase.is-latest{
+  border-color:rgba(0,168,255,.55);
+  background:linear-gradient(160deg,rgba(0,168,255,.15),rgba(9,14,25,.52));
+  box-shadow:0 0 0 1px rgba(0,168,255,.2),0 18px 38px -26px rgba(0,168,255,.6),inset 0 1px 0 rgba(255,255,255,.1);
+}
+.phase.is-latest .ph-n{color:#7FD8FF}
+.phase.is-doing{border-color:rgba(0,168,255,.32)}
+.phase.is-doing .ph-n{color:#7FD8FF}
+.phase.is-doing .ph-badge{color:#BFE6FF;background:rgba(0,168,255,.14);border-color:rgba(0,168,255,.36)}
+.phase.is-next .ph-n{color:#8EA2BC}
+html[data-theme="light"] .phase .ph-n{color:#0A5BB5}
+html[data-theme="light"] .phase small{color:#4E6285}
+html[data-theme="light"] .phase.is-latest{
+  border-color:rgba(0,144,232,.65);
+  background:linear-gradient(160deg,rgba(232,246,255,.95),rgba(255,255,255,.95));
+  box-shadow:0 0 0 1px rgba(0,144,232,.18),0 16px 34px -24px rgba(13,42,86,.45),inset 0 1px 0 #fff;
+}
+html[data-theme="light"] .phase.is-latest .ph-n{color:#0A5BB5}
+html[data-theme="light"] .phase.is-doing{border-color:rgba(0,144,232,.38)}
+html[data-theme="light"] .phase.is-doing .ph-n{color:#0A5BB5}
+html[data-theme="light"] .phase.is-doing .ph-badge{color:#0A4F9E;background:rgba(0,144,232,.12);border-color:rgba(0,144,232,.34)}
+html[data-theme="light"] .phase.is-done .ph-n{color:#0A5BB5}
+html[data-theme="light"] .phase.is-done .ph-badge{color:#086749}
+html[data-theme="light"] .stat.done h3,html[data-theme="light"] .stat.done h3 .pill{color:#086749}
+html[data-theme="light"] .phase.is-next .ph-n{color:#4E6285}
+html[data-theme="light"] .phase.is-next small{color:#4E6285}
+
+.stat li b{color:#E6F1FC}
+.stat li span{color:#9DB2CC}
+.stat.doing li::before{color:#57C4FF}
+.stat.todo li::before{color:#7E93AE}
+html[data-theme="light"] .stat li b{color:#10233C}
+html[data-theme="light"] .stat li span{color:#4E6285}
+html[data-theme="light"] .stat.done li::before{color:#0B8A66}
+html[data-theme="light"] .stat.doing li::before{color:#0A6BC4}
+html[data-theme="light"] .stat.todo li::before{color:#56698A}
+.status-cta{
+  position:relative;overflow:hidden;border-radius:20px;
+  background:linear-gradient(120deg,rgba(0,168,255,.15),rgba(10,16,28,.5) 60%);
+  border-color:rgba(0,168,255,.28);
+  box-shadow:0 24px 54px -34px rgba(0,168,255,.55),inset 0 1px 0 rgba(255,255,255,.09);
+  -webkit-backdrop-filter:blur(18px) saturate(170%);
+  backdrop-filter:blur(18px) saturate(170%);
+}
+.status-cta::before{
+  content:"";position:absolute;left:0;right:0;top:0;height:1px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(var(--cyan-rgb),.8),transparent);
+}
+.status-cta > *{position:relative;z-index:1}
+.status-cta p{color:#B4C8DF}
+.status-cta p b{color:#F2FAFF}
+html[data-theme="light"] .status-cta{
+  background:linear-gradient(120deg,rgba(0,168,255,.13),rgba(255,255,255,.8) 60%);
+  border-color:rgba(0,144,232,.24);
+  box-shadow:0 24px 50px -34px rgba(13,42,86,.42),inset 0 1px 0 #fff;
+}
+html[data-theme="light"] .status-cta p{color:#3C5273}
+html[data-theme="light"] .status-cta p b{color:#0B1524}
+
+/* ── 아키텍처 ─────────────────────────────────────────────────────────── */
+.arch-card::before{background:linear-gradient(180deg,var(--cyan),transparent 85%);box-shadow:0 0 12px rgba(var(--cyan-rgb),.55)}
+.arch-card{position:relative;overflow:hidden}
+.arch-role{color:var(--label-ink)}
+.arch-name code{color:#BFE6FF;background:rgba(0,168,255,.1);border-color:rgba(0,168,255,.28)}
+.arch-list li::before{background:var(--cyan);box-shadow:0 0 6px rgba(var(--cyan-rgb),.7)}
+.arch-list code,.arch-card p code{color:#BFE6FF}
+.arch-links a{
+  color:#CDEBFF;background:linear-gradient(180deg,rgba(0,168,255,.12),rgba(0,168,255,.04));
+  border-color:rgba(0,168,255,.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.1);
+  transform-origin:50% 60%;
+}
+.arch-author{
+  background:linear-gradient(120deg,rgba(0,168,255,.09),rgba(255,255,255,.02));
+  border:1px dashed rgba(0,168,255,.36);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+}
+.arch-author b{color:#EAF3FF}
+.arch-author span{color:#9DB2CC}
+html[data-theme="light"] .arch-role{color:#0B5BB5}
+html[data-theme="light"] .arch-links a{
+  color:#07509E;background:linear-gradient(180deg,rgba(0,168,255,.14),rgba(0,144,232,.04));
+  border-color:rgba(0,144,232,.3);box-shadow:inset 0 1px 0 #fff;
+}
+html[data-theme="light"] .arch-author{background:linear-gradient(120deg,rgba(0,168,255,.08),rgba(255,255,255,.55));border-color:rgba(0,144,232,.32);color:#3F5474;box-shadow:inset 0 1px 0 #fff}
+html[data-theme="light"] .arch-author b{color:#0B1524}
+html[data-theme="light"] .arch-author span{color:#4E6285}
+
+/* ── 푸터 ─────────────────────────────────────────────────────────────── */
+footer{
+  position:relative;
+  background:linear-gradient(180deg,rgba(10,16,28,.35),rgba(5,8,14,.72));
+  border-top:1px solid rgba(0,168,255,.16);
+  -webkit-backdrop-filter:blur(18px) saturate(150%);
+  backdrop-filter:blur(18px) saturate(150%);
+}
+footer::before{
+  content:"";position:absolute;left:0;right:0;top:-1px;height:1px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(0,168,255,.6),transparent);
+}
+.foot-links a{position:relative;display:inline-block;padding:2px 0;transition:color .2s ease}
+.foot-links a::after{
+  content:"";position:absolute;left:0;right:0;bottom:-2px;height:1.5px;border-radius:2px;
+  background:linear-gradient(90deg,var(--cyan),transparent);
+  transform:scaleX(0);transform-origin:0 50%;transition:transform .3s var(--ease-out);
+}
+.copy{padding-top:20px;border-top:1px solid rgba(128,186,255,.1)}
+.privacy-link{color:#9BB0CB;border-bottom-color:rgba(128,186,255,.25)}
+html[data-theme="light"] footer{background:linear-gradient(180deg,rgba(255,255,255,.52),rgba(255,255,255,.8));border-top-color:rgba(0,144,232,.16)}
+html[data-theme="light"] .copy{border-top-color:rgba(10,120,214,.1)}
+html[data-theme="light"] .foot-links a{color:#3F5474}
+html[data-theme="light"] .copy{color:#4E6285}
+html[data-theme="light"] .copy a{color:#3F5474}
+html[data-theme="light"] .privacy-link{color:#4E6285;border-bottom-color:rgba(10,120,214,.24)}
+@media (hover:hover){
+  .foot-links a:hover{color:#8FD8FF}
+  .foot-links a:hover::after{transform:scaleX(1)}
+  .copy a:hover{color:#BFE6FF}
+  .privacy-link:hover{color:#BFE6FF;border-bottom-color:rgba(0,168,255,.7)}
+  html[data-theme="light"] .foot-links a:hover{color:#0662AE}
+  html[data-theme="light"] .copy a:hover{color:#0662AE}
+  html[data-theme="light"] .privacy-link:hover{color:#07509E;border-bottom-color:rgba(0,144,232,.6)}
+}
+
+/* ── 토스트 · 온보딩 모달 ─────────────────────────────────────────────── */
+.toast{
+  border-color:rgba(0,168,255,.28);
+  box-shadow:0 24px 48px -20px rgba(0,0,0,.85),0 0 34px -12px rgba(0,168,255,.45),inset 0 1px 0 rgba(255,255,255,.14);
+}
+html[data-theme="light"] .toast{border-color:rgba(0,144,232,.22);box-shadow:0 24px 48px -22px rgba(13,42,86,.45),0 0 30px -12px rgba(0,168,255,.35),inset 0 1px 0 #fff}
+.ob-dialog{
+  border-color:rgba(0,168,255,.28);
+  box-shadow:0 40px 90px -30px rgba(0,0,0,.95),0 0 0 1px rgba(0,168,255,.14),0 0 60px -24px rgba(0,168,255,.4),inset 0 1px 0 rgba(255,255,255,.12);
+}
+.ob-art{border-color:rgba(0,168,255,.24);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.ob-tag,.ob-step{color:var(--label-ink)}
+.ob-dev{
+  background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.025));
+  border-color:rgba(0,168,255,.26);box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
+}
+html[data-theme="light"] .ob-dialog{border-color:rgba(0,144,232,.24);box-shadow:0 40px 90px -34px rgba(13,42,86,.55),0 0 50px -24px rgba(0,168,255,.35),inset 0 1px 0 #fff}
+html[data-theme="light"] .ob-art{border-color:rgba(0,144,232,.22)}
+html[data-theme="light"] .ob-tag,html[data-theme="light"] .ob-step{color:#0A5BB5}
+html[data-theme="light"] .ob-dev{background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(238,246,255,.62));border-color:rgba(0,144,232,.22);box-shadow:inset 0 1px 0 #fff}
+
+/* ── ④ 젤리 스프링 마이크로 인터랙션 (아래쪽 전체 버튼) ───────────────── */
+.btn,.face-btn,.quick-chip,.mode-tab,.arch-links a,.ios-app-btn,.dday-chip,.ob-btn,.toast-act,.nav-cta{
+  transform-origin:50% 60%;
+  transition:transform .42s var(--spring),box-shadow .28s var(--ease-out),background .22s ease,border-color .22s ease,color .2s ease,filter .2s ease;
+}
+.btn-primary{
+  background:linear-gradient(135deg,#16A4F5 0%,#0B62CB 100%);
+  box-shadow:0 10px 28px -10px rgba(0,168,255,.65),inset 0 1px 0 rgba(255,255,255,.32);
+}
+.release-side .btn-primary{background:linear-gradient(135deg,#16A4F5 0%,#0B62CB 100%)}
+.btn:active,.face-btn:active,.quick-chip:active,.mode-tab:active,.arch-links a:active,
+.ios-app-btn:active,.dday-chip:active,.ob-btn:active,.toast-act:active,.nav-cta:active{
+  transform:scale(.94,.88);transition-duration:.08s;
+}
+.is-spring{animation:novaSpringPop .52s var(--jelly)!important}
+@keyframes novaSpringPop{
+  0%{transform:scale(1.12,.84)}
+  28%{transform:scale(.92,1.1)}
+  52%{transform:scale(1.06,.95)}
+  74%{transform:scale(.98,1.03)}
+  100%{transform:scale(1,1)}
+}
+@media (hover:hover){
+  .btn-primary:hover{box-shadow:0 16px 36px -12px rgba(0,168,255,.82),inset 0 1px 0 rgba(255,255,255,.36)}
+  .btn-tour:hover{box-shadow:0 14px 32px -14px rgba(0,168,255,.7),inset 0 1px 0 rgba(255,255,255,.24)}
+  .face-btn:hover{
+    background:linear-gradient(180deg,rgba(0,168,255,.14),rgba(0,168,255,.04));
+    border-color:rgba(0,168,255,.52);
+    box-shadow:0 10px 22px -14px rgba(0,168,255,.6),inset 0 1px 0 rgba(255,255,255,.12);
+    transform:translateY(-2px);
+  }
+  html[data-theme="light"] .face-btn:hover{
+    background:linear-gradient(180deg,rgba(0,168,255,.14),rgba(0,168,255,.05));
+    border-color:rgba(0,144,232,.5);
+    box-shadow:0 10px 22px -16px rgba(13,42,86,.45),inset 0 1px 0 #fff;
+  }
+  .face-btn.is-on:hover{border-color:rgba(0,168,255,.85);background:linear-gradient(180deg,rgba(0,168,255,.3),rgba(0,120,220,.15))}
+  html[data-theme="light"] .face-btn.is-on:hover{border-color:rgba(0,144,232,.82);background:linear-gradient(180deg,rgba(0,168,255,.26),rgba(0,144,232,.12))}
+  .quick-chip:hover{
+    background:linear-gradient(180deg,rgba(0,168,255,.26),rgba(0,168,255,.1));
+    border-color:rgba(0,168,255,.7);color:#fff;
+    box-shadow:0 12px 24px -14px rgba(0,168,255,.8),inset 0 1px 0 rgba(255,255,255,.2);
+    transform:translateY(-2px);
+  }
+  html[data-theme="light"] .quick-chip:hover{
+    background:linear-gradient(180deg,rgba(0,168,255,.25),rgba(0,144,232,.1));
+    border-color:rgba(0,144,232,.68);color:#053E7E;
+  }
+  .mode-tab:hover{color:#F2FAFF;background:rgba(0,168,255,.08)}
+  .arch-links a:hover{
+    transform:translateY(-2px);border-color:rgba(0,168,255,.7);
+    background:linear-gradient(180deg,rgba(0,168,255,.24),rgba(0,168,255,.08));color:#fff;
+    box-shadow:0 10px 20px -14px rgba(0,168,255,.7);
+  }
+  html[data-theme="light"] .arch-links a:hover{
+    color:#053E7E;border-color:rgba(0,144,232,.65);
+    background:linear-gradient(180deg,rgba(0,168,255,.24),rgba(0,144,232,.08));
+  }
+  .ios-app-btn:hover{
+    transform:translateY(-2px);
+    background:linear-gradient(180deg,rgba(0,168,255,.3),rgba(0,140,230,.14));
+    border-color:rgba(0,168,255,.8);
+    box-shadow:0 12px 24px -14px rgba(0,168,255,.7);
+  }
+  html[data-theme="light"] .ios-app-btn:hover{background:linear-gradient(180deg,rgba(0,168,255,.25),rgba(0,144,232,.1))}
+  .tag:hover{transform:translateY(-1px);border-color:var(--glass-stroke-hi)}
+}
+
+/* ── ④ 부드러운 스크롤 등장 모션 (fade-up + stagger) ──────────────────── */
+.js .reveal{
+  transform:translateY(22px) scale(.985);
+  transition:opacity .62s var(--ease-out),transform .78s var(--ease-out),filter .62s var(--ease-out);
+  transition-delay:var(--rd,0ms);
+}
+.js .reveal.in{transform:none}
+/* 진행 현황 카드 24개는 부모 대신 카드 하나씩 차례로 떠오른다 */
+.js .phases.reveal{opacity:1;transform:none;filter:none;transition:none}
+.js .phases.reveal .phase{opacity:0}
+.js .phases.reveal.in .phase{opacity:1;animation:phaseIn .6s var(--ease-out) backwards;animation-delay:var(--rd,0ms)}
+@keyframes phaseIn{from{opacity:0;transform:translateY(20px) scale(.985)}to{opacity:1;transform:none}}
+
+/* ── 설정 존중 ────────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion:reduce){
+  .js .reveal,.js .reveal.in{opacity:1;transform:none;filter:none;transition:none;transition-delay:0s}
+  .js .phases.reveal .phase,.js .phases.reveal.in .phase{opacity:1;transform:none;animation:none}
+  .is-spring{animation:none!important}
+}
+@media (prefers-reduced-transparency:reduce){
+  .card,.part,.phase,.stat,.arch-card,.hw-stat,.chain li,.since,.release-meta .rm,.ios-add,
+  .arch-author,.demo-panel,.release-card,.status-cta,footer{
+    -webkit-backdrop-filter:none;backdrop-filter:none;
+  }
+}
+@media (prefers-contrast:more){
+  .card,.part,.phase,.stat,.arch-card,.hw-stat,.chain li,.since,.demo-panel,.release-card,.status-cta,.release-meta .rm,.ios-add,.arch-author{
+    background:#0D1420;border-color:rgba(255,255,255,.28);box-shadow:none;
+    -webkit-backdrop-filter:none;backdrop-filter:none;
+  }
+  html[data-theme="light"] .card,html[data-theme="light"] .part,html[data-theme="light"] .phase,
+  html[data-theme="light"] .stat,html[data-theme="light"] .arch-card,html[data-theme="light"] .hw-stat,
+  html[data-theme="light"] .chain li,html[data-theme="light"] .since,html[data-theme="light"] .demo-panel,
+  html[data-theme="light"] .release-card,html[data-theme="light"] .status-cta,
+  html[data-theme="light"] .release-meta .rm,html[data-theme="light"] .ios-add,html[data-theme="light"] .arch-author{
+    background:#FFFFFF;border-color:rgba(13,42,86,.42);
+  }
+  .demo-panel::after,.card::after,.release-card::after{display:none}
+}
+</style>
+
 </head>
 <body>
 <div class="glow-bg" aria-hidden="true"></div>
@@ -1836,9 +2534,9 @@ html[data-theme="light"] .arch-links a:hover{color:#08356B}
         <p>실제 NOVA MAX AI 앱 화면을 웹으로 옮긴 데모입니다. 표정을 바꾸고, 말을 걸면 실제 AI 모델이 답하고, 브리핑 카드까지 직접 눌러 볼 수 있어요.</p>
       </div>
 
-      <div class="demo-grid reveal">
+      <div class="demo-grid">
         <!-- 미니 갤럭시 A53 화면 -->
-        <div class="demo-phone" id="demo-phone">
+        <div class="demo-phone reveal" id="demo-phone">
           <div class="phone-screen">
             <span class="cam" aria-hidden="true"></span>
 
@@ -1924,7 +2622,7 @@ html[data-theme="light"] .arch-links a:hover{color:#08356B}
         </div>
 
         <!-- 조작 패널 -->
-        <div class="demo-panel">
+        <div class="demo-panel reveal">
           <div class="mode-tabs" role="tablist" aria-label="데모 모드">
             <span class="mode-ind" aria-hidden="true"></span>
             <button class="mode-tab is-on" type="button" role="tab" aria-selected="true" data-mode="chat">💬 AI 대화</button>
@@ -2495,7 +3193,7 @@ html[data-theme="light"] .arch-links a:hover{color:#08356B}
 
 <footer>
   <div class="wrap">
-    <div class="foot">
+    <div class="foot reveal">
       <div class="foot-brand"><img class="brand-wordmark" src="./assets/nova-max-wordmark.png" alt="NOVA MAX" width="1439" height="246"></div>
       <div class="foot-links">
         <a href="#demo">데모</a>
@@ -2627,14 +3325,41 @@ html[data-theme="light"] .arch-links a:hover{color:#08356B}
 
   /* 등장 애니메이션 */
   var reveals = document.querySelectorAll('.reveal');
+  /* 같은 줄에 나란한 카드들은 55ms씩 차례로 — 진행 현황 24개는 카드 하나씩(42ms) */
+  Array.prototype.forEach.call(reveals, function (el) {
+    if (el.classList.contains('phases')) {
+      Array.prototype.forEach.call(el.querySelectorAll('.phase'), function (ph, i) {
+        ph.style.setProperty('--rd', Math.min(i, 11) * 42 + 'ms');
+      });
+      return;
+    }
+    var parent = el.parentNode;
+    if (!parent) return;
+    var sibs = Array.prototype.filter.call(parent.children, function (c) {
+      return c.classList && c.classList.contains('reveal');
+    });
+    var idx = sibs.indexOf(el);
+    if (idx > 0) el.style.setProperty('--rd', Math.min(idx, 5) * 55 + 'ms');
+  });
   if (!('IntersectionObserver' in window)) {
     Array.prototype.forEach.call(reveals, function (el) { el.classList.add('in'); });
   } else {
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
         if (e.isIntersecting) {
-          e.target.classList.add('in');
-          io.unobserve(e.target);
+          var el = e.target;
+          el.classList.add('in');
+          io.unobserve(el);
+          /* 등장이 끝나면 등장용 transition을 걷어 내고 원래 hover 리듬(젤리 스프링)으로 돌린다 */
+          var rd = parseInt(el.style.getPropertyValue('--rd'), 10) || 0;
+          window.setTimeout(function () {
+            var wasPhases = el.classList.contains('phases');
+            el.classList.remove('reveal', 'in');
+            el.style.removeProperty('--rd');
+            if (wasPhases) {
+              Array.prototype.forEach.call(el.querySelectorAll('.phase'), function (ph) { ph.style.removeProperty('--rd'); });
+            }
+          }, 1180 + rd);
         }
       });
     }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
@@ -3941,6 +4666,25 @@ html[data-theme="light"] .arch-links a:hover{color:#08356B}
   }
 })();
 
+</script>
+
+<script>
+  /* ④ 젤리 스프링 — 아래쪽 섹션 버튼도 손을 떼는 순간 말랑하게 튀어 오른다 */
+  (function () {
+    'use strict';
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) return;
+    var SEL = '.btn,.face-btn,.quick-chip,.mode-tab,.arch-links a,.ios-app-btn,.dday-chip,.toast-act,.chat-clear,.send,.ob-btn';
+    document.addEventListener('pointerup', function (e) {
+      var el = e.target && e.target.closest ? e.target.closest(SEL) : null;
+      if (!el || el.disabled) return;
+      el.classList.remove('is-spring');
+      void el.offsetWidth;
+      el.classList.add('is-spring');
+      window.clearTimeout(el._springTimer);
+      el._springTimer = window.setTimeout(function () { el.classList.remove('is-spring'); }, 560);
+    }, { passive: true });
+  })();
 </script>
 
 <script>
