@@ -6,7 +6,7 @@
      clients.claim()으로 바로 최신 셸을 씁니다. */
 'use strict';
 
-var VERSION = 'nova-max-web-shell-v2';
+var VERSION = 'nova-max-web-shell-v3';
 var SHELL_CACHE = VERSION;
 var SHELL_ASSETS = [
   './',

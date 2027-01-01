@@ -33,7 +33,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="NOVA MAX">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="dark light">
+<script>/* 테마 조기 적용 — 첫 페인트 전에 저장된 모드를 되살려 깜빡임을 막는다 */(function(){try{if(localStorage.getItem('nova-theme')==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}})();</script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -979,6 +980,474 @@
     .season-fx{display:none}
   }
 </style>
+<style id="nova-ui-2027">
+/* ═══════════════════════════════════════════════════════════════════════
+   NOVA UI 2027 — awesome-gpt-6.3-astra UI TOP 5 통합 레이어
+   ① 유리 다크 모드 토글 (@matteodotsui)
+   ② 외부 이미지 없는 순수 코드 모션 히어로 (@notjazii)
+   ③ 원샷 온보딩 플로우 (@turingou)
+   ④ 젤리 스타일 인터랙티브 UI (@vib3coded)
+   ⑤ 코드베이스 기반 제품 소개 (@op7418)
+   기존 레이아웃·콘텐츠·링크는 그대로 두고 그 위에 얹는다.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* ── ① 테마 토큰 ─────────────────────────────────────────────────────── */
+html{color-scheme:dark}
+html[data-theme="light"]{
+  color-scheme:light;
+  --bg:#F1F6FC;
+  --bg-soft:#E7EFFA;
+  --card:#FFFFFF;
+  --card-2:#F4F8FE;
+  --line:rgba(13,42,86,.12);
+  --blue:#0A78D6;
+  --blue-bright:#0B63BE;
+  --blue-deep:#064C99;
+  --text:#0B1524;
+  --muted:#4A5D7A;
+  --glass:rgba(255,255,255,.66);
+  --glass-strong:rgba(255,255,255,.9);
+}
+/* 테마가 바뀌는 동안 색이 부드럽게 흐르도록(전환 중에만 켠다) */
+html.theme-switching body,
+html.theme-switching body *{
+  transition:background-color .55s var(--ease-material),border-color .55s var(--ease-material),color .4s ease,box-shadow .5s var(--ease-material),fill .45s ease,stop-color .45s ease!important;
+}
+
+html[data-theme="light"] .glow-bg::before{background:radial-gradient(circle,rgba(57,139,255,.22),transparent 68%)}
+html[data-theme="light"] .glow-bg::after{background:radial-gradient(circle,rgba(57,139,255,.14),transparent 70%)}
+html[data-theme="light"] .grid-lines{
+  background-image:linear-gradient(rgba(13,60,130,.065) 1px,transparent 1px),linear-gradient(90deg,rgba(13,60,130,.065) 1px,transparent 1px);
+}
+html[data-theme="light"] .nav::after{background:linear-gradient(180deg,rgba(241,246,252,.86),rgba(241,246,252,.4) 46%,rgba(241,246,252,0))}
+html[data-theme="light"] .nav.is-scrolled{box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 12px 30px -24px rgba(13,42,86,.5)}
+html[data-theme="light"] .brand-wordmark{filter:brightness(0) invert(.28) sepia(1) saturate(6) hue-rotate(188deg) brightness(.9)}
+html[data-theme="light"] .nav-cta{background:rgba(57,139,255,.11);border-color:rgba(10,120,214,.45)}
+html[data-theme="light"] .nav-cta:hover{background:rgba(57,139,255,.2);border-color:rgba(10,120,214,.75)}
+
+html[data-theme="light"] .eyebrow{background:rgba(57,139,255,.09);border-color:rgba(10,120,214,.3)}
+html[data-theme="light"] h1 .accent{text-shadow:0 0 26px rgba(57,139,255,.32)}
+html[data-theme="light"] .btn-ghost{background:rgba(13,42,86,.04);border-color:rgba(13,42,86,.16);color:var(--text)}
+html[data-theme="light"] .btn-ghost:hover{background:rgba(57,139,255,.1);border-color:rgba(10,120,214,.55)}
+html[data-theme="light"] .hero-note{color:#56698A}
+html[data-theme="light"] .dday-chip{color:#0B4E96;background:rgba(57,139,255,.1);border-color:rgba(10,120,214,.34)}
+html[data-theme="light"] .dday-chip b{color:#08356B}
+html[data-theme="light"] .grab-hint{color:#56698A}
+
+html[data-theme="light"] .sec-head p{color:var(--muted)}
+html[data-theme="light"] .version-pill{color:#15529A;background:rgba(57,139,255,.1);border-color:rgba(10,120,214,.3)}
+
+html[data-theme="light"] .demo-panel{background:linear-gradient(160deg,rgba(255,255,255,.94),rgba(240,246,254,.94));border-color:var(--line)}
+html[data-theme="light"] .mode-tabs{background:rgba(13,42,86,.055);border-color:rgba(13,42,86,.1)}
+html[data-theme="light"] .mode-tab{color:#45597A}
+html[data-theme="light"] .mode-tab:hover{color:var(--text);background:rgba(13,42,86,.05)}
+html[data-theme="light"] .face-btn{background:rgba(13,42,86,.035);border-color:rgba(13,42,86,.12);color:#152640}
+html[data-theme="light"] .face-btn small{color:#56698A}
+html[data-theme="light"] .face-btn:hover{background:rgba(57,139,255,.09);border-color:rgba(10,120,214,.45)}
+html[data-theme="light"] .face-btn.is-on{background:rgba(57,139,255,.16);border-color:rgba(10,120,214,.7);color:#0A2C57}
+html[data-theme="light"] .face-btn.is-on small{color:#15529A}
+html[data-theme="light"] .quick-chip{color:#0B4E96;background:rgba(57,139,255,.1);border-color:rgba(10,120,214,.3)}
+html[data-theme="light"] .quick-chip:hover{background:rgba(57,139,255,.2);color:#08356B}
+html[data-theme="light"] .demo-note{color:#56698A}
+
+html[data-theme="light"] .card{background:linear-gradient(160deg,#FFFFFF,#F2F7FE);border-color:var(--line)}
+html[data-theme="light"] .card:hover{border-color:rgba(10,120,214,.45);box-shadow:0 22px 44px -22px rgba(13,42,86,.32)}
+html[data-theme="light"] .card p{color:var(--muted)}
+html[data-theme="light"] .tag{color:#15529A;background:rgba(57,139,255,.1);border-color:rgba(10,120,214,.24)}
+html[data-theme="light"] .ico{background:linear-gradient(150deg,rgba(57,139,255,.18),rgba(57,139,255,.04));border-color:rgba(10,120,214,.28)}
+
+html[data-theme="light"] .since{background:rgba(255,255,255,.78);border-color:var(--line)}
+html[data-theme="light"] .since-title{color:#15529A}
+html[data-theme="light"] .since-list b{color:#10233C}
+html[data-theme="light"] .since-list span{color:#56698A}
+
+html[data-theme="light"] .hw{background:linear-gradient(180deg,transparent,rgba(231,239,250,.85) 18%,rgba(231,239,250,.85) 82%,transparent)}
+html[data-theme="light"] .chain li{background:rgba(255,255,255,.82);border-color:var(--line)}
+html[data-theme="light"] .chain li:hover{background:#FFFFFF;border-color:rgba(10,120,214,.42)}
+html[data-theme="light"] .chain small{color:#56698A}
+html[data-theme="light"] .hw-stat{background:rgba(255,255,255,.82);border-color:var(--line)}
+html[data-theme="light"] .hw-stat b{color:#0B1524}
+html[data-theme="light"] .hw-stat span{color:#56698A}
+html[data-theme="light"] .part{background:rgba(255,255,255,.86);border-color:var(--line)}
+html[data-theme="light"] .part:hover{background:#FFFFFF;border-color:rgba(10,120,214,.42)}
+html[data-theme="light"] .part .desc{color:var(--muted)}
+html[data-theme="light"] .hw-note{color:#4E6285}
+html[data-theme="light"] .hw-note b{color:#1B304C}
+html[data-theme="light"] .philo div{color:#4E6285}
+
+html[data-theme="light"] .release-card{
+  background:linear-gradient(125deg,rgba(57,139,255,.14),rgba(255,255,255,.9) 58%);
+  border-color:rgba(10,120,214,.28);box-shadow:0 26px 62px -40px rgba(13,42,86,.5);
+}
+html[data-theme="light"] .release-lede{color:#3C5273}
+html[data-theme="light"] .release-lede b{color:#0B1524}
+html[data-theme="light"] .release-meta .rm{background:rgba(255,255,255,.72);border-color:rgba(13,42,86,.1)}
+html[data-theme="light"] .release-meta .rm-dday{background:rgba(57,139,255,.12);border-color:rgba(10,120,214,.36)}
+html[data-theme="light"] .release-meta b{color:#0B1B31}
+html[data-theme="light"] .release-meta .rm-dday b{color:#0A3F80}
+html[data-theme="light"] .release-meta span{color:#56698A}
+html[data-theme="light"] .release-steps{color:#4E6285}
+html[data-theme="light"] .release-steps b{color:#1B304C}
+html[data-theme="light"] .release-foot{color:#56698A}
+html[data-theme="light"] .ios-add{background:rgba(255,255,255,.74);border-color:rgba(13,42,86,.1);color:#4E6285}
+html[data-theme="light"] .ios-add .ios-title{color:#0B1B31}
+html[data-theme="light"] .ios-add .ios-how b{color:#1B3B66}
+html[data-theme="light"] .ios-app-btn{color:#0B4E96;background:rgba(57,139,255,.12);border-color:rgba(10,120,214,.42)}
+html[data-theme="light"] .ios-app-btn:hover{background:rgba(57,139,255,.2)}
+
+html[data-theme="light"] .phase{background:linear-gradient(160deg,#FFFFFF,#F3F8FE);border-color:var(--line)}
+html[data-theme="light"] .phase small{color:#56698A}
+html[data-theme="light"] .phase.is-next{border-color:rgba(13,42,86,.2)}
+html[data-theme="light"] .phase.is-next .ph-n{color:#5A6E8C}
+html[data-theme="light"] .phase.is-next b{color:#33465F}
+html[data-theme="light"] .phase.is-next .ph-badge{color:#4A5D7A;background:rgba(13,42,86,.045);border-color:rgba(13,42,86,.14)}
+html[data-theme="light"] .phase.is-done .ph-badge{color:#0B7A5A;background:rgba(20,160,120,.12);border-color:rgba(20,160,120,.3)}
+html[data-theme="light"] .phase.is-latest .ph-badge{color:#0A3F80;background:rgba(57,139,255,.16);border-color:rgba(10,120,214,.4)}
+html[data-theme="light"] .stat{background:linear-gradient(160deg,#FFFFFF,#F3F8FE);border-color:var(--line)}
+html[data-theme="light"] .stat li b{color:#10233C}
+html[data-theme="light"] .stat li span{color:#56698A}
+html[data-theme="light"] .stat.done h3{color:#0B7A5A}
+html[data-theme="light"] .stat.done h3 .pill{color:#0B7A5A;background:rgba(20,160,120,.12);border-color:rgba(20,160,120,.3)}
+html[data-theme="light"] .stat.doing h3{color:#0B5BB5}
+html[data-theme="light"] .stat.doing h3 .pill{color:#0B5BB5;background:rgba(57,139,255,.12);border-color:rgba(10,120,214,.3)}
+html[data-theme="light"] .stat.todo h3{color:#4A5D7A}
+html[data-theme="light"] .stat.todo h3 .pill{color:#4A5D7A;background:rgba(13,42,86,.045);border-color:rgba(13,42,86,.12)}
+html[data-theme="light"] .status-cta{background:linear-gradient(120deg,rgba(57,139,255,.13),rgba(255,255,255,.85) 60%);border-color:rgba(10,120,214,.26)}
+html[data-theme="light"] .status-cta p{color:#3C5273}
+html[data-theme="light"] .status-cta p b{color:#0B1524}
+
+html[data-theme="light"] footer{background:rgba(255,255,255,.62);border-top-color:var(--line)}
+html[data-theme="light"] .copy{color:#5A6E8C;border-top-color:rgba(13,42,86,.08)}
+html[data-theme="light"] .foot-links a,html[data-theme="light"] .copy a{color:#4A5D7A}
+html[data-theme="light"] .privacy-link{color:#5A6E8C;border-bottom-color:rgba(13,42,86,.22)}
+html[data-theme="light"] .foot-links a:hover,html[data-theme="light"] .copy a:hover{color:var(--blue-bright)}
+
+html[data-theme="light"] .toast{background:rgba(255,255,255,.88);border-color:rgba(13,42,86,.1);color:#0B1524;box-shadow:0 24px 48px -22px rgba(13,42,86,.5),inset 0 1px 0 #fff}
+html[data-theme="light"] .toast-act{color:#0B4E96;background:rgba(57,139,255,.14);border-color:rgba(10,120,214,.4)}
+
+html[data-theme="light"] .season-banner[data-season="newyear"]{background:linear-gradient(90deg,#FFF3D0,#FFE29A 50%,#FFF3D0);color:#6A4A00;text-shadow:none}
+html[data-theme="light"] .season-banner[data-season="birthday"]{background:linear-gradient(90deg,#FFE4F3,#FFC7E5 50%,#FFE4F3);color:#6E1F58;text-shadow:none}
+
+/* ── ① 유리 다크 모드 토글 ───────────────────────────────────────────── */
+.nav-right{display:flex;align-items:center;gap:12px;flex:0 0 auto}
+.theme-toggle{
+  position:relative;flex:0 0 auto;width:62px;height:34px;padding:0;border-radius:999px;cursor:pointer;
+  border:1px solid rgba(255,255,255,.17);
+  background:linear-gradient(180deg,rgba(22,34,54,.82),rgba(6,11,20,.9));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 -7px 14px rgba(0,0,0,.5),0 10px 24px -12px rgba(0,0,0,.8);
+  backdrop-filter:blur(16px) saturate(170%);-webkit-backdrop-filter:blur(16px) saturate(170%);
+  overflow:hidden;isolation:isolate;-webkit-tap-highlight-color:transparent;
+  transition:background .5s var(--ease-material),border-color .5s var(--ease-material),box-shadow .5s var(--ease-material),transform .25s var(--ease-out);
+}
+.theme-toggle:hover{transform:translateY(-1px)}
+.theme-toggle:active{transform:scale(.96)}
+.theme-toggle::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:3;
+  background:linear-gradient(115deg,rgba(255,255,255,.34) 0%,rgba(255,255,255,.06) 26%,rgba(255,255,255,0) 46%);
+  mix-blend-mode:screen;opacity:.85;
+}
+.theme-toggle::after{
+  content:"";position:absolute;left:7px;right:7px;top:2px;height:42%;border-radius:999px;pointer-events:none;z-index:2;
+  background:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,0));opacity:.7;
+}
+html[data-theme="light"] .theme-toggle{
+  background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(203,225,250,.78));
+  border-color:rgba(255,255,255,.95);
+  box-shadow:inset 0 1px 0 #fff,inset 0 -7px 14px rgba(13,42,86,.14),0 12px 24px -14px rgba(13,42,86,.6);
+}
+.tt-star{
+  position:absolute;width:3px;height:3px;border-radius:50%;background:#CFE4FF;z-index:0;
+  box-shadow:0 0 6px rgba(160,205,255,.9);opacity:.9;transition:opacity .45s ease,transform .55s var(--ease-out);
+}
+.tt-star.s1{left:10px;top:9px;width:2.5px;height:2.5px}
+.tt-star.s2{left:19px;top:21px;width:2px;height:2px;opacity:.6}
+.tt-star.s3{left:13px;top:15px;width:1.6px;height:1.6px;opacity:.5}
+html[data-theme="light"] .tt-star{opacity:0;transform:translateY(6px) scale(.4)}
+.tt-knob{
+  position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;z-index:1;
+  display:grid;place-items:center;
+  background:
+    radial-gradient(circle at 30% 24%,rgba(255,255,255,.78),rgba(255,255,255,.16) 44%,rgba(130,185,255,.16) 68%,rgba(255,255,255,.04) 100%);
+  border:1px solid rgba(255,255,255,.42);
+  box-shadow:inset 0 1px 1.5px rgba(255,255,255,.75),inset 0 -3px 6px rgba(0,0,0,.3),0 5px 12px -4px rgba(0,0,0,.7),0 0 14px rgba(57,139,255,.35);
+  transition:transform .64s cubic-bezier(.34,1.56,.64,1),box-shadow .5s ease,background .5s ease;
+  will-change:transform;
+}
+.tt-knob::after{
+  content:"";position:absolute;left:5px;top:3px;width:9px;height:5px;border-radius:50%;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,0));filter:blur(.3px);opacity:.85;
+}
+html[data-theme="light"] .tt-knob{
+  transform:translateX(28px);
+  background:radial-gradient(circle at 30% 24%,rgba(255,255,255,.95),rgba(255,255,255,.4) 44%,rgba(255,214,140,.28) 70%,rgba(255,255,255,.1) 100%);
+  box-shadow:inset 0 1px 1.5px #fff,inset 0 -3px 6px rgba(120,80,0,.18),0 5px 12px -4px rgba(13,42,86,.55),0 0 16px rgba(255,196,90,.6);
+}
+.tt-svg{display:block;width:20px;height:20px;overflow:visible}
+.tt-disk{fill:#DCEBFF;transition:fill .5s ease;filter:drop-shadow(0 0 3px rgba(160,205,255,.9))}
+html[data-theme="light"] .tt-disk{fill:#FFC53D;filter:drop-shadow(0 0 3px rgba(255,190,60,.95))}
+.tt-rays{opacity:0;stroke:#FFB52E}
+
+/* 온보딩을 여는 버튼 — 시안 테두리 유리 버튼 */
+.btn-tour{
+  background:linear-gradient(135deg,rgba(78,156,255,.24),rgba(31,99,214,.1));
+  border-color:rgba(57,139,255,.55);color:#E8F3FF;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 10px 26px -16px rgba(57,139,255,.9);
+}
+.btn-tour:hover{transform:translateY(-2px);border-color:rgba(57,139,255,.9);background:linear-gradient(135deg,rgba(78,156,255,.36),rgba(31,99,214,.2))}
+html[data-theme="light"] .btn-tour{color:#0B4E96;background:linear-gradient(135deg,rgba(78,156,255,.2),rgba(31,99,214,.06));border-color:rgba(10,120,214,.5)}
+
+/* ── ② 순수 코드 모션 히어로 ─────────────────────────────────────────── */
+.face-stage{isolation:isolate}
+.hero-canvas{position:absolute;inset:-18px;width:calc(100% + 36px);height:calc(100% + 36px);z-index:0;pointer-events:none;opacity:.95}
+.face-stage .device{z-index:1}
+.grab-hint{position:relative;z-index:2}
+/* 노바 눈 색 — 상태색(네온 블루 · 민트 · 바이올렛 · 골드 · 코랄)을 변수로 바꾼다 */
+.nova-face{--eye-a:#8CC8FF;--eye-b:#4794FF;--eye-c:#2C6FE2;--eye-rgb:57,139,255;--mouth-rgb:126,185,255}
+.nova-face .eye{
+  background:linear-gradient(180deg,var(--eye-a) 0%,var(--eye-b) 48%,var(--eye-c) 100%);
+  box-shadow:
+    0 0 calc(var(--u)*24) rgba(var(--eye-rgb),.5),
+    0 0 calc(var(--u)*60) rgba(var(--eye-rgb),.24),
+    inset 0 calc(var(--u)*-5) calc(var(--u)*10) rgba(6,22,58,.35);
+}
+.nova-face[data-face="happy"] .eye{background:linear-gradient(180deg,var(--eye-a),var(--eye-b))}
+.nova-face .mouth{border-color:rgba(var(--mouth-rgb),.85);filter:drop-shadow(0 0 calc(var(--u)*8) rgba(var(--eye-rgb),.45))}
+/* 놀란 눈 — 동그랗게 커진 두 눈 + 동그란 입 */
+.nova-face[data-face="surprised"] .eyes{gap:calc(var(--u)*19);transform:translateY(calc(var(--u)*-2))}
+.nova-face[data-face="surprised"] .eye{width:calc(var(--u)*34);height:calc(var(--u)*54);border-radius:50%;animation:eyeBlink 3.4s infinite}
+.nova-face[data-face="surprised"] .mouth{
+  width:calc(var(--u)*11);height:calc(var(--u)*11);border-radius:50%;
+  border-width:calc(var(--u)*2.4);border-top:calc(var(--u)*2.4) solid rgba(var(--mouth-rgb),.85);
+}
+.nova-face[data-face="surprised"] .spark.s1{opacity:.9;animation:twinkle 1s ease-in-out infinite}
+.nova-face[data-face="surprised"] .spark.s2{opacity:.7;animation:twinkle 1.3s ease-in-out infinite .2s}
+/* 클릭 미소 — 살짝 웃는 순간 */
+.nova-face.is-giggle .mouth{width:calc(var(--u)*27);height:calc(var(--u)*15);border-width:calc(var(--u)*2.7);border-radius:0 0 calc(var(--u)*28) calc(var(--u)*28)}
+.nova-face.is-giggle .eye{animation:bounceEyes .8s ease-in-out 1}
+
+/* ── ④ 젤리 스타일 인터랙티브 UI ─────────────────────────────────────── */
+.jelly-wrap{margin-top:46px;padding-top:26px;padding-bottom:6px;border-top:1px solid rgba(255,255,255,.07)}
+html[data-theme="light"] .jelly-wrap{border-top-color:rgba(13,42,86,.09)}
+.jelly-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px 18px;flex-wrap:wrap;margin-bottom:14px}
+.jelly-title{font-size:11.5px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--blue-bright)}
+.jelly-sub{font-size:12.5px;color:var(--muted)}
+.jelly-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;perspective:900px}
+.jelly{
+  position:relative;overflow:hidden;isolation:isolate;
+  display:flex;flex-direction:column;align-items:center;gap:5px;
+  padding:15px 8px 12px;border-radius:22px;cursor:pointer;font-family:inherit;
+  border:1px solid rgba(57,139,255,.26);
+  background:radial-gradient(130% 110% at 28% 0%,rgba(57,139,255,.24),rgba(12,21,36,.9) 60%);
+  color:var(--text);text-align:center;
+  box-shadow:0 12px 26px -18px rgba(57,139,255,.85),inset 0 1px 0 rgba(255,255,255,.2),inset 0 -9px 16px rgba(0,0,0,.32);
+  transform-origin:50% 62%;-webkit-tap-highlight-color:transparent;
+  transition:transform .32s cubic-bezier(.34,1.56,.64,1),border-color .25s ease,background .35s ease,box-shadow .3s ease;
+  will-change:transform;
+}
+html[data-theme="light"] .jelly{
+  background:radial-gradient(130% 110% at 28% 0%,rgba(57,139,255,.22),rgba(255,255,255,.96) 62%);
+  border-color:rgba(10,120,214,.26);
+  box-shadow:0 14px 28px -18px rgba(13,42,86,.55),inset 0 1px 0 #fff,inset 0 -9px 16px rgba(139,170,214,.3);
+}
+@media (hover:hover){
+  .jelly:hover{transform:translateY(-3px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(1.035);border-color:rgba(57,139,255,.6)}
+  html[data-theme="light"] .jelly:hover{border-color:rgba(10,120,214,.55)}
+}
+.jelly:active{transform:scale(1.14,.82);transition-duration:.09s}
+.jelly.is-jelly{animation:jellyPop .66s cubic-bezier(.22,.9,.3,1)}
+@keyframes jellyPop{
+  0%{transform:scale(1.16,.8)}
+  22%{transform:scale(.87,1.15)}
+  42%{transform:scale(1.09,.92)}
+  60%{transform:scale(.95,1.06)}
+  78%{transform:scale(1.03,.98)}
+  100%{transform:scale(1,1)}
+}
+.jelly.is-on{border-color:rgba(57,139,255,.85);box-shadow:0 16px 30px -16px rgba(57,139,255,.95),inset 0 1px 0 rgba(255,255,255,.28),inset 0 -9px 16px rgba(0,0,0,.3),0 0 0 1px rgba(57,139,255,.35)}
+html[data-theme="light"] .jelly.is-on{border-color:rgba(10,120,214,.8);box-shadow:0 16px 30px -18px rgba(13,42,86,.6),inset 0 1px 0 #fff,inset 0 -9px 16px rgba(139,170,214,.3),0 0 0 1px rgba(10,120,214,.28)}
+.jelly.is-on::after{
+  content:"ON";position:absolute;top:8px;right:9px;font-size:8.5px;font-weight:800;letter-spacing:.1em;
+  color:#DCEBFF;background:rgba(57,139,255,.75);border-radius:999px;padding:1px 5px;
+}
+.jl-eyes{display:flex;align-items:center;gap:6px;height:24px}
+.jl-eyes i{
+  display:block;width:9px;height:16px;border-radius:6px;background:var(--tone,#4E9CFF);
+  box-shadow:0 0 12px var(--tone,#4E9CFF),inset 0 -2px 3px rgba(6,22,58,.35);
+  transition:all .3s cubic-bezier(.34,1.56,.64,1);
+}
+.jelly[data-face="happy"] .jl-eyes i{width:11px;height:8px;border-radius:11px 11px 3px 3px}
+.jelly[data-face="sleep"] .jl-eyes i{width:10px;height:3px;border-radius:999px;opacity:.75}
+.jelly[data-face="think"] .jl-eyes i{height:13px;transform:translateY(-2px)}
+.jelly[data-face="surprised"] .jl-eyes i{width:11px;height:17px;border-radius:50%}
+.jl-name{font-size:13px;font-weight:800;letter-spacing:-.01em;line-height:1.2}
+.jl-desc{font-size:10.5px;font-weight:600;color:var(--muted);line-height:1.3}
+.jelly-ripple{
+  position:absolute;border-radius:50%;pointer-events:none;z-index:0;
+  background:radial-gradient(circle,rgba(255,255,255,.55),rgba(255,255,255,0) 70%);
+  transform:translate(-50%,-50%) scale(0);animation:jellyRipple .55s ease-out forwards;
+}
+@keyframes jellyRipple{to{transform:translate(-50%,-50%) scale(1);opacity:0}}
+
+/* ── ③ 원샷 온보딩 플로우 ────────────────────────────────────────────── */
+.ob{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:18px}
+.ob-backdrop{position:absolute;inset:0;background:rgba(3,7,14,.68);backdrop-filter:blur(10px) saturate(130%);-webkit-backdrop-filter:blur(10px) saturate(130%);opacity:0;transition:opacity .32s var(--ease-material)}
+html[data-theme="light"] .ob-backdrop{background:rgba(13,32,60,.42)}
+.ob-dialog{
+  position:relative;width:min(720px,100%);max-height:calc(100dvh - 36px);overflow:hidden;
+  display:flex;flex-direction:column;border-radius:28px;
+  background:linear-gradient(165deg,rgba(17,27,44,.97),rgba(8,13,22,.98));
+  border:1px solid rgba(120,170,255,.24);
+  box-shadow:0 40px 90px -30px rgba(0,0,0,.95),0 0 0 1px rgba(57,139,255,.12),inset 0 1px 0 rgba(255,255,255,.1);
+  opacity:0;transform:translateY(22px) scale(.95);
+  transition:opacity .32s var(--ease-material),transform .5s cubic-bezier(.34,1.4,.64,1);
+}
+html[data-theme="light"] .ob-dialog{background:linear-gradient(165deg,#FFFFFF,#EEF5FE);border-color:rgba(10,120,214,.24);box-shadow:0 40px 90px -34px rgba(13,42,86,.6),inset 0 1px 0 #fff}
+.ob.is-open .ob-backdrop{opacity:1}
+.ob.is-open .ob-dialog{opacity:1;transform:none}
+.ob-dialog:focus,.ob-dialog:focus-visible{outline:none}
+.ob-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px 10px;flex:0 0 auto}
+.ob-step{font-size:11.5px;font-weight:800;letter-spacing:.14em;color:var(--blue-bright)}
+.ob-skip{font-family:inherit;font-size:12.5px;font-weight:700;color:var(--muted);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:6px 13px;cursor:pointer;transition:.2s}
+.ob-skip:hover{color:var(--text);border-color:rgba(57,139,255,.5)}
+html[data-theme="light"] .ob-skip{background:rgba(13,42,86,.04);border-color:rgba(13,42,86,.12)}
+.ob-viewport{overflow:hidden;flex:1 1 auto;min-height:0}
+.ob-track{display:flex;width:100%;height:100%;transition:transform .58s cubic-bezier(.22,1.08,.36,1);will-change:transform}
+.ob-slide{flex:0 0 100%;width:100%;padding:6px 30px 8px;display:flex;flex-direction:column;align-items:center;text-align:center;min-height:0;overflow-y:auto}
+.ob-art{
+  position:relative;display:grid;place-items:center;width:100%;height:178px;margin-bottom:6px;border-radius:22px;overflow:hidden;
+  background:radial-gradient(ellipse 70% 80% at 50% 46%,rgba(57,139,255,.22),rgba(6,11,20,.4) 70%);
+  border:1px solid rgba(57,139,255,.18);
+}
+html[data-theme="light"] .ob-art{background:radial-gradient(ellipse 70% 80% at 50% 46%,rgba(57,139,255,.18),rgba(255,255,255,.6) 72%);border-color:rgba(10,120,214,.18)}
+.ob-art .nova-face{--u:1.72px}
+.ob-art .ob-orbit{position:absolute;border-radius:50%;border:1px dashed rgba(110,170,255,.28);pointer-events:none}
+.ob-art .ob-orbit.o1{width:190px;height:190px;animation:obSpin 26s linear infinite}
+.ob-art .ob-orbit.o2{width:270px;height:270px;animation:obSpin 40s linear infinite reverse}
+@keyframes obSpin{to{transform:rotate(360deg)}}
+.ob-tag{font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--blue-bright)}
+.ob-slide h3{margin-top:8px;font-size:clamp(20px,2.6vw,25px);font-weight:800;letter-spacing:-.03em;line-height:1.25;text-wrap:balance}
+.ob-slide p{margin-top:10px;max-width:46em;font-size:14px;line-height:1.65;color:var(--muted);word-break:keep-all}
+.ob-slide p b{color:var(--text);font-weight:700}
+.ob-points{list-style:none;margin-top:14px;display:flex;flex-wrap:wrap;justify-content:center;gap:7px}
+.ob-points li{font-size:11.5px;font-weight:700;color:#A9C6EC;background:rgba(57,139,255,.1);border:1px solid rgba(57,139,255,.24);border-radius:999px;padding:5px 11px}
+html[data-theme="light"] .ob-points li{color:#15529A;background:rgba(57,139,255,.1);border-color:rgba(10,120,214,.24)}
+.ob-link-row{display:flex;gap:10px;justify-content:center;width:100%;margin-top:14px}
+.ob-devices{display:flex;align-items:center;justify-content:center;gap:10px;width:100%}
+.ob-dev{
+  flex:1 1 0;max-width:150px;min-width:0;padding:12px 8px;border-radius:16px;text-align:center;
+  background:rgba(16,26,42,.85);border:1px solid rgba(57,139,255,.24);
+  animation:obFloat 4.4s ease-in-out infinite;
+}
+.ob-dev:nth-child(3){animation-delay:.5s}
+.ob-dev:nth-child(5){animation-delay:1s}
+.ob-dev .ob-dev-ico{font-size:22px;line-height:1}
+.ob-dev b{display:block;margin-top:6px;font-size:12px;font-weight:800;color:var(--text)}
+.ob-dev small{display:block;margin-top:2px;font-size:10.5px;color:var(--muted);line-height:1.35}
+.ob-dev-sync{flex:0 0 auto;font-size:16px;color:var(--blue-bright);opacity:.85;animation:pulse 2.2s ease-in-out infinite}
+html[data-theme="light"] .ob-dev{background:rgba(255,255,255,.9);border-color:rgba(10,120,214,.2)}
+@keyframes obFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.ob-bottom{flex:0 0 auto;padding:10px 22px 18px;display:flex;flex-direction:column;gap:12px}
+.ob-dots{display:flex;justify-content:center;gap:8px}
+.ob-dot{width:8px;height:8px;padding:0;border-radius:999px;border:0;background:rgba(255,255,255,.18);cursor:pointer;transition:width .35s cubic-bezier(.34,1.56,.64,1),background .3s}
+.ob-dot.is-on{width:26px;background:linear-gradient(90deg,#4E9CFF,#1F63D6)}
+html[data-theme="light"] .ob-dot{background:rgba(13,42,86,.18)}
+.ob-nav{display:flex;gap:10px;justify-content:space-between;align-items:center}
+.ob-btn{
+  font-family:inherit;font-size:14px;font-weight:800;border-radius:14px;padding:12px 20px;cursor:pointer;
+  border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:var(--text);
+  transition:transform .22s var(--ease-out),background .22s,border-color .22s,opacity .2s;
+  -webkit-tap-highlight-color:transparent;
+}
+.ob-btn:hover{background:rgba(57,139,255,.12);border-color:rgba(57,139,255,.5)}
+.ob-btn:active{transform:scale(.96)}
+.ob-btn:disabled{opacity:.35;cursor:default;pointer-events:none}
+.ob-btn.ob-next{background:linear-gradient(135deg,#4E9CFF,#1F63D6);border-color:transparent;color:#fff;box-shadow:0 10px 24px -12px rgba(57,139,255,.9),inset 0 1px 0 rgba(255,255,255,.3);flex:1 1 auto;max-width:230px}
+.ob-btn.ob-prev{flex:0 0 auto}
+html[data-theme="light"] .ob-btn{background:rgba(13,42,86,.04);border-color:rgba(13,42,86,.14)}
+html[data-theme="light"] .ob-btn:hover{background:rgba(57,139,255,.1);border-color:rgba(10,120,214,.45)}
+html[data-theme="light"] .ob-btn.ob-next{background:linear-gradient(135deg,#3D8DF5,#1760C8);color:#fff;border-color:transparent}
+.ob-cta{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px}
+.ob-cta .btn{padding:12px 18px;font-size:13.5px}
+@media (max-width:640px){
+  .ob{padding:10px}
+  .ob-slide{padding:4px 18px 8px}
+  .ob-art{height:154px}
+  .ob-art .nova-face{--u:1.5px}
+  .ob-dialog{border-radius:24px}
+  .ob-bottom{padding:8px 16px 14px}
+  .ob-cta .btn{width:100%}
+  .ob-dev small{font-size:9.5px}
+  .ob-dev{padding:10px 5px}
+  .ob-dev-sync{font-size:13px}
+}
+
+/* ── ⑤ 코드베이스 기반 제품 소개 ─────────────────────────────────────── */
+.arch-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.arch-card{
+  position:relative;overflow:hidden;padding:24px 24px 22px;border-radius:20px;
+  background:linear-gradient(160deg,rgba(20,30,48,.88),rgba(11,16,26,.9));
+  border:1px solid var(--line);transition:border-color .25s,transform .25s,box-shadow .25s;
+}
+html[data-theme="light"] .arch-card{background:linear-gradient(160deg,#FFFFFF,#F2F7FE)}
+.arch-card:hover{border-color:rgba(57,139,255,.42);transform:translateY(-3px);box-shadow:0 20px 40px -22px rgba(57,139,255,.4)}
+html[data-theme="light"] .arch-card:hover{box-shadow:0 20px 40px -24px rgba(13,42,86,.4)}
+.arch-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,var(--blue),transparent 80%);opacity:.8}
+.arch-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.arch-name{font-size:17px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.arch-name code{
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;font-weight:700;
+  color:#A9C6EC;background:rgba(57,139,255,.1);border:1px solid rgba(57,139,255,.26);border-radius:8px;padding:2px 8px;
+}
+html[data-theme="light"] .arch-name code{color:#15529A;background:rgba(57,139,255,.1);border-color:rgba(10,120,214,.26)}
+.arch-role{font-size:10.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--blue-bright)}
+.arch-card p{margin-top:10px;font-size:13.5px;line-height:1.62;color:var(--muted);word-break:keep-all}
+.arch-card p b{color:var(--text);font-weight:700}
+.arch-list{list-style:none;margin-top:12px;display:grid;gap:6px}
+.arch-list li{position:relative;padding-left:15px;font-size:12.5px;line-height:1.55;color:var(--muted);word-break:keep-all}
+.arch-list li::before{content:"";position:absolute;left:0;top:.6em;width:5px;height:5px;border-radius:50%;background:rgba(57,139,255,.85)}
+.arch-list li b{color:var(--text);font-weight:700}
+.arch-list code, .arch-card p code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;color:#A9C6EC}
+html[data-theme="light"] .arch-list code,html[data-theme="light"] .arch-card p code{color:#15529A}
+.arch-card.is-wide{grid-column:1/-1}
+.arch-list-2col{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 22px}
+.arch-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.arch-links a{font-size:12px;font-weight:700;color:#A9C6EC;border:1px solid rgba(57,139,255,.28);background:rgba(57,139,255,.08);border-radius:999px;padding:5px 11px;transition:.2s}
+.arch-links a:hover{border-color:rgba(57,139,255,.65);background:rgba(57,139,255,.18);color:#fff}
+html[data-theme="light"] .arch-links a{color:#15529A}
+html[data-theme="light"] .arch-links a:hover{color:#08356B}
+.arch-author{
+  margin-top:18px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px;
+  padding:16px 20px;border-radius:18px;border:1px dashed rgba(57,139,255,.3);
+  background:rgba(57,139,255,.06);font-size:13px;color:var(--muted);
+}
+.arch-author b{color:var(--text);font-weight:800}
+.arch-author span{font-size:12px}
+
+/* ── 반응형 ──────────────────────────────────────────────────────────── */
+@media (max-width:900px){
+  .jelly-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .arch-grid{grid-template-columns:1fr}
+  .arch-list-2col{grid-template-columns:1fr}
+}
+@media (max-width:520px){
+  .jelly-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .jelly{padding:13px 6px 10px;border-radius:18px}
+  .nav-right{gap:8px}
+  .theme-toggle{width:56px;height:31px}
+  .tt-knob{width:24px;height:24px}
+  html[data-theme="light"] .tt-knob{transform:translateX(25px)}
+  .nav-cta{padding:8px 12px;font-size:12.5px}
+  .arch-card{padding:20px 18px 18px}
+  .hero-canvas{inset:-10px;width:calc(100% + 20px);height:calc(100% + 20px)}
+}
+@media (prefers-reduced-motion:reduce){
+  .jelly,.ob-dialog,.ob-track,.tt-knob{transition-duration:.001ms!important}
+  .jelly.is-jelly{animation:none}
+  .ob-art .ob-orbit,.ob-dev{animation:none}
+  .hero-canvas{display:none}
+}
+
+</style>
 </head>
 <body>
 <div class="glow-bg" aria-hidden="true"></div>
@@ -1241,7 +1710,35 @@
       <a href="https://github.com/fingko0102/NOVA-MAX-Web" target="_blank" rel="noopener">GitHub</a>
       <a href="./terms.html">이용약관</a>
     </nav>
-    <a class="nav-cta" href="https://github.com/fingko0102/NOVA-MAX-Web/releases/download/v1.4.34/NOVA-1.4.34.apk" target="_blank" rel="noopener">APK 받기</a>
+    <div class="nav-right">
+      <button class="theme-toggle" id="themeToggle" type="button" role="switch" aria-checked="false" aria-label="라이트 모드로 전환 (해)" title="다크 ↔ 라이트 전환">
+        <span class="tt-star s1" aria-hidden="true"></span>
+        <span class="tt-star s2" aria-hidden="true"></span>
+        <span class="tt-star s3" aria-hidden="true"></span>
+        <span class="tt-knob" aria-hidden="true">
+          <svg class="tt-svg" viewBox="-13 -13 26 26" width="20" height="20" aria-hidden="true" focusable="false">
+            <defs>
+              <mask id="ttMask" maskUnits="userSpaceOnUse" x="-13" y="-13" width="26" height="26">
+                <rect x="-13" y="-13" width="26" height="26" fill="#fff"/>
+                <circle class="tt-cut" cx="4.5" cy="0" r="6.3" fill="#000"/>
+              </mask>
+            </defs>
+            <g class="tt-rays" stroke-width="1.7" stroke-linecap="round" opacity="0">
+              <line x1="0" y1="-10.4" x2="0" y2="-12.4"/>
+              <line x1="7.35" y1="-7.35" x2="8.77" y2="-8.77"/>
+              <line x1="10.4" y1="0" x2="12.4" y2="0"/>
+              <line x1="7.35" y1="7.35" x2="8.77" y2="8.77"/>
+              <line x1="0" y1="10.4" x2="0" y2="12.4"/>
+              <line x1="-7.35" y1="7.35" x2="-8.77" y2="8.77"/>
+              <line x1="-10.4" y1="0" x2="-12.4" y2="0"/>
+              <line x1="-7.35" y1="-7.35" x2="-8.77" y2="-8.77"/>
+            </g>
+            <circle class="tt-disk" cx="0" cy="0" r="7.2" fill="#DCEBFF" mask="url(#ttMask)"/>
+          </svg>
+        </span>
+      </button>
+      <a class="nav-cta" href="https://github.com/fingko0102/NOVA-MAX-Web/releases/download/v1.4.34/NOVA-1.4.34.apk" target="_blank" rel="noopener">APK 받기</a>
+    </div>
   </div>
 </header>
 
@@ -1258,6 +1755,7 @@
         </p>
         <div class="cta-row">
           <a class="btn btn-primary" href="https://github.com/fingko0102/NOVA-MAX-Web/releases/download/v1.4.34/NOVA-1.4.34.apk" target="_blank" rel="noopener">APK 직접 설치 (Android · v1.4.34) <span aria-hidden="true">↓</span></a>
+          <button class="btn btn-tour" type="button" data-open-onboard>✦ 체험 시작하기 <span aria-hidden="true">→</span></button>
           <a class="btn btn-ghost" href="#demo">데모 직접 체험해보기 <span aria-hidden="true">→</span></a>
           <a class="btn btn-ghost" href="https://github.com/fingko0102/NOVA-MAX-Web" target="_blank" rel="noopener">GitHub 저장소 <span aria-hidden="true">↗</span></a>
           <a class="btn btn-ghost" href="#features">주요 기능</a>
@@ -1269,6 +1767,7 @@
       </div>
 
       <div class="face-stage">
+        <canvas class="hero-canvas" id="heroCanvas" aria-hidden="true"></canvas>
         <div class="device">
           <div class="screen">
             <span class="notch" aria-hidden="true"></span>
@@ -1283,7 +1782,47 @@
             <span class="status-row"><span class="live" aria-hidden="true"></span>NOVA ONLINE</span>
           </div>
         </div>
-        <span class="grab-hint" id="grab-hint">노바의 눈을 끌어 보세요</span>
+        <span class="grab-hint" id="grab-hint">노바의 눈을 끌어 보세요 · 누르면 웃어요</span>
+      </div>
+    </div>
+
+    <!-- ④ 젤리 스타일 컨트롤 — 누르면 말랑하게 튕기며 위 노바의 눈·표정과 연동 -->
+    <div class="wrap jelly-wrap">
+      <div class="jelly-head">
+        <span class="jelly-title">NOVA CONTROL · 젤리 패드</span>
+        <span class="jelly-sub">누르면 말랑하게 찌그러졌다 튕겨요. 위 노바의 눈 색과 표정이 바로 바뀝니다.</span>
+      </div>
+      <div class="jelly-grid reveal" role="group" aria-label="노바 표정과 상태색 체험">
+        <button class="jelly is-on" type="button" data-face="smile" data-tone="#4E9CFF" data-bubble="안녕, 나는 노바야." aria-pressed="true" style="--tone:#4E9CFF">
+          <span class="jl-eyes" aria-hidden="true"><i></i><i></i></span>
+          <span class="jl-name">기본 눈</span>
+          <span class="jl-desc">미소 · 네온 블루</span>
+        </button>
+        <button class="jelly" type="button" data-face="happy" data-tone="#FFC15E" data-bubble="신나! 같이 놀자 ✨" aria-pressed="false" style="--tone:#FFC15E">
+          <span class="jl-eyes" aria-hidden="true"><i></i><i></i></span>
+          <span class="jl-name">신난 눈</span>
+          <span class="jl-desc">반달 · 골드</span>
+        </button>
+        <button class="jelly" type="button" data-face="surprised" data-tone="#FF7E6B" data-bubble="어? 깜짝이야!" aria-pressed="false" style="--tone:#FF7E6B">
+          <span class="jl-eyes" aria-hidden="true"><i></i><i></i></span>
+          <span class="jl-name">놀란 눈</span>
+          <span class="jl-desc">동그란 눈 · 코랄</span>
+        </button>
+        <button class="jelly" type="button" data-face="sleep" data-tone="#3D7BC9" data-bubble="쿨쿨… 잘 자." aria-pressed="false" style="--tone:#3D7BC9">
+          <span class="jl-eyes" aria-hidden="true"><i></i><i></i></span>
+          <span class="jl-name">자는 모드</span>
+          <span class="jl-desc">절전 · 딥 블루</span>
+        </button>
+        <button class="jelly" type="button" data-face="think" data-tone="#8B7CFF" data-bubble="AI가 생각 중…" aria-pressed="false" style="--tone:#8B7CFF">
+          <span class="jl-eyes" aria-hidden="true"><i></i><i></i></span>
+          <span class="jl-name">상태색 AI</span>
+          <span class="jl-desc">생각 중 · 바이올렛</span>
+        </button>
+        <button class="jelly" type="button" data-face="smile" data-tone="#25D8A6" data-bubble="USER 모드 · 네 말을 듣고 있어." aria-pressed="false" style="--tone:#25D8A6">
+          <span class="jl-eyes" aria-hidden="true"><i></i><i></i></span>
+          <span class="jl-name">상태색 USER</span>
+          <span class="jl-desc">대화 중 · 민트</span>
+        </button>
       </div>
     </div>
   </section>
@@ -1855,6 +2394,103 @@
       </div>
     </div>
   </section>
+
+  <!-- 04 · 코드베이스 기반 제품 소개 -->
+  <section id="architecture">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="sec-tag">04 · Codebase</span>
+        <h2>코드베이스로 보는<br>NOVA MAX AI</h2>
+        <p>공개된 저장소와 배포된 코드에서 확인한 실제 구성입니다. 웹·앱·로봇 디스플레이·백엔드가 각자 맡은 역할을 나눠 가집니다.</p>
+      </div>
+
+      <div class="arch-grid">
+        <article class="arch-card reveal">
+          <div class="arch-top">
+            <div class="arch-name">NOVA-MAX-Web <code>www.novamaxai.kro.kr</code></div>
+            <span class="arch-role">웹 · 사이트</span>
+          </div>
+          <p>지금 보고 있는 이 사이트의 저장소입니다. <b>정적 HTML · CSS · JavaScript</b>만으로 만들고 <b>Cloudflare Pages</b>로 배포하며, 서비스 워커가 오프라인 셸을 챙깁니다.</p>
+          <ul class="arch-list">
+            <li><b>index.html</b> — 제품 소개 · 반응형 웹 데모 · 출시 안내</li>
+            <li><b>app/</b> — iPhone·모든 기기용 웹앱 (마이크 · 위치 · 날씨)</li>
+            <li><b>call.html</b> — 링크로 거는 AI 통역 음성 통화 (Call Link)</li>
+            <li><b>robot.html</b> — 브라우저에서 ESP32 로봇 조종</li>
+          </ul>
+          <div class="arch-links">
+            <a href="https://github.com/fingko0102/NOVA-MAX-Web" target="_blank" rel="noopener">GitHub 저장소 ↗</a>
+            <a href="./app/">웹앱 열기 →</a>
+            <a href="./call.html">Call Link →</a>
+          </div>
+        </article>
+
+        <article class="arch-card reveal">
+          <div class="arch-top">
+            <div class="arch-name">NOVA MAX AI <code>v1.4.36</code></div>
+            <span class="arch-role">Android 앱</span>
+          </div>
+          <p>스마트폰을 얼굴과 두뇌로 쓰는 <b>Kotlin · Jetpack Compose</b> 앱입니다. 클라우드 AI와 기기 안 온디바이스 AI를 스스로 오가고, 로봇의 표정과 상태를 이끕니다.</p>
+          <ul class="arch-list">
+            <li><b>NOVA FACE</b> — 파란 두 눈 얼굴 · 표정 · 상태색</li>
+            <li><b>하이브리드 AI</b> — Gemini + Qwen2.5 온디바이스 자동 전환</li>
+            <li><b>NOVA VOICE · CALL</b> — ‘헤이 노바’ 호출어 · 실시간 음성 통화</li>
+            <li><b>배포</b> — 앱 코드 최신 빌드는 <b>v1.4.36</b>, 이 사이트에서 내려받는 공개 안전판은 <b>v1.4.34</b></li>
+          </ul>
+          <div class="arch-links">
+            <a href="https://github.com/fingko0102/NOVA-MAX-Web/releases/tag/v1.4.34" target="_blank" rel="noopener">공개 안전판 v1.4.34 안내 ↗</a>
+          </div>
+        </article>
+
+        <article class="arch-card reveal">
+          <div class="arch-top">
+            <div class="arch-name">NOVA Display <code>v2.2.3</code></div>
+            <span class="arch-role">로봇 디스플레이 펌웨어</span>
+          </div>
+          <p>로봇 몸에 달린 작은 화면을 움직이는 <b>ESP32 펌웨어</b>입니다. 앱과 <b>BLE</b>로 상태를 주고받으며 화면에 지금 상태와 말을 보여 줍니다.</p>
+          <ul class="arch-list">
+            <li><b>하드웨어</b> — ESP32-WROOM-32 + 2.8인치 ILI9341 TFT</li>
+            <li><b>상태색</b> — AI · USER 상태를 색으로 구분</li>
+            <li><b>자막</b> — 노바의 말을 화면 자막으로 함께 표시</li>
+            <li><b>연동</b> — 스마트폰 앱과 BLE로 연결</li>
+          </ul>
+        </article>
+
+        <article class="arch-card reveal">
+          <div class="arch-top">
+            <div class="arch-name">nova-max-api <code>v1.2.6</code></div>
+            <span class="arch-role">Cloudflare Worker 백엔드</span>
+          </div>
+          <p>앱과 웹의 요청을 받아 여러 AI 모델로 나눠 주는 <b>서버리스 중계 워커</b>입니다. API 키는 워커 시크릿에만 보관합니다.</p>
+          <ul class="arch-list">
+            <li><b>/web-demo</b> — 이 페이지 데모의 실시간 AI 대화</li>
+            <li><b>/tts · /stt</b> — 음성 합성과 받아쓰기</li>
+            <li><b>/link-preview</b> — 링크 미리보기 카드</li>
+            <li><b>위치 기반 장소 검색</b> — 단문 장소 질문 · 지도 링크</li>
+          </ul>
+        </article>
+
+        <article class="arch-card is-wide reveal">
+          <div class="arch-top">
+            <div class="arch-name">NOVA UI 레이어 <code>이 페이지에 적용된 5가지</code></div>
+            <span class="arch-role">Interface</span>
+          </div>
+          <p>awesome-gpt-6.3-astra의 UI 사례 TOP 5에서 가져온 감각을 NOVA MAX AI의 시그니처 <b>#00A8FF 시안</b>과 다크 네이비(#0A101C · #0F1829) 위에 얹었습니다. 외부 이미지·CDN 없이 전부 코드로만 동작합니다.</p>
+          <ul class="arch-list arch-list-2col">
+            <li><b>유리 다크 모드 토글</b> — 달이 빛의 고리로 줄었다가 태양이 되는 스위치 · CSS 변수 즉시 전환 · localStorage 저장</li>
+            <li><b>순수 코드 모션 히어로</b> — 외부 이미지 없이 Canvas 파티클·궤도·파동, 시선을 따라오는 파란 두 눈</li>
+            <li><b>원샷 온보딩 플로우</b> — 3단계 슬라이드 모달 · ESC/화살표/터치 스와이프 · 진행 인디케이터</li>
+            <li><b>젤리 인터랙티브 UI</b> — 누르면 말랑하게 튀는 squash &amp; stretch · 리플 · 미세 틸트 · 노바 눈 연동</li>
+            <li><b>코드베이스 소개</b> — 실제 저장소와 배포 버전으로 구성한 아키텍처 카드</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="arch-author reveal">
+        <b>NOVA MAX Lab (@fingko0102)</b>
+        <span>기획 · 하드웨어 설계 · 3D 프린팅 · Android 앱 · ESP32 펌웨어 · Cloudflare Worker · 웹을 한 사람이 만들고 운영합니다.</span>
+      </div>
+    </div>
+  </section>
 </main>
 
 <footer>
@@ -1866,6 +2502,7 @@
         <a href="#features">주요 기능</a>
         <a href="#hardware">하드웨어</a>
         <a href="#progress">진행 현황</a>
+        <a href="#architecture">아키텍처</a>
           <a href="https://github.com/fingko0102/NOVA-MAX-Web" target="_blank" rel="noopener">GitHub 저장소</a>
         <a href="./privacy.html">개인정보처리방침</a>
         <a href="./terms.html">이용약관</a>
@@ -2744,6 +3381,568 @@
     window.addEventListener('hashchange', onHashEntry);
   })();
 </script>
+<!-- ③ 원샷 온보딩 플로우 — 3단계 슬라이드 모달 -->
+<div class="ob" id="onboard" hidden>
+  <div class="ob-backdrop" data-ob-close></div>
+  <div class="ob-dialog" role="dialog" aria-modal="true" aria-labelledby="obTitle" tabindex="-1">
+    <div class="ob-top">
+      <span class="ob-step" aria-live="polite">1 / 3</span>
+      <button class="ob-skip" type="button" data-ob-close>건너뛰기 ✕</button>
+    </div>
+    <div class="ob-viewport">
+      <div class="ob-track">
+        <section class="ob-slide" aria-label="1단계 — 물리 AI 로봇 NOVA">
+          <div class="ob-art">
+            <span class="ob-orbit o1" aria-hidden="true"></span>
+            <span class="ob-orbit o2" aria-hidden="true"></span>
+            <div class="nova-face" data-face="smile" aria-hidden="true">
+              <div class="eyes"><span class="eye"></span><span class="eye"></span></div>
+              <span class="mouth"></span>
+              <span class="spark s1">✦</span>
+              <span class="spark s2">✦</span>
+              <span class="zzz">z z z</span>
+            </div>
+          </div>
+          <span class="ob-tag">Step 1 · NOVA</span>
+          <h3 id="obTitle">책상 위의 작은 Physical AI,<br>노바를 만나 보세요</h3>
+          <p>검은 화면 위 <b>파란 두 눈</b>으로 대화하고 감정을 표현하는 개인용 데스크톱 로봇이에요. 인터넷이 끊겨도 기기 안의 AI가 이어받는 <b>하이브리드 구조</b>로, 혼자 만들고 함께 자라납니다.</p>
+          <ul class="ob-points">
+            <li>파란 두 눈 NOVA FACE</li>
+            <li>‘헤이 노바’ 오프라인 호출어</li>
+            <li>3D 프린팅 차체</li>
+          </ul>
+        </section>
+
+        <section class="ob-slide" aria-label="2단계 — 폰 · 웹 · 디스플레이 연동">
+          <div class="ob-art">
+            <div class="ob-devices">
+              <div class="ob-dev">
+                <div class="ob-dev-ico" aria-hidden="true">📱</div>
+                <b>폰</b>
+                <small>NOVA MAX AI 앱<br>얼굴 · 대화 · 두뇌</small>
+              </div>
+              <span class="ob-dev-sync" aria-hidden="true">⇄</span>
+              <div class="ob-dev">
+                <div class="ob-dev-ico" aria-hidden="true">🌐</div>
+                <b>웹</b>
+                <small>www.novamaxai.kro.kr<br>데모 · 웹앱</small>
+              </div>
+              <span class="ob-dev-sync" aria-hidden="true">⇄</span>
+              <div class="ob-dev">
+                <div class="ob-dev-ico" aria-hidden="true">🖥️</div>
+                <b>디스플레이</b>
+                <small>NOVA Display v2.2.3<br>상태색 · 자막</small>
+              </div>
+            </div>
+          </div>
+          <span class="ob-tag">Step 2 · Connect</span>
+          <h3>폰 · 웹 · 디스플레이가<br>하나의 노바로 이어집니다</h3>
+          <p>스마트폰이 <b>얼굴과 두뇌</b>를, ESP32가 <b>바퀴와 표정</b>을 맡고, 로봇 디스플레이가 상태색과 자막을 보여 줘요. 웹에서는 지금 바로 데모를 체험할 수 있어요.</p>
+          <ul class="ob-points">
+            <li>Galaxy A53 5G 얼굴</li>
+            <li>ESP32 · BLE</li>
+            <li>NOVA Display v2.2.3</li>
+            <li>웹 데모 · 웹앱</li>
+          </ul>
+        </section>
+
+        <section class="ob-slide" aria-label="3단계 — 시작하기">
+          <div class="ob-art">
+            <span class="ob-orbit o1" aria-hidden="true"></span>
+            <div class="nova-face" data-face="happy" aria-hidden="true">
+              <div class="eyes"><span class="eye"></span><span class="eye"></span></div>
+              <span class="mouth"></span>
+              <span class="spark s1">✦</span>
+              <span class="spark s2">✦</span>
+              <span class="zzz">z z z</span>
+            </div>
+          </div>
+          <span class="ob-tag">Step 3 · Start</span>
+          <h3>이제 직접 체험해 보세요</h3>
+          <p>모든 기능이 <b>무료</b>이고 로그인·결제가 없어요. 지금 보고 있는 페이지에서 데모를 눌러 보거나, Android 휴대폰에 설치할 수 있어요.</p>
+          <div class="ob-cta">
+            <a class="btn btn-primary" href="https://github.com/fingko0102/NOVA-MAX-Web/releases/download/v1.4.34/NOVA-1.4.34.apk" target="_blank" rel="noopener">APK 직접 설치 (v1.4.34) <span aria-hidden="true">↓</span></a>
+            <a class="btn btn-ghost" href="#demo" data-ob-close>웹 데모 체험 <span aria-hidden="true">→</span></a>
+            <a class="btn btn-ghost" href="./app/">웹앱 열기 <span aria-hidden="true">↗</span></a>
+          </div>
+        </section>
+      </div>
+    </div>
+    <div class="ob-bottom">
+      <div class="ob-dots">
+        <button class="ob-dot is-on" type="button" aria-label="1단계로 이동" aria-current="step"></button>
+        <button class="ob-dot" type="button" aria-label="2단계로 이동"></button>
+        <button class="ob-dot" type="button" aria-label="3단계로 이동"></button>
+      </div>
+      <div class="ob-nav">
+        <button class="ob-btn ob-prev" type="button">← 이전</button>
+        <button class="ob-btn ob-next" type="button">다음 →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script id="nova-ui-script">
+(function () {
+  'use strict';
+  /* ═══ NOVA UI 2027 — UI TOP 5 인터랙션 ═══
+     ① 유리 다크 모드 토글 ② 순수 코드 모션 히어로 ③ 온보딩 ④ 젤리 UI ⑤(정적) 아키텍처 */
+  var root = document.documentElement;
+  var reduceMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+  function haptic(ms) {
+    if (reduceMotion.matches || !navigator.vibrate) return;
+    try { navigator.vibrate(ms || 8); } catch (e) {}
+  }
+  function clamp(n, a, b) { return Math.max(a, Math.min(b, n)); }
+
+  /* ──────────────────────────────────────────────────────────────
+     ① 유리 다크 모드 토글 — 달 → 얇은 빛의 고리(이클립스) → 태양
+     ────────────────────────────────────────────────────────────── */
+  var toggle = document.getElementById('themeToggle');
+  var metaTheme = document.querySelector('meta[name="theme-color"]');
+  var ttCut = toggle ? toggle.querySelector('.tt-cut') : null;
+  var ttRays = toggle ? toggle.querySelector('.tt-rays') : null;
+  var tt = { t: root.getAttribute('data-theme') === 'light' ? 1 : 0, raf: 0 };
+
+  function paintToggle(t) {
+    if (!ttCut || !ttRays) return;
+    var cx, r;
+    if (t < 0.48) {
+      var k = t / 0.48; k = k * k * (3 - 2 * k);
+      cx = 4.5 * (1 - k);
+      r = 6.3 - 2.0 * k;           /* 초승달이 점점 얇아지며 가운데가 비어 든다 */
+    } else {
+      var k2 = (t - 0.48) / 0.52; k2 = k2 * k2 * (3 - 2 * k2);
+      cx = 0;
+      r = 4.3 * (1 - k2);          /* 가운데 구멍이 닫히며 꽉 찬 해가 된다 */
+    }
+    ttCut.setAttribute('cx', cx.toFixed(2));
+    ttCut.setAttribute('r', Math.max(0, r).toFixed(2));
+    ttRays.setAttribute('transform', 'rotate(' + (45 * t).toFixed(1) + ')');
+    ttRays.style.opacity = t > 0.5 ? ((t - 0.5) / 0.5).toFixed(2) : '0';
+  }
+
+  function applyTheme(theme) {
+    var light = theme === 'light';
+    if (light) root.setAttribute('data-theme', 'light');
+    else root.removeAttribute('data-theme');
+    try { localStorage.setItem('nova-theme', light ? 'light' : 'dark'); } catch (e) {}
+    if (toggle) {
+      toggle.setAttribute('aria-checked', light ? 'true' : 'false');
+      toggle.setAttribute('aria-label', light ? '다크 모드로 전환 (달)' : '라이트 모드로 전환 (해)');
+    }
+    if (metaTheme) metaTheme.setAttribute('content', light ? '#F1F6FC' : '#05070e');
+    root.classList.add('theme-switching');
+    window.clearTimeout(applyTheme.timer);
+    applyTheme.timer = window.setTimeout(function () { root.classList.remove('theme-switching'); }, 780);
+  }
+
+  function setTheme(theme, instant) {
+    var to = theme === 'light' ? 1 : 0;
+    window.cancelAnimationFrame(tt.raf);
+    if (instant || reduceMotion.matches) {
+      tt.t = to; paintToggle(to); applyTheme(theme); return;
+    }
+    var from = tt.t;
+    var start = 0;
+    var dur = 920;
+    var midDone = from === to;
+    function step(now) {
+      if (!start) start = now;
+      var p = clamp((now - start) / dur, 0, 1);
+      var e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+      tt.t = from + (to - from) * e;
+      paintToggle(tt.t);
+      if (!midDone && ((from < to && tt.t >= 0.5) || (from > to && tt.t <= 0.5))) {
+        midDone = true;
+        applyTheme(to >= 0.5 ? 'light' : 'dark');
+      }
+      if (p < 1) tt.raf = window.requestAnimationFrame(step);
+      else if (!midDone) { midDone = true; applyTheme(to >= 0.5 ? 'light' : 'dark'); }
+    }
+    tt.raf = window.requestAnimationFrame(step);
+  }
+
+  if (toggle) {
+    toggle.setAttribute('aria-checked', root.getAttribute('data-theme') === 'light' ? 'true' : 'false');
+    toggle.setAttribute('aria-label', root.getAttribute('data-theme') === 'light' ? '다크 모드로 전환 (달)' : '라이트 모드로 전환 (해)');
+    paintToggle(tt.t);
+    toggle.addEventListener('click', function () {
+      haptic(7);
+      setTheme(root.getAttribute('data-theme') === 'light' ? 'dark' : 'light');
+    });
+  }
+
+  /* ──────────────────────────────────────────────────────────────
+     ② 순수 코드 모션 히어로 — 캔버스 파티클 · 궤도 · 파동
+     ────────────────────────────────────────────────────────────── */
+  var stage = document.querySelector('.face-stage');
+  var canvas = document.getElementById('heroCanvas');
+  if (stage && canvas && canvas.getContext && !reduceMotion.matches) {
+    var ctx = canvas.getContext('2d');
+    var cw = 0, ch = 0, dpr = 1, parts = [], rings = 0, running = false, raf = 0, t0 = 0, visible = true;
+
+    var resize = function () {
+      var r = stage.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cw = r.width + 36; ch = r.height + 36;
+      canvas.width = Math.round(cw * dpr);
+      canvas.height = Math.round(ch * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      var want = Math.round(clamp(cw * ch / 11000, 14, 46));
+      while (parts.length < want) {
+        parts.push({
+          x: Math.random() * cw,
+          y: Math.random() * ch,
+          r: 0.7 + Math.random() * 1.9,
+          vy: 0.12 + Math.random() * 0.42,
+          vx: (Math.random() - 0.5) * 0.18,
+          ph: Math.random() * Math.PI * 2,
+          sp: 0.4 + Math.random() * 1.1
+        });
+      }
+      parts.length = want;
+    };
+
+    var draw = function (now) {
+      if (!running) return;
+      raf = window.requestAnimationFrame(draw);
+      if (!visible || document.hidden) return;
+      if (!t0) t0 = now;
+      var t = (now - t0) / 1000;
+      var light = root.getAttribute('data-theme') === 'light';
+      var base = light ? '13,64,140' : '96,168,255';
+      ctx.clearRect(0, 0, cw, ch);
+      var cx = cw / 2, cy = ch / 2;
+
+      /* 궤도 링 — 아주 천천히 돌며 숨 쉰다 */
+      var maxR = Math.min(cw, ch) * 0.5;
+      for (var k = 0; k < 3; k++) {
+        var rr = maxR * (0.62 + k * 0.19);
+        var rot = t * (k % 2 ? -0.12 : 0.16) + k * 1.3;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(rot);
+        ctx.beginPath();
+        ctx.strokeStyle = 'rgba(' + base + ',' + (light ? 0.16 : 0.2) + ')';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([2, 11 - k * 2]);
+        ctx.arc(0, 0, rr, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      /* 파동 — 4.6초마다 바깥으로 번지는 빛 고리 */
+      var wave = (t % 4.6) / 4.6;
+      if (wave < 0.75) {
+        var wp = wave / 0.75;
+        ctx.beginPath();
+        ctx.strokeStyle = 'rgba(' + base + ',' + ((1 - wp) * (light ? 0.32 : 0.42)) + ')';
+        ctx.lineWidth = 1.6;
+        ctx.arc(cx, cy, maxR * (0.2 + wp * 0.95), 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      /* 파티클 — 천천히 떠오르며 가끔 반짝인다 */
+      for (var i = 0; i < parts.length; i++) {
+        var p = parts[i];
+        p.y -= p.vy;
+        p.x += p.vx + Math.sin(t * p.sp + p.ph) * 0.22;
+        if (p.y < -8) { p.y = ch + 8; p.x = Math.random() * cw; }
+        if (p.x < -8) p.x = cw + 8; else if (p.x > cw + 8) p.x = -8;
+        var tw = 0.45 + 0.55 * Math.abs(Math.sin(t * p.sp * 0.9 + p.ph));
+        var a = (light ? 0.34 : 0.5) * tw;
+        ctx.beginPath();
+        ctx.fillStyle = 'rgba(' + base + ',' + a.toFixed(3) + ')';
+        ctx.shadowColor = 'rgba(' + base + ',' + (a * 0.9).toFixed(3) + ')';
+        ctx.shadowBlur = 8;
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.shadowBlur = 0;
+
+      /* 이웃한 점을 잇는 가는 선 — 별자리처럼 */
+      ctx.lineWidth = 0.6;
+      for (var a1 = 0; a1 < parts.length; a1++) {
+        for (var b1 = a1 + 1; b1 < parts.length; b1++) {
+          var dx = parts[a1].x - parts[b1].x, dy = parts[a1].y - parts[b1].y;
+          var d2 = dx * dx + dy * dy;
+          if (d2 < 5200) {
+            ctx.strokeStyle = 'rgba(' + base + ',' + ((1 - d2 / 5200) * (light ? 0.16 : 0.22)).toFixed(3) + ')';
+            ctx.beginPath();
+            ctx.moveTo(parts[a1].x, parts[a1].y);
+            ctx.lineTo(parts[b1].x, parts[b1].y);
+            ctx.stroke();
+          }
+        }
+      }
+    };
+
+    var startFx = function () {
+      if (running) return;
+      running = true; resize();
+      t0 = 0;
+      raf = window.requestAnimationFrame(draw);
+    };
+    var stopFx = function () {
+      running = false;
+      window.cancelAnimationFrame(raf);
+    };
+
+    resize();
+    startFx();
+    window.addEventListener('resize', function () { resize(); });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (en) {
+        visible = en[0].isIntersecting;
+      }, { rootMargin: '120px' }).observe(stage);
+    }
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) stopFx();
+      else if (visible) startFx();
+    });
+  }
+
+  /* ──────────────────────────────────────────────────────────────
+     ② + ④ 히어로 얼굴 — 젤리 카드와 연결, 클릭하면 살짝 웃는다
+     ────────────────────────────────────────────────────────────── */
+  var heroFace = document.querySelector('.hero-face');
+  var heroBubble = stage ? stage.querySelector('.bubble') : null;
+  var look = { face: 'smile', tone: '#4E9CFF', bubble: '안녕, 나는 노바야.' };
+
+  function hexToRgb(hex) {
+    var h = String(hex || '').replace('#', '');
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    var n = parseInt(h, 16) || 0;
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  function mixRgb(rgb, target, amt) {
+    return rgb.map(function (v, i) { return Math.round(v + (target[i] - v) * amt); });
+  }
+  function rgbStr(rgb) { return 'rgb(' + rgb.join(',') + ')'; }
+
+  function paintLook() {
+    if (!heroFace) return;
+    var rgb = hexToRgb(look.tone);
+    heroFace.style.setProperty('--eye-a', rgbStr(mixRgb(rgb, [255, 255, 255], 0.56)));
+    heroFace.style.setProperty('--eye-b', rgbStr(rgb));
+    heroFace.style.setProperty('--eye-c', rgbStr(mixRgb(rgb, [5, 18, 46], 0.3)));
+    heroFace.style.setProperty('--eye-rgb', rgb.join(','));
+    heroFace.style.setProperty('--mouth-rgb', mixRgb(rgb, [255, 255, 255], 0.42).join(','));
+    heroFace.setAttribute('data-face', look.face);
+    if (heroBubble && look.bubble) heroBubble.textContent = look.bubble;
+  }
+
+  var giggleTimer = 0;
+  function giggle() {
+    if (!heroFace) return;
+    heroFace.classList.add('is-giggle');
+    if (look.face !== 'happy') heroFace.setAttribute('data-face', 'happy');
+    window.clearTimeout(giggleTimer);
+    giggleTimer = window.setTimeout(function () {
+      heroFace.classList.remove('is-giggle');
+      if (heroFace) heroFace.setAttribute('data-face', look.face);
+    }, 1000);
+  }
+
+  if (stage && heroFace) {
+    var pdX = 0, pdY = 0, pdId = null;
+    stage.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      pdId = e.pointerId; pdX = e.clientX; pdY = e.clientY;
+    });
+    stage.addEventListener('pointerup', function (e) {
+      if (pdId === null || e.pointerId !== pdId) return;
+      pdId = null;
+      if (Math.abs(e.clientX - pdX) + Math.abs(e.clientY - pdY) < 7) { giggle(); haptic(6); }
+    });
+    stage.addEventListener('pointercancel', function () { pdId = null; });
+    /* 키보드로도 웃겨 볼 수 있게 */
+    stage.setAttribute('tabindex', '0');
+    stage.setAttribute('role', 'button');
+    stage.setAttribute('aria-label', '노바의 눈 — 누르면 웃어요. 끌면 시선이 따라와요.');
+    stage.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); giggle(); haptic(6); }
+    });
+  }
+
+  /* ── ④ 젤리 스타일 컨트롤 ─────────────────────────────────────── */
+  var jellyBtns = Array.prototype.slice.call(document.querySelectorAll('.jelly'));
+  jellyBtns.forEach(function (btn) {
+    btn.addEventListener('pointerdown', function (e) {
+      var r = btn.getBoundingClientRect();
+      var rip = document.createElement('span');
+      rip.className = 'jelly-ripple';
+      var size = Math.max(r.width, r.height) * 2.3;
+      rip.style.width = size + 'px';
+      rip.style.height = size + 'px';
+      rip.style.left = (e.clientX - r.left) + 'px';
+      rip.style.top = (e.clientY - r.top) + 'px';
+      btn.appendChild(rip);
+      window.setTimeout(function () { if (rip.parentNode) rip.parentNode.removeChild(rip); }, 620);
+    });
+    btn.addEventListener('pointermove', function (e) {
+      if (e.pointerType !== 'mouse') return;
+      var r = btn.getBoundingClientRect();
+      var rx = clamp(-((e.clientY - r.top) / r.height - 0.5) * 14, -8, 8);
+      var ry = clamp(((e.clientX - r.left) / r.width - 0.5) * 14, -8, 8);
+      btn.style.setProperty('--rx', rx.toFixed(1) + 'deg');
+      btn.style.setProperty('--ry', ry.toFixed(1) + 'deg');
+    });
+    btn.addEventListener('pointerleave', function () {
+      btn.style.setProperty('--rx', '0deg');
+      btn.style.setProperty('--ry', '0deg');
+    });
+    btn.addEventListener('click', function () {
+      btn.classList.remove('is-jelly');
+      void btn.offsetWidth;
+      btn.classList.add('is-jelly');
+      look = {
+        face: btn.getAttribute('data-face') || 'smile',
+        tone: btn.getAttribute('data-tone') || '#4E9CFF',
+        bubble: btn.getAttribute('data-bubble') || ''
+      };
+      if (heroFace) heroFace.classList.remove('is-giggle');
+      paintLook();
+      jellyBtns.forEach(function (b) {
+        var on = b === btn;
+        b.classList.toggle('is-on', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      haptic(9);
+    });
+  });
+  if (jellyBtns.length) {
+    var first = jellyBtns.filter(function (b) { return b.classList.contains('is-on'); })[0] || jellyBtns[0];
+    look = {
+      face: first.getAttribute('data-face') || 'smile',
+      tone: first.getAttribute('data-tone') || '#4E9CFF',
+      bubble: first.getAttribute('data-bubble') || '안녕, 나는 노바야.'
+    };
+  }
+
+  /* ──────────────────────────────────────────────────────────────
+     ③ 원샷 온보딩 플로우 — 3단계 슬라이드 모달
+     ────────────────────────────────────────────────────────────── */
+  var ob = document.getElementById('onboard');
+  if (ob) {
+    var obDialog = ob.querySelector('.ob-dialog');
+    var obTrack = ob.querySelector('.ob-track');
+    var obSlides = Array.prototype.slice.call(ob.querySelectorAll('.ob-slide'));
+    var obDots = Array.prototype.slice.call(ob.querySelectorAll('.ob-dot'));
+    var obStep = ob.querySelector('.ob-step');
+    var obPrev = ob.querySelector('.ob-prev');
+    var obNext = ob.querySelector('.ob-next');
+    var obIndex = 0, obIsOpen = false, obLastFocus = null, obTimer = 0;
+
+    var obGo = function (i, focusNext) {
+      obIndex = clamp(i, 0, obSlides.length - 1);
+      obTrack.style.transform = 'translate3d(-' + (obIndex * 100) + '%,0,0)';
+      obSlides.forEach(function (s, n) { s.setAttribute('aria-hidden', n === obIndex ? 'false' : 'true'); });
+      obDots.forEach(function (d, n) {
+        d.classList.toggle('is-on', n === obIndex);
+        d.setAttribute('aria-current', n === obIndex ? 'step' : 'false');
+      });
+      if (obStep) obStep.textContent = (obIndex + 1) + ' / ' + obSlides.length;
+      if (obPrev) obPrev.disabled = obIndex === 0;
+      if (obNext) obNext.textContent = obIndex === obSlides.length - 1 ? '체험 시작하기 🚀' : '다음 →';
+      if (focusNext) {
+        var f = obSlides[obIndex].querySelector('button, a[href]');
+        if (f) f.focus({ preventScroll: true });
+      }
+    };
+
+    var obOpen = function () {
+      if (obIsOpen) return;
+      obIsOpen = true;
+      obLastFocus = document.activeElement;
+      window.clearTimeout(obTimer);
+      ob.hidden = false;
+      obGo(0);
+      document.body.style.overflow = 'hidden';
+      window.requestAnimationFrame(function () {
+        window.requestAnimationFrame(function () { ob.classList.add('is-open'); });
+      });
+      window.setTimeout(function () { if (obDialog) obDialog.focus({ preventScroll: true }); }, 60);
+      haptic(8);
+    };
+
+    var obClose = function () {
+      if (!obIsOpen) return;
+      obIsOpen = false;
+      ob.classList.remove('is-open');
+      document.body.style.overflow = '';
+      window.clearTimeout(obTimer);
+      obTimer = window.setTimeout(function () { ob.hidden = true; }, reduceMotion.matches ? 0 : 340);
+      if (obLastFocus && obLastFocus.focus) { try { obLastFocus.focus({ preventScroll: true }); } catch (e) {} }
+    };
+
+    Array.prototype.forEach.call(document.querySelectorAll('[data-open-onboard]'), function (b) {
+      b.addEventListener('click', function (e) { e.preventDefault(); obOpen(); });
+    });
+    Array.prototype.forEach.call(ob.querySelectorAll('[data-ob-close]'), function (b) {
+      b.addEventListener('click', function (e) {
+        var href = b.getAttribute && b.getAttribute('href');
+        obClose();
+        /* 모달이 닫히며 스크롤 잠금이 풀린 뒤에 그 자리로 이동 */
+        if (href && href.charAt(0) === '#') {
+          e.preventDefault();
+          var target = document.getElementById(href.slice(1));
+          if (target) window.setTimeout(function () {
+            target.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'start' });
+          }, reduceMotion.matches ? 0 : 120);
+        }
+      });
+    });
+    obDots.forEach(function (d, n) { d.addEventListener('click', function () { obGo(n); }); });
+    if (obPrev) obPrev.addEventListener('click', function () { obGo(obIndex - 1); haptic(5); });
+    if (obNext) obNext.addEventListener('click', function () {
+      haptic(7);
+      if (obIndex === obSlides.length - 1) obClose();
+      else obGo(obIndex + 1);
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (!obIsOpen) return;
+      if (e.key === 'Escape') { e.preventDefault(); obClose(); return; }
+      if (e.key === 'ArrowRight') { e.preventDefault(); obGo(obIndex + 1); return; }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); obGo(obIndex - 1); return; }
+      if (e.key === 'Tab' && obDialog) {
+        var f = Array.prototype.slice.call(obDialog.querySelectorAll('button:not([disabled]), a[href], [tabindex="0"]')).filter(function (el) { return el.offsetParent !== null; });
+        if (!f.length) return;
+        var firstEl = f[0], lastEl = f[f.length - 1];
+        if (e.shiftKey && (document.activeElement === firstEl || document.activeElement === obDialog)) { e.preventDefault(); lastEl.focus(); }
+        else if (!e.shiftKey && document.activeElement === lastEl) { e.preventDefault(); firstEl.focus(); }
+      }
+    });
+
+    /* 터치·마우스로 좌우로 넘기기 */
+    var swX = null, swY = null, swId = null;
+    var obView = ob.querySelector('.ob-viewport');
+    if (obView) {
+      obView.addEventListener('pointerdown', function (e) {
+        swId = e.pointerId; swX = e.clientX; swY = e.clientY;
+      });
+      obView.addEventListener('pointerup', function (e) {
+        if (swId !== e.pointerId || swX === null) return;
+        var dx = e.clientX - swX, dy = e.clientY - swY;
+        swId = null; swX = null;
+        if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+          obGo(obIndex + (dx < 0 ? 1 : -1));
+          haptic(6);
+        }
+      });
+      obView.addEventListener('pointercancel', function () { swId = null; swX = null; });
+    }
+
+    if (obDialog) obDialog.setAttribute('tabindex', '-1');
+    obGo(0);
+  }
+})();
+
+</script>
+
 <script>
   /* 서비스 워커 — 오프라인 셸 캐시(APK·외부 API는 가로채지 않음) */
   if ('serviceWorker' in navigator) {
