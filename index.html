@@ -2595,7 +2595,7 @@ html[data-theme="light"] .ob-dev{background:linear-gradient(180deg,rgba(255,255,
                   <div class="bt">메모</div>
                   <div class="bv">해야 할 일 2개</div>
                   <ul class="blist">
-                    <li>서보모터 배선 정리하기</li>
+                    <li>N20 모터·바퀴 배선 정리하기</li>
                     <li>TB6612FNG 핀맵 다시 확인</li>
                   </ul>
                 </div>
@@ -2705,9 +2705,9 @@ html[data-theme="light"] .ob-dev{background:linear-gradient(180deg,rgba(255,255,
         <article class="card reveal">
           <div class="ico" aria-hidden="true">👀</div>
           <h3>NOVA FACE<small>얼굴과 감정 표현</small></h3>
-          <p>6.5인치 갤럭시 A53 화면을 그대로 얼굴로 씁니다. 검은 화면 위 파란 두 눈으로 대화 상태·감정·수면 상태를 표현하고, 눈 깜빡임과 시선 움직임으로 살아 있는 느낌을 만듭니다.</p>
-          <p>기본·호기심·생각 중·신남·절전처럼 상황에 따라 눈 모양과 상태 신호가 바뀝니다.</p>
-          <div class="tags"><span class="tag">6.5인치 얼굴 UI</span><span class="tag">파란 두 눈</span><span class="tag">표정 · 수면 모드</span></div>
+          <p>스마트폰 화면(갤럭시 A53 6.5인치)을 얼굴로 씁니다. 검은 화면 위 파란 두 눈으로 대화 상태·감정·수면 상태를 표현하고, 눈 깜빡임과 시선 움직임으로 살아 있는 느낌을 만듭니다.</p>
+          <p>로봇 2호기에서는 독립 2.8인치 터치 화면(ILI9341)의 NOVA Display v2.2.3 펌웨어가 같은 파란 두 눈·상태색·한글 자막을 띄웁니다.</p>
+          <div class="tags"><span class="tag">6.5인치 앱 얼굴 UI</span><span class="tag">2.8인치 ILI9341</span><span class="tag">파란 두 눈</span><span class="tag">표정 · 수면 모드</span></div>
         </article>
 
         <article class="card reveal">
@@ -2810,66 +2810,76 @@ html[data-theme="light"] .ob-dev{background:linear-gradient(180deg,rgba(255,255,
         <div class="reveal">
           <span class="sec-tag">02 · Hardware</span>
           <h2>하나의 캐릭터,<br>두 개의 두뇌</h2>
-          <p>무거운 AI와 얼굴은 스마트폰이, 빠른 움직임은 ESP32가 맡습니다. 값비싼 전용 보드 대신 이미 있는 스마트폰을 얼굴과 두뇌로 쓰고, 둘이 블루투스로 대화하며 하나의 로봇처럼 움직이는 구조입니다.</p>
+          <p>얼굴은 독립 <b>2.8인치 터치 화면(ILI9341)</b>이 맡고, 빠른 움직임은 <b>ESP32</b>가 맡습니다. 값비싼 전용 보드 대신 직접 고른 부품을 3D 프린팅 케이스에 넣어 로봇을 만들고, 스마트폰의 <b>NOVA 앱</b>은 필요할 때 블루투스(BLE)로 AI 두뇌·한글 자막·상태색을 이어 주는 구조입니다.</p>
           <div class="hw-stats">
-            <div class="hw-stat"><b>6.5인치</b><span>얼굴이 되는 화면</span></div>
-            <div class="hw-stat"><b>2개</b><span>앱과 ESP32, 두 개의 두뇌</span></div>
+            <div class="hw-stat"><b>2.8인치</b><span>얼굴이 되는 터치 화면</span></div>
+            <div class="hw-stat"><b>2호기</b><span>제작 중인 실물 로봇</span></div>
             <div class="hw-stat"><b>직접</b><span>3D 프린팅으로 만든 차체</span></div>
           </div>
         </div>
 
         <div class="reveal">
           <ol class="chain">
-            <li><span class="cn">01</span><div><b>Galaxy A53 5G</b><small>얼굴 · AI 앱 · 음성 (상위 두뇌)</small></div></li>
-            <li><span class="cn">02</span><div><b>Bluetooth LE (BLE NUS) · SPP 폴백</b><small>⇄ 무선 시리얼 제어 (양방향)</small></div></li>
+            <li><span class="cn">01</span><div><b>ILI9341 2.8" TFT 터치</b><small>얼굴 · 상태색 · 한글 자막 · 터치 (독립 화면)</small></div></li>
+            <li><span class="cn">02</span><div><b>Bluetooth LE (BLE NUS)</b><small>⇄ NOVA 앱과 상태색·자막·명령 무선 연동</small></div></li>
             <li><span class="cn">03</span><div><b>ESP32-WROOM-32</b><small>명령 로직 · 제어 신호</small></div></li>
             <li><span class="cn">04</span><div><b>TB6612FNG</b><small>듀얼 모터 드라이버</small></div></li>
-            <li><span class="cn">05</span><div><b>DC 모터 ×2</b><small>바퀴 · 이동 구동</small></div></li>
-            <li><span class="cn">06</span><div><b>서보 모터</b><small>고개 · 표정 움직임</small></div></li>
-            <li><span class="cn">07</span><div><b>EB-P3401 10,000mAh 25W PD</b><small>5V 전원 안정화 + OTG 젠더 (모터·서보)</small></div></li>
+            <li><span class="cn">05</span><div><b>N20 기어드 모터 ×2</b><small>6V 100RPM · 바퀴 · 이동 구동</small></div></li>
+            <li><span class="cn">06</span><div><b>HC-SR04 초음파 센서</b><small>전방 거리 감지 · 자동 정지</small></div></li>
+            <li><span class="cn">07</span><div><b>18650 병렬 2구 + WM7082</b><small>5V 2A 충방전 · 배터리 잔량 측정</small></div></li>
           </ol>
         </div>
       </div>
 
       <div class="hw-grid">
         <div class="part reveal">
-          <div class="role">얼굴 · 두뇌</div>
-          <div class="name">Samsung Galaxy A53 5G</div>
-          <div class="desc">6.5인치 화면에 파란 두 눈을 띄우고, AI 대화와 음성 입출력을 전담하는 상위 제어기.</div>
+          <div class="role">얼굴 · 터치</div>
+          <div class="name">ILI9341 2.8" TFT 터치</div>
+          <div class="desc">2.8인치 320×240 SPI 화면에 파란 두 눈·상태색·한글 자막을 직접 띄우는 독립 얼굴. XPT2046 터치로 화면을 쓰다듬으면 시선이 따라오고, 짧게 톡 치면 웃는 눈이 됩니다. (CS=D15 · RST=D4 · DC=D2 · SCK=D18 · MOSI=D23 · MISO=D19 · T_CS=D21)</div>
+        </div>
+        <div class="part reveal">
+          <div class="role">무선 연동</div>
+          <div class="name">Bluetooth LE (BLE NUS)</div>
+          <div class="desc">NOVA 앱과 BLE Nordic UART로 연결해 상태색(STATE:IDLE · USER · AI …), 한 줄 자막(SUB:), 주행 명령을 주고받습니다. 앱이 없어도 화면·터치·초음파는 스스로 동작합니다. 기기 이름은 NOVA-MAX-ESP32.</div>
         </div>
         <div class="part reveal">
           <div class="role">제어</div>
           <div class="name">ESP32-WROOM-32</div>
-          <div class="desc">USB-C로 연결하고 CH340 칩으로 펌웨어를 올리는 보드. 블루투스로 받은 명령을 모터 제어 신호로 바꾸는 실시간 제어기입니다.</div>
+          <div class="desc">USB-C로 연결하고 CH340 칩으로 펌웨어를 올리는 보드(ESP32 DevKit V1 30핀). v2.2.3 펌웨어가 화면·터치·모터·초음파·배터리 측정을 한 번에 처리합니다.</div>
         </div>
         <div class="part reveal">
           <div class="role">구동</div>
           <div class="name">TB6612FNG 듀얼 모터 드라이버</div>
-          <div class="desc">좌우 바퀴를 따로 굴리는 차동 주행으로 방향과 속도를 만듭니다.</div>
+          <div class="desc">좌우 바퀴를 따로 굴리는 차동 주행으로 방향과 속도를 만듭니다. STBY=D25 · AIN1=D26 · AIN2=D27 · PWMA=D14 · BIN1=D32 · BIN2=D33 · PWMB=D13에 1kHz·8비트 PWM으로 연결합니다.</div>
         </div>
         <div class="part reveal">
           <div class="role">이동</div>
-          <div class="name">DC 모터 ×2</div>
-          <div class="desc">바퀴를 굴려 앞뒤 이동과 제자리 회전을 만드는 구동부.</div>
-        </div>
-        <div class="part reveal">
-          <div class="role">표정</div>
-          <div class="name">서보 모터</div>
-          <div class="desc">고개를 끄덕이거나 표정 기구를 움직이는 역할. 지금 표정과 움직임을 맞추는 중입니다.</div>
+          <div class="name">N20 기어드 모터 ×2 (6V 100RPM)</div>
+          <div class="desc">미니 기어드 모터 2개와 바퀴로 앞뒤 이동과 제자리 회전을 만드는 구동부. 20ms 램프·150ms 시차 기동·40ms 데드타임으로 부드럽게 출발합니다.</div>
         </div>
         <div class="part reveal">
           <div class="role">감지</div>
           <div class="name">HC-SR04 초음파 센서</div>
-          <div class="desc">TRIG=D5 · ECHO=D18(10kΩ×3 분압)로 연결해 실작동 확인. 전방 15cm 이하에서 자동 정지하고, 펌웨어 v2.1.2/2.1.3의 200ms 중앙값+EMA 필터로 거리를 부드럽게 읽습니다.</div>
+          <div class="desc">TRIG=D5 · ECHO=D34(10kΩ×3 분압)로 연결합니다. 전방 10cm 이내면 자동 정지하고, 200ms 중앙값(3회)+EMA 필터로 거리를 부드럽게 읽습니다. 막히면 스스로 피하는 자율 회피(auto_avoid)도 들어 있습니다.</div>
         </div>
         <div class="part reveal">
-          <div class="role">전원 · 차체</div>
-          <div class="name">EB-P3401 10,000mAh 25W PD · 3D 프린팅 바디</div>
-          <div class="desc">Ender-3 V3 SE로 출력한 v2.1 오픈 트레이 차체에 부품을 얹었습니다. EB-P3401 보조배터리와 OTG 젠더로 ESP32·모터·서보에 5V를 안정적으로 공급하고, 스마트폰은 자기 배터리로 움직이며 GND만 함께 씁니다.</div>
+          <div class="role">전원</div>
+          <div class="name">18650 병렬 2구 + WM7082 (5V 2A 충방전)</div>
+          <div class="desc">18650 2개를 병렬로 넣은 2구 홀더와 5V 2A 충방전 모듈(WM7082)로 로봇 전체에 전원을 공급하고 USB-C로 충전합니다. 470µF 콘덴서로 모터 순간 전류를 받쳐 주고, 10kΩ+10kΩ 1:1 분압으로 D35에서 배터리 잔량을 읽습니다.</div>
+        </div>
+        <div class="part reveal">
+          <div class="role">전원 스위치</div>
+          <div class="name">16mm LED 메탈 래칭 전원 버튼</div>
+          <div class="desc">v2.5 케이스 뒷면 왼쪽 위 Ø16.4 구멍에 다는 16mm 래칭(고정식) 5핀 LED 버튼. 한 번 누르면 켜져 고정되고 다시 누르면 꺼집니다.</div>
+        </div>
+        <div class="part reveal">
+          <div class="role">차체</div>
+          <div class="name">v2.5 실측 맞춤 3D 프린팅 케이스</div>
+          <div class="desc">Ender-3 V3 SE로 출력하는 실측 맞춤 케이스. 본체 120.0 × 153.1 × 48.0 mm에 부품을 모두 넣고 뚜껑 M3 나사 4개로 닫으며, 뒤벽 USB-C·USB-A 창과 윗면 LED1~4 창으로 충전·잔량이 보입니다.</div>
         </div>
       </div>
 
-      <p class="hw-note reveal"><b>참고</b> 실물 1호기는 3D 프린팅 차체·배선·ESP32 펌웨어 업로드까지 마쳤고, 주행과 서보 움직임을 시험하고 있습니다. 초음파 센서(<b>HC-SR04</b>)는 <b>TRIG=D5 · ECHO=D18</b>, <b>10kΩ 저항 3개 분압</b>으로 연결해 실물 작동을 확인했습니다. 전방 <b>15cm 이하에서 자동 정지</b>하고, v2.1.2/2.1.3 펌웨어는 <b>200ms 중간값(3회)+EMA 필터</b>로 거리를 부드럽게 읽으며, 여분 ESP32와 <b>ESP-NOW</b> 실시간 텔레메트리 관제판을 개발 중입니다. 로봇 연결·제어 화면은 ESP32를 직접 만드는 <b>직접 배포판(APK)</b>에 들어 있습니다.</p>
+      <p class="hw-note reveal"><b>참고</b> 1호기가 여러 시험을 거친 뒤, 지금은 <b>실물 2호기를 만들고 있습니다</b>. 2호기는 부품 배선·<b>ILI9341 2.8인치 화면·터치</b>·<b>v2.2.3 펌웨어</b>(노바 디스플레이 상태색·한글 자막) 확인을 마쳤고, <b>v2.5 케이스</b>는 3D 출력과 조립을 앞두고 있습니다. 화면 핀은 <b>CS=D15 · RST=D4 · DC=D2 · SCK=D18 · MOSI=D23 · MISO=D19 · 터치 T_CS=D21</b>, 초음파는 <b>TRIG=D5 · ECHO=D34</b>(10kΩ×3 분압), 배터리 잔량은 <b>D35</b>(10kΩ+10kΩ 1:1 분압)입니다. 로봇 연결·제어 화면은 ESP32를 직접 만드는 <b>직접 배포판(APK)</b>에 들어 있습니다.</p>
 
       <div class="philo">
         <div class="reveal"><strong>작게 시작하기</strong>이미 가진 부품을 먼저 쓰고, 필요한 것만 더합니다.</div>
@@ -2885,7 +2895,7 @@ html[data-theme="light"] .ob-dev{background:linear-gradient(180deg,rgba(255,255,
       <div class="sec-head reveal">
         <span class="sec-tag">03 · Status</span>
         <h2>지금 어디까지 왔나요</h2>
-        <p>NOVA FACE부터 하나씩 만들어 왔습니다. 앱은 v1.4.36(줏대 있는 팩트 답변 · 노바 디스플레이 상태색·한 줄 자막 연동 · 내일 날씨 예보 · 현재 위치 기반 장소 검색 · 설정 버전 표시·‘새로운 기능’ 팝업 수정 · dex 압축 슬림 APK 31.1 MiB)까지 나왔고, 실물 1호기는 초음파 센서(HC-SR04) 연결·자동 정지까지 작동 확인을 마쳤습니다.</p>
+        <p>NOVA FACE부터 하나씩 만들어 왔습니다. 앱은 v1.4.36(줏대 있는 팩트 답변 · 노바 디스플레이 상태색·한 줄 자막 연동 · 내일 날씨 예보 · 현재 위치 기반 장소 검색 · 설정 버전 표시·‘새로운 기능’ 팝업 수정 · dex 압축 슬림 APK 31.1 MiB)까지 나왔고, 실물 로봇은 1호기가 여러 시험을 거친 뒤 지금 <b>2호기</b>를 만들고 있습니다 — 부품 배선·ILI9341 2.8인치 터치 화면·v2.2.3 펌웨어(상태색·한글 자막) 확인을 마쳤고, v2.5 케이스 3D 출력·조립을 앞두고 있습니다.</p>
         <span class="version-pill">앱 v1.4.36 · Android APK 직접 배포</span>
       </div>
 
@@ -3036,8 +3046,8 @@ html[data-theme="light"] .ob-dev{background:linear-gradient(180deg,rgba(255,255,
         </li>
         <li class="phase is-doing">
           <span class="ph-n">Robot</span>
-          <b>실물 로봇 주행 · 초음파</b>
-          <small>HC-SR04 초음파 연결·15cm 자동 정지·200ms 중앙값+EMA 필터 작동 확인 · 모터 주행·서보 표정 확장</small>
+          <b>실물 2호기 제작 · v2.5 케이스</b>
+          <small>1호기 시험 후 2호기 제작 중 · 부품 배선·ILI9341 2.8인치 터치 화면·v2.2.3 펌웨어(상태색·한글 자막) 확인 완료 · N20 모터·HC-SR04(10cm 자동 정지)·18650 병렬 2구+WM7082 · v2.5 케이스 3D 출력·조립 예정</small>
           <span class="ph-badge">진행 중</span>
         </li>
       </ol>
@@ -3070,6 +3080,7 @@ html[data-theme="light"] .ob-dev{background:linear-gradient(180deg,rgba(255,255,
             <li><b>계절 스킨 · 초고속 받아쓰기 · 통화 개선</b><span>v1.4.33 새해 1/1~3일 불꽃놀이·금빛 아이콘 · 개발자 생일 2/22 · 만우절 4/1 YESVA MAX AI · Groq Whisper 우선 + Gemini 자동 폴백 받아쓰기 · 통화 자막 말줄임 제거·1~2문장 간결 답변·지연 단축 · 글 없이 이미지만 전송 · 부드러운 마이크로 애니메이션</span></li>
             <li><b>로컬 AI GPU 우선·경량 모드 · ‘헤이 노바’ 자동 설치 · 홈 정리</b><span>v1.4.34 로컬 AI 내려받기 MB/GB 표시 · 설정 ‘개발 단계 / NOVA MAX AI 로드맵’ 줄 제거 · GPU 우선(실패 시 CPU 폴백)·짧은 프롬프트 최적화 · Galaxy Jean2 등 구형 기기 자동 경량 모드 · PARADOX 3관점 ‘⚖️ 찬반 비교’ · ‘헤이 노바’ 기본 펼침·모델 자동 설치·DNS 재시도·대체 미러 폴백 · 홈 추천 체험 3가지 복귀 · APK 파일명 간소화</span></li>
             <li><b>줏대 있는 팩트 답변 · 노바 디스플레이 상태색·자막 · 내일 날씨·장소 검색</b><span>v1.4.36 감정적 반발·압박에도 검증된 사실 유지·사실과 관점 분리(NovaFactStance) · 노바 디스플레이 상태색(STATE:*)·한 줄 자막(SUB:/SUBS:/SUBA:/SUBE) 연동 · ‘내일 몇 도야’ 일별 예보(오늘·내일·모레 아침 평균·최고·최저·강수확률) · 현재 위치 기반 단문 장소 검색·OSRM 길찾기·네이버/카카오 지도 링크 · 설정 버전 표시·‘새로운 기능’ 팝업 수정 · dex 압축 슬림 APK 31.1 MiB(arm64-v8a + armeabi-v7a 전체 호환)</span></li>
+            <li><b>실물 2호기 부품·화면·v2.2.3 펌웨어</b><span>ILI9341 2.8인치 터치 화면·상태색·한글 자막(SUB:)·BLE NUS · N20 기어드 모터 ×2(6V 100RPM) · TB6612FNG · HC-SR04 TRIG=D5·ECHO=D34 10cm 자동 정지 · 18650 병렬 2구+WM7082 5V 2A 충방전 · v2.5 실측 맞춤 케이스 STL 완성(3D 출력 전)</span></li>
             <li><b>Android APK 직접 배포</b><span>v1.4.36 안전판 · 이 페이지에서 무료로 설치</span></li>
           </ul>
         </div>
@@ -3077,10 +3088,10 @@ html[data-theme="light"] .ob-dev{background:linear-gradient(180deg,rgba(255,255,
         <div class="stat doing reveal">
           <h3>진행 중 <span class="pill">IN PROGRESS</span></h3>
           <ul>
-            <li><b>실물 로봇 전원·주행</b><span>EB-P3401 5V 전원으로 모터·바퀴 주행과 서보 움직임 시험</span></li>
-            <li><b>ESP32 펌웨어 v2.1.3</b><span>TB6612FNG·서보 배선 완료 · HC-SR04 초음파 연결·15cm 자동 정지·200ms 중앙값+EMA 필터 작동 확인</span></li>
-            <li><b>ESP-NOW 텔레메트리 관제판</b><span>여분 ESP32 + I2C LCD 1602·네오픽셀 4구로 거리·속도·방향·장애물 실시간 표시 (제작·컴파일 확인 중)</span></li>
-            <li><b>서보 표정 기구</b><span>고개·표정 움직임을 얼굴 표정과 맞추는 중</span></li>
+            <li><b>2호기 전원·배선</b><span>18650 병렬 2구 + WM7082(5V 2A) 충방전 · 16mm LED 전원 버튼 · 470µF 콘덴서 배선 확인</span></li>
+            <li><b>2호기 펌웨어 v2.2.3</b><span>ILI9341 2.8인치 터치 화면·상태색·한글 자막 확인 · HC-SR04 10cm 자동 정지·200ms 중앙값+EMA 필터 · N20 모터 주행 시험 예정</span></li>
+            <li><b>v2.5 케이스 3D 출력·조립</b><span>Ender-3 V3 SE로 본체(120.0 × 153.1 × 48.0 mm)·뚜껑·스키드 출력 후 부품 조립과 16mm 전원 버튼 장착</span></li>
+            <li><b>2호기 실기기 BLE 연동</b><span>NOVA 앱 v1.4.36과 v2.2.3 펌웨어의 상태색·한글 자막·명령을 실기기에서 맞춰 보는 중</span></li>
           </ul>
         </div>
 
@@ -3773,7 +3784,7 @@ html[data-theme="light"] .ob-dev{background:linear-gradient(180deg,rgba(255,255,
 
     if (/누구|소개|뭐야|만들|정체/.test(t)) {
       return {
-        text: '나는 갤럭시 A53이 얼굴과 두뇌를, ESP32가 몸을 맡은 데스크톱 로봇이야. 지금은 v1.4.36으로 너랑 놀고 있어. 폰 화면도 대신 눌러 줄 수 있어!',
+        text: '나는 2.8인치 ILI9341 터치 화면이 얼굴을, ESP32가 몸을 맡은 데스크톱 로봇이야. 스마트폰 NOVA 앱이 블루투스로 두뇌를 이어 줘. 지금은 v1.4.36으로 너랑 놀고 있어!',
         face: 'curious'
       };
     }
@@ -4209,9 +4220,9 @@ html[data-theme="light"] .ob-dev{background:linear-gradient(180deg,rgba(255,255,
           </div>
           <span class="ob-tag">Step 2 · Connect</span>
           <h3>폰 · 웹 · 디스플레이가<br>하나의 노바로 이어집니다</h3>
-          <p>스마트폰이 <b>얼굴과 두뇌</b>를, ESP32가 <b>바퀴와 표정</b>을 맡고, 로봇 디스플레이가 상태색과 자막을 보여 줘요. 웹에서는 지금 바로 데모를 체험할 수 있어요.</p>
+          <p>로봇의 <b>2.8인치 터치 화면</b>이 얼굴과 표정을, ESP32가 <b>바퀴와 제어</b>를 맡고, <b>NOVA 앱</b>이 블루투스로 AI 두뇌·한글 자막·상태색을 이어 줘요. 웹에서는 지금 바로 데모를 체험할 수 있어요.</p>
           <ul class="ob-points">
-            <li>Galaxy A53 5G 얼굴</li>
+            <li>ILI9341 2.8″ 터치 얼굴</li>
             <li>ESP32 · BLE</li>
             <li>NOVA Display v2.2.3</li>
             <li>웹 데모 · 웹앱</li>
