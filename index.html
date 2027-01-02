@@ -1640,14 +1640,14 @@ html[data-theme="light"] .phone-screen{
     #03060C;
 }
 /* 라이트 모드에서도 폰 화면은 검은색 — 눈을 더 밝고 또렷하게, 안쪽 글자는 한 단계 더 밝게 */
-html[data-theme="light"] .phone-face .nova-face .eye{
+html[data-theme="light"] .phone-face .nova-face:not(.has-tone) .eye{
   background:linear-gradient(180deg,#B4DCFF 0%,#55A6FF 48%,#2E77EE 100%);
   box-shadow:
     0 0 calc(var(--u)*30) rgba(var(--eye-rgb),.85),
     0 0 calc(var(--u)*76) rgba(var(--eye-rgb),.46),
     inset 0 calc(var(--u)*-5) calc(var(--u)*10) rgba(6,22,58,.3);
 }
-html[data-theme="light"] .phone-face .nova-face .mouth{border-color:rgba(180,220,255,.95);filter:drop-shadow(0 0 calc(var(--u)*10) rgba(var(--eye-rgb),.7))}
+html[data-theme="light"] .phone-face .nova-face:not(.has-tone) .mouth{border-color:rgba(180,220,255,.95);filter:drop-shadow(0 0 calc(var(--u)*10) rgba(var(--eye-rgb),.7))}
 html[data-theme="light"] .app-name{color:#F2F8FF}
 html[data-theme="light"] .engine-badge{color:#DCF2FF;background:rgba(0,168,255,.2);border-color:rgba(0,168,255,.5)}
 html[data-theme="light"] .mini-chip{color:#B7CCE6;background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.15)}
@@ -2488,35 +2488,35 @@ html[data-theme="light"] .ob-dev{background:linear-gradient(180deg,rgba(255,255,
     <div class="wrap jelly-wrap">
       <div class="jelly-head">
         <span class="jelly-title">NOVA CONTROL · 젤리 패드</span>
-        <span class="jelly-sub">누르면 말랑하게 찌그러졌다 튕겨요. 위 노바의 눈 색과 표정이 바로 바뀝니다.</span>
+        <span class="jelly-sub">누르면 말랑하게 찌그러졌다 튕겨요. 위 노바와 아래 TRY IT 데모의 눈 색·표정·상태 문구가 바로 바뀝니다.</span>
       </div>
       <div class="jelly-grid reveal" role="group" aria-label="노바 표정과 상태색 체험">
-        <button class="jelly is-on" type="button" data-face="smile" data-tone="#4E9CFF" data-bubble="안녕, 나는 노바야." aria-pressed="true" style="--tone:#4E9CFF">
+        <button class="jelly is-on" type="button" data-face="smile" data-tone="#4E9CFF" data-bubble="안녕, 나는 노바야." data-state="대기 중 · 기분 좋음" aria-pressed="true" style="--tone:#4E9CFF">
           <span class="jl-eyes" aria-hidden="true"><i></i><i></i></span>
           <span class="jl-name">기본 눈</span>
           <span class="jl-desc">미소 · 네온 블루</span>
         </button>
-        <button class="jelly" type="button" data-face="happy" data-tone="#FFC15E" data-bubble="신나! 같이 놀자 ✨" aria-pressed="false" style="--tone:#FFC15E">
+        <button class="jelly" type="button" data-face="happy" data-tone="#FFC15E" data-bubble="신나! 같이 놀자 ✨" data-state="신남 · 통통" aria-pressed="false" style="--tone:#FFC15E">
           <span class="jl-eyes" aria-hidden="true"><i></i><i></i></span>
           <span class="jl-name">신난 눈</span>
           <span class="jl-desc">반달 · 골드</span>
         </button>
-        <button class="jelly" type="button" data-face="surprised" data-tone="#FF7E6B" data-bubble="어? 깜짝이야!" aria-pressed="false" style="--tone:#FF7E6B">
+        <button class="jelly" type="button" data-face="surprised" data-tone="#FF7E6B" data-bubble="어? 깜짝이야!" data-state="놀람 · 깜짝" aria-pressed="false" style="--tone:#FF7E6B">
           <span class="jl-eyes" aria-hidden="true"><i></i><i></i></span>
           <span class="jl-name">놀란 눈</span>
           <span class="jl-desc">동그란 눈 · 코랄</span>
         </button>
-        <button class="jelly" type="button" data-face="sleep" data-tone="#3D7BC9" data-bubble="쿨쿨… 잘 자." aria-pressed="false" style="--tone:#3D7BC9">
+        <button class="jelly" type="button" data-face="sleep" data-tone="#3D7BC9" data-bubble="쿨쿨… 잘 자." data-state="절전 모드 · 졸림" aria-pressed="false" style="--tone:#3D7BC9">
           <span class="jl-eyes" aria-hidden="true"><i></i><i></i></span>
           <span class="jl-name">자는 모드</span>
           <span class="jl-desc">절전 · 딥 블루</span>
         </button>
-        <button class="jelly" type="button" data-face="think" data-tone="#8B7CFF" data-bubble="AI가 생각 중…" aria-pressed="false" style="--tone:#8B7CFF">
+        <button class="jelly" type="button" data-face="think" data-tone="#8B7CFF" data-bubble="AI가 생각 중…" data-state="생각 중 · 잠깐만" aria-pressed="false" style="--tone:#8B7CFF">
           <span class="jl-eyes" aria-hidden="true"><i></i><i></i></span>
           <span class="jl-name">상태색 AI</span>
           <span class="jl-desc">생각 중 · 바이올렛</span>
         </button>
-        <button class="jelly" type="button" data-face="smile" data-tone="#25D8A6" data-bubble="USER 모드 · 네 말을 듣고 있어." aria-pressed="false" style="--tone:#25D8A6">
+        <button class="jelly" type="button" data-face="smile" data-tone="#25D8A6" data-bubble="USER 모드 · 네 말을 듣고 있어." data-state="대화 중 · 듣는 중" aria-pressed="false" style="--tone:#25D8A6">
           <span class="jl-eyes" aria-hidden="true"><i></i><i></i></span>
           <span class="jl-name">상태색 USER</span>
           <span class="jl-desc">대화 중 · 민트</span>
@@ -3459,14 +3459,16 @@ html[data-theme="light"] .ob-dev{background:linear-gradient(180deg,rgba(255,255,
     curious: '호기심 · 반짝반짝',
     think: '생각 중 · 잠깐만',
     happy: '신남 · 통통',
-    sleep: '절전 모드 · 졸림'
+    sleep: '절전 모드 · 졸림',
+    surprised: '놀람 · 깜짝'
   };
   var FACE_NAME = {
     smile: '기본(미소)',
     curious: '호기심',
     think: '생각 중',
     happy: '신남',
-    sleep: '절전'
+    sleep: '절전',
+    surprised: '놀람'
   };
   var MODE_BADGE = {
     chat: '실시간 AI 연결',
@@ -3604,8 +3606,9 @@ html[data-theme="light"] .ob-dev{background:linear-gradient(180deg,rgba(255,255,
     addMsg('sys', text);
   }
 
-  function setFace(name, quiet) {
+  function setFace(name, quiet, keepTone) {
     if (!FACE_TEXT[name]) return;
+    if (!keepTone) resetDemoTone();
     face.setAttribute('data-face', name);
     if (stateEl) stateEl.textContent = FACE_TEXT[name];
     Array.prototype.forEach.call(faceBtns, function (b) {
@@ -3615,6 +3618,42 @@ html[data-theme="light"] .ob-dev{background:linear-gradient(180deg,rgba(255,255,
     });
     if (!quiet) addSys('표정 · ' + FACE_NAME[name]);
   }
+
+  /* ④ 젤리 패드(위 표정 카드) → TRY IT 데모 연동
+     카드를 누르면 데모 얼굴의 눈 색(--eye-* 변수)·모양(data-face)·상태 문구를 함께 바꾼다. */
+  function moodColorRgb(hex) {
+    var h = String(hex || '').replace('#', '');
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    var n = parseInt(h, 16) || 0;
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  function moodMix(rgb, target, amt) {
+    return rgb.map(function (v, i) { return Math.round(v + (target[i] - v) * amt); });
+  }
+  function setDemoTone(tone) {
+    if (!face) return;
+    var rgb = moodColorRgb(tone);
+    face.style.setProperty('--eye-a', 'rgb(' + moodMix(rgb, [255, 255, 255], 0.56).join(',') + ')');
+    face.style.setProperty('--eye-b', 'rgb(' + rgb.join(',') + ')');
+    face.style.setProperty('--eye-c', 'rgb(' + moodMix(rgb, [5, 18, 46], 0.3).join(',') + ')');
+    face.style.setProperty('--eye-rgb', rgb.join(','));
+    face.style.setProperty('--mouth-rgb', moodMix(rgb, [255, 255, 255], 0.42).join(','));
+    face.classList.add('has-tone');
+  }
+  function resetDemoTone() {
+    if (!face) return;
+    face.classList.remove('has-tone');
+    ['--eye-a', '--eye-b', '--eye-c', '--eye-rgb', '--mouth-rgb'].forEach(function (p) {
+      face.style.removeProperty(p);
+    });
+  }
+  document.addEventListener('nova:mood', function (e) {
+    var d = (e && e.detail) || {};
+    if (!d.face || !FACE_TEXT[d.face]) return;
+    setFace(d.face, true, true);
+    setDemoTone(d.tone || '#4E9CFF');
+    if (d.state && stateEl) stateEl.textContent = d.state;
+  });
 
   function setMode(next, opts) {
     if (!MODE_BADGE[next]) return;
@@ -4494,6 +4533,19 @@ html[data-theme="light"] .ob-dev{background:linear-gradient(180deg,rgba(255,255,
   }
 
   /* ── ④ 젤리 스타일 컨트롤 ─────────────────────────────────────── */
+  /* 카드를 누르면 TRY IT 데모 얼굴도 함께 바뀐다. 데모 얼굴이 화면 아래(삼성 인터넷
+     '맨 위로' 플로팅 버튼이 뜨는 하단 중앙)에 걸쳐 있거나 화면 밖이면, 눈을 가리지 않도록
+     데모 얼굴을 화면 가운데로 부드럽게 가져온다. */
+  function revealDemoFace() {
+    var df = document.querySelector('#demo .phone-face');
+    if (!df) return;
+    var r = df.getBoundingClientRect();
+    var vh = window.innerHeight || document.documentElement.clientHeight;
+    var SAFE_TOP = 72;
+    var SAFE_BOTTOM = vh - 140;
+    if (r.top >= SAFE_TOP && r.bottom <= SAFE_BOTTOM) return;
+    df.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'center' });
+  }
   var jellyBtns = Array.prototype.slice.call(document.querySelectorAll('.jelly'));
   jellyBtns.forEach(function (btn) {
     btn.addEventListener('pointerdown', function (e) {
@@ -4531,6 +4583,17 @@ html[data-theme="light"] .ob-dev{background:linear-gradient(180deg,rgba(255,255,
       };
       if (heroFace) heroFace.classList.remove('is-giggle');
       paintLook();
+      if (typeof CustomEvent === 'function') {
+        document.dispatchEvent(new CustomEvent('nova:mood', {
+          detail: {
+            face: look.face,
+            tone: look.tone,
+            bubble: look.bubble,
+            state: btn.getAttribute('data-state') || ''
+          }
+        }));
+      }
+      revealDemoFace();
       jellyBtns.forEach(function (b) {
         var on = b === btn;
         b.classList.toggle('is-on', on);
